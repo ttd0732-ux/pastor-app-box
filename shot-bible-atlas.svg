@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+  <rect width="720" height="300" fill="#0a2016"/>
+  <rect x="16" y="16" width="688" height="268" fill="none" stroke="#c9a227" stroke-width="5"/>
+  <text x="360" y="140" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="52" font-weight="bold" fill="#f5eee2">성경지도 3D 아틀라스</text>
+  <rect x="300" y="162" width="120" height="4" fill="#c9a227"/>
+  <text x="360" y="208" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="28" fill="#c9a227">고대 지형 · 현대 지도 · 역사 사료</text>
+  <text x="360" y="248" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="22" fill="#a79a89">28개 성경 지명 · 여정 경로 · 말씀 본문</text>
+</svg>
