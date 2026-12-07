@@ -56,6 +56,7 @@
   .shot img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .3s;display:block}
   .card:hover .shot img{transform:scale(1.05)}
   .card[data-cat="sermon"] .shot{border-bottom-color:#1e3a5f}
+  .card[data-cat="bible"] .shot{border-bottom-color:#6b4a8a}
   .card[data-cat="worship"] .shot{border-bottom-color:#7a2e3a}
   .card[data-cat="ministry"] .shot{border-bottom-color:#2e6b4f}
   .card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(30,58,95,.14)}
@@ -118,6 +119,7 @@
   <div class="tabs" id="tabs">
     <button class="on" onclick="setCat('all',this)">전체</button>
     <button onclick="setCat('sermon',this)">설교 준비</button>
+    <button onclick="setCat('bible',this)">성경 공부</button>
     <button onclick="setCat('worship',this)">예배 · 찬양</button>
     <button onclick="setCat('ministry',this)">교회 · 사역</button>
     <button onclick="setCat('simbang',this)">심방</button>
@@ -153,12 +155,16 @@
       <a class="open" href="detail.html?app=shorts" target="_blank" rel="noopener">자세히 보기 →</a>
     </article>
 
-    <article class="card" data-cat="sermon" data-name="성경지도 아틀라스 성경 지도 3d 지형">
+  </div>
+
+  <h2 class="cat-title" data-cat-title="bible">📚 성경 공부</h2>
+  <div class="grid" data-cat-group="bible">
+    <article class="card" data-cat="bible" data-name="성경지도 아틀라스 성경 지도 3d 지형">
             <div class="shot"><img src="shot-bible-atlas.svg" alt="성경지도 3D 아틀라스" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></div>
 <div class="top"><div class="icon">🗺️</div><span class="free">무료</span></div>
       <h3>성경지도 3D 아틀라스</h3>
       <p>28개 성경 지명을 3D 지형과 현대 지도에서 찾아봅니다. 여정 경로와 말씀 본문, 역사 사료까지 함께 볼 수 있습니다.</p>
-      <div class="tag">설교 준비 · 성경지도</div>
+      <div class="tag">성경 공부 · 성경지도</div>
       <a class="open" href="detail.html?app=atlas" target="_blank" rel="noopener">자세히 보기 →</a>
     </article>
   </div>
