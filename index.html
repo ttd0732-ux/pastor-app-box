@@ -1223,13 +1223,15 @@
         if (document.hidden || !visible) return;
         var dt = Math.min(0.05, clock.getDelta()); var t = clock.elapsedTime;
         cx += (tx - cx) * 0.05; cy += (ty - cy) * 0.05;
-        book.rotation.y = cx * 0.4; book.rotation.x = -0.08 + cy * 0.18;
+        book.rotation.y = cx * 0.7 + Math.sin(t * 0.5) * 0.12; book.rotation.x = -0.08 + cy * 0.3;
+        camera.position.x = cx * 1.4; camera.position.y = 0.6 - cy * 0.9; camera.lookAt(0, 0, 0);
         book.position.y = -0.5 + Math.sin(t * 0.9) * 0.14;
         leftPage.rotation.y = 0.38 + Math.sin(t * 1.1) * 0.05;
         rightPage.rotation.y = -0.38 - Math.sin(t * 1.1) * 0.05;
-        flame.scale.set(1 + Math.sin(t * 7) * 0.08, 1 + Math.sin(t * 9) * 0.16, 1);
+        flame.scale.set(1 + Math.sin(t * 7) * 0.12, 1 + (Math.sin(t * 9) + Math.sin(t * 13) * 0.5) * 0.22, 1);
+        flame.rotation.z = Math.sin(t * 5) * 0.08;
         flame.position.y = 2.7 + Math.sin(t * 1.4) * 0.08;
-        fireLight.intensity = 1.2 + Math.sin(t * 9) * 0.35;
+        fireLight.intensity = 1.2 + (Math.sin(t * 9) + Math.sin(t * 17) * 0.5) * 0.5;
         halo.rotation.z += dt * 0.25; ring1.rotation.z -= dt * 0.18; ring2.rotation.z += dt * 0.12;
         var arr = points.geometry.attributes.position.array;
         for (var i = 0; i < pSpeed.length; i++) { arr[i * 3 + 1] += pSpeed[i]; if (arr[i * 3 + 1] > 4.2) arr[i * 3 + 1] = -4.2; }
