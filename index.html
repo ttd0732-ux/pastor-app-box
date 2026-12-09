@@ -199,10 +199,7 @@
               <span>11개 도구 탐색하기</span>
               <i data-lucide="arrow-down" class="w-4 h-4"></i>
             </a>
-            <button id="heroCardBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-cyan-400/50 text-white text-xs sm:text-sm font-bold transition-all whitespace-nowrap">
-              <i data-lucide="id-card" class="w-4 h-4 text-cyan-400"></i>
-              <span>디지털 명함 보기</span>
-            </button>
+            
           </div>
 
           <!-- Neon Support Card -->
@@ -409,45 +406,56 @@
   <!-- Live Analytics Dashboard -->
   <section id="stats" class="relative z-10 py-16">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <div class="text-xs font-bold uppercase tracking-widest text-cyan-400">Live Telemetry</div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">조회 기록</h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">Pastor 앱 box와 각 앱의 조회수입니다. 새로고침은 같은 세션에서 중복 집계되지 않습니다.</p>
-        </div>
-
-        <div class="inline-flex p-1 rounded-xl bg-panel border border-white/10 self-start">
-          <button id="viewChartBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 text-void">차트 + 표</button>
-          <button id="viewTableOnlyBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">표만 보기</button>
-        </div>
+      <div>
+        <div class="text-xs font-bold uppercase tracking-widest text-cyan-400">Live Telemetry</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">조회 기록</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Pastor 앱 box 누적 조회수입니다. 새로고침은 같은 세션에서 중복 집계되지 않습니다.</p>
       </div>
 
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="neon-card rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <div class="text-xs text-slate-400">오늘 조회</div>
-            <div id="kpiToday" class="text-3xl font-black text-cyan-300 mt-1">1회</div>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center"><i data-lucide="calendar-clock" class="w-5 h-5"></i></div>
-        </div>
-        <div class="neon-card rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <div class="text-xs text-slate-400">이번 주 조회</div>
-            <div id="kpiWeek" class="text-3xl font-black text-purple-300 mt-1">4회</div>
-          </div>
-          <div class="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-400/30 text-purple-300 flex items-center justify-center"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
-        </div>
-        <div class="neon-card rounded-2xl p-5 flex items-center justify-between">
+      <!-- 누적 조회 (모두에게 보임) -->
+      <div class="neon-card rounded-2xl p-5 flex items-center justify-between">
           <div>
             <div class="text-xs text-slate-400">누적 조회</div>
             <div id="kpiTotal" class="text-3xl font-black text-emerald-300 mt-1">239회</div>
           </div>
-          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
+
+      <!-- 관리자 확인 (비번) -->
+      <div id="statsLock" class="neon-card rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔑</span>
+          <span class="text-sm font-bold text-white">자세한 통계는 목사님만 볼 수 있습니다</span>
         </div>
+        <p class="text-xs text-slate-400 mt-1.5">관리자 확인을 누르고 비번을 입력하면 오늘·이번 주 조회수와 앱별 통계를 볼 수 있습니다.</p>
+        <div class="flex flex-col sm:flex-row gap-2 mt-4">
+          <input type="password" id="statsPw" placeholder="비번을 입력하세요" inputmode="numeric" autocomplete="off" class="flex-1 min-w-0 px-4 py-3 rounded-xl bg-void border border-white/15 text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60">
+          <button id="statsPwBtn" type="button" class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 text-void text-sm font-extrabold whitespace-nowrap">관리자 확인</button>
+        </div>
+        <p id="statsPwErr" style="display:none" class="text-xs text-rose-400 font-semibold mt-2.5">비번이 맞지 않습니다. 다시 입력해 주세요.</p>
       </div>
 
-      <!-- Chart + Table -->
+      <!-- 자세한 통계 (관리자 확인 뒤에만 보임) -->
+      <div id="statsDetail" style="display:none" class="space-y-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="neon-card rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">오늘 조회</div>
+            <div id="kpiToday" class="text-3xl font-black text-cyan-300 mt-1">1회</div>
+          </div>
+          <div class="neon-card rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">이번 주 조회</div>
+            <div id="kpiWeek" class="text-3xl font-black text-purple-300 mt-1">4회</div>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <div class="inline-flex p-1 rounded-xl bg-panel border border-white/10 self-start">
+          <button id="viewChartBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 text-void">차트 + 표</button>
+          <button id="viewTableOnlyBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">표만 보기</button>
+        </div>
+        </div>
+
+        <!-- Chart + Table -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div id="chartCard" class="lg:col-span-5 neon-card rounded-2xl p-6">
           <div class="text-xs font-bold text-slate-300 mb-4">앱별 누적 조회 분포</div>
@@ -481,6 +489,7 @@
             앱별 조회수는 상세페이지를 연 횟수입니다. Pastor 앱 box 자체 조회수는 이 페이지를 연 횟수입니다.
           </div>
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -1030,7 +1039,7 @@
         </div>
       `);
       
-      document.getElementById('heroCardBtn').addEventListener('click', showCard);
+      
 
       
 
@@ -1054,6 +1063,53 @@
       }, { threshold: 0.1 });
       document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
     }
+
+    
+    // ---- 조회 통계 관리자 확인 (비번) ----
+    (function initStatsAdmin() {
+      var lockEl = document.getElementById('statsLock');
+      var detailEl = document.getElementById('statsDetail');
+      var pwInput = document.getElementById('statsPw');
+      var pwBtn = document.getElementById('statsPwBtn');
+      var pwErr = document.getElementById('statsPwErr');
+      if (!lockEl || !detailEl || !pwInput || !pwBtn) return;
+      var KEY = 'pastor-app-box-stats-admin';
+      // detail.html의 다운로드 비번과 같은 해시 (운영자 키 또는 해당 앱 비번)
+      var HASHES = ['eaf89db7108470dc3f6b23ea90618264b3e8f8b6145371667c4055e9c5ce9f52', 'bec9840d05478fabb60a9b95965686b1b17c6261bc2d458c1138f381326391d4'];
+      function sha256hex(str) {
+        if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+          return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+            return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+          });
+        }
+        return Promise.resolve(null);
+      }
+      function showDetail() {
+        lockEl.style.display = 'none';
+        detailEl.style.display = 'block';
+        // 숨김 상태에서 그린 차트는 크기가 0이 될 수 있어 다시 그립니다.
+        try { renderStats(); } catch (e) {}
+        try { lucide.createIcons(); } catch (e) {}
+      }
+      function checkPw() {
+        var val = (pwInput.value || '').trim();
+        if (!val) { if (pwErr) { pwErr.textContent = '비번을 입력해 주세요.'; pwErr.style.display = 'block'; } return; }
+        sha256hex(val).then(function(hex){
+          if (!hex) { if (pwErr) { pwErr.textContent = '이 페이지는 https 주소로 열어야 비번 확인이 됩니다.'; pwErr.style.display = 'block'; } return; }
+          if (HASHES.indexOf(hex) !== -1) {
+            try { localStorage.setItem(KEY, '1'); } catch (e) {}
+            if (pwErr) pwErr.style.display = 'none';
+            showDetail();
+          } else {
+            if (pwErr) { pwErr.textContent = '비번이 맞지 않습니다. 다시 입력해 주세요.'; pwErr.style.display = 'block'; }
+          }
+        });
+      }
+      if (pwBtn) pwBtn.addEventListener('click', checkPw);
+      if (pwInput) pwInput.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') checkPw(); });
+      // 이 기기에서 이미 확인한 적이 있으면 바로 보여줍니다.
+      try { if (localStorage.getItem(KEY) === '1') showDetail(); } catch (e) {}
+    })();
 
     loadSavedState(); initEvents(); renderCategoryTabs(); renderApps(); renderStats(); lucide.createIcons();
   </script>
