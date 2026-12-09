@@ -261,6 +261,63 @@
     </div>
   </section>
 
+  <section id="profile" class="relative z-10 border-y border-white/10 bg-panel/60 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="text-xs font-bold uppercase tracking-widest text-purple-400">Creator &amp; Church</div>
+          <div class="flex items-center gap-4">
+            <img src="profile.jpg.webp" alt="신현성 목사 사진" class="w-16 h-16 rounded-2xl object-cover border border-white/20 shadow-[0_0_24px_rgba(168,85,247,0.35)] shrink-0" onerror="this.style.display='none'">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">신현성 목사</h2>
+                <span class="px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold border border-purple-400/30">살아나서 살리는</span>
+              </div>
+              <p class="text-sm sm:text-base font-medium text-slate-300 mt-1">살아나는교회(리바이브처치) · 예장통합</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+            <div class="p-4 rounded-2xl bg-void/70 border border-white/10 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <i data-lucide="map-pin" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                <div>
+                  <div class="text-[11px] text-slate-400">교회 위치</div>
+                  <div class="text-sm font-bold text-slate-100">광주 서구 화정로 126 (2층)</div>
+                </div>
+              </div>
+              <button type="button" data-copy="광주 서구 화정로 126 (2층)" class="copy-trigger p-1.5 rounded-lg text-slate-400 hover:text-cyan-300">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="p-4 rounded-2xl bg-void/70 border border-white/10 flex items-center gap-3">
+              <i data-lucide="clock" class="w-4 h-4 text-purple-400 shrink-0"></i>
+              <div>
+                <div class="text-[11px] text-slate-400">예배 시간</div>
+                <div class="text-sm font-bold text-slate-100">주일예배 오전 11:00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl bg-void/80 border border-white/10 p-6 space-y-3 shadow-2xl">
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Quick Connect</div>
+            
+            <a id="digitalCardBtn" href="https://shs-revivechurch.netlify.app/" target="_blank" rel="noopener" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-purple-400/50 text-sm font-bold text-white transition-all">
+              <span class="flex items-center gap-2.5"><i data-lucide="id-card" class="w-4 h-4 text-purple-400"></i>디지털 명함 보기</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </a>
+            <a href="tel:010-2658-5162" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 text-void text-sm font-extrabold neon-glow-btn">
+              <span class="flex items-center gap-2.5"><i data-lucide="phone" class="w-4 h-4"></i>전화 010-2658-5162</span>
+              <span class="text-xs opacity-80">바로 연결</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Tools Collection -->
   <main id="tools" class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-16 space-y-8">
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -347,65 +404,7 @@
   </main>
 
   <!-- Creator & Church Section -->
-  <section id="profile" class="relative z-10 border-y border-white/10 bg-panel/60 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-7 space-y-5">
-          <div class="text-xs font-bold uppercase tracking-widest text-purple-400">Creator &amp; Church</div>
-          <div class="flex items-center gap-4">
-            <img src="profile.jpg.webp" alt="신현성 목사 사진" class="w-16 h-16 rounded-2xl object-cover border border-white/20 shadow-[0_0_24px_rgba(168,85,247,0.35)] shrink-0" onerror="this.style.display='none'">
-            <div>
-              <div class="flex flex-wrap items-center gap-2.5">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">신현성 목사</h2>
-                <span class="px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold border border-purple-400/30">살아나서 살리는</span>
-              </div>
-              <p class="text-sm sm:text-base font-medium text-slate-300 mt-1">살아나는교회(리바이브처치) · 예장통합</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
-            <div class="p-4 rounded-2xl bg-void/70 border border-white/10 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-3">
-                <i data-lucide="map-pin" class="w-4 h-4 text-cyan-400 shrink-0"></i>
-                <div>
-                  <div class="text-[11px] text-slate-400">교회 위치</div>
-                  <div class="text-sm font-bold text-slate-100">광주 서구 화정로 126 (2층)</div>
-                </div>
-              </div>
-              <button type="button" data-copy="광주 서구 화정로 126 (2층)" class="copy-trigger p-1.5 rounded-lg text-slate-400 hover:text-cyan-300">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-            <div class="p-4 rounded-2xl bg-void/70 border border-white/10 flex items-center gap-3">
-              <i data-lucide="clock" class="w-4 h-4 text-purple-400 shrink-0"></i>
-              <div>
-                <div class="text-[11px] text-slate-400">예배 시간</div>
-                <div class="text-sm font-bold text-slate-100">주일예배 오전 11:00</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5">
-          <div class="rounded-3xl bg-void/80 border border-white/10 p-6 space-y-3 shadow-2xl">
-            <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Quick Connect</div>
-            <a id="churchSiteBtn" href="https://urichurch-page.vercel.app/살아나는교회" target="_blank" rel="noopener" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/50 text-sm font-bold text-white transition-all">
-              <span class="flex items-center gap-2.5"><i data-lucide="globe" class="w-4 h-4 text-cyan-400"></i>교회 홈페이지 보기</span>
-              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400"></i>
-            </a>
-            <a id="digitalCardBtn" href="https://shs-revivechurch.netlify.app/" target="_blank" rel="noopener" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-purple-400/50 text-sm font-bold text-white transition-all">
-              <span class="flex items-center gap-2.5"><i data-lucide="id-card" class="w-4 h-4 text-purple-400"></i>디지털 명함 보기</span>
-              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-            </a>
-            <a href="tel:010-2658-5162" class="w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-purple-500 text-void text-sm font-extrabold neon-glow-btn">
-              <span class="flex items-center gap-2.5"><i data-lucide="phone" class="w-4 h-4"></i>전화 010-2658-5162</span>
-              <span class="text-xs opacity-80">바로 연결</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  
 
   <!-- Live Analytics Dashboard -->
   <section id="stats" class="relative z-10 py-16">
