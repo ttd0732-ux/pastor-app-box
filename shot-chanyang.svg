@@ -1,8 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
-  <rect width="720" height="300" fill="#1e3a5f"/>
-  <rect x="16" y="16" width="688" height="268" fill="none" stroke="#f0b429" stroke-width="6"/>
-  <text x="360" y="140" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="80" font-weight="bold" fill="#ffffff">찬양콘티</text>
-  <rect x="300" y="168" width="120" height="4" fill="#f0b429"/>
-  <text x="360" y="215" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="30" fill="#f4f1e8">악보 사진으로 만드는 콘티</text>
-  <text x="360" y="255" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="24" fill="#f0b429">A4·A3 · 자동 배치 · PDF 저장</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#4C1D95"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="300" fill="url(#bg)"/>
+  <rect x="14" y="14" width="692" height="272" rx="18" fill="none" stroke="rgba(255,255,255,.35)" stroke-opacity="1" stroke-width="1.5"/>
+  <g>
+    <line x1="28" y1="92" x2="144" y2="92" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <line x1="28" y1="120" x2="144" y2="120" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <line x1="28" y1="148" x2="144" y2="148" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <line x1="28" y1="176" x2="144" y2="176" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <line x1="28" y1="204" x2="144" y2="204" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <ellipse cx="50" cy="176" rx="12" ry="9" fill="#DDD6FE" transform="rotate(-18 50 176)"/>
+    <line x1="61" y1="173" x2="61" y2="128" stroke="#DDD6FE" stroke-width="3.5"/>
+    <path d="M 61 128 Q 80 136 76 154 Q 72 142 61 140 Z" fill="#DDD6FE" opacity="0.85"/>
+    <ellipse cx="84" cy="148" rx="12" ry="9" fill="#DDD6FE" transform="rotate(-18 84 148)"/>
+    <line x1="95" y1="145" x2="95" y2="100" stroke="#DDD6FE" stroke-width="3.5"/>
+    <path d="M 95 100 Q 114 108 110 126 Q 106 114 95 112 Z" fill="#DDD6FE" opacity="0.85"/>
+    <ellipse cx="120" cy="192" rx="12" ry="9" fill="#DDD6FE" transform="rotate(-18 120 192)"/>
+    <line x1="131" y1="189" x2="131" y2="144" stroke="#DDD6FE" stroke-width="3.5"/>
+    <path d="M 131 144 Q 150 152 146 170 Q 142 158 131 156 Z" fill="#DDD6FE" opacity="0.85"/>
+  </g>
+  <g>
+    <line x1="576" y1="92" x2="692" y2="92" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <line x1="576" y1="120" x2="692" y2="120" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <line x1="576" y1="148" x2="692" y2="148" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <line x1="576" y1="176" x2="692" y2="176" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <line x1="576" y1="204" x2="692" y2="204" stroke="#DDD6FE" stroke-width="2" opacity="0.42"/>
+    <ellipse cx="598" cy="176" rx="12" ry="9" fill="#DDD6FE" transform="rotate(-18 598 176)"/>
+    <line x1="609" y1="173" x2="609" y2="128" stroke="#DDD6FE" stroke-width="3.5"/>
+    <path d="M 609 128 Q 628 136 624 154 Q 620 142 609 140 Z" fill="#DDD6FE" opacity="0.85"/>
+    <ellipse cx="632" cy="148" rx="12" ry="9" fill="#DDD6FE" transform="rotate(-18 632 148)"/>
+    <line x1="643" y1="145" x2="643" y2="100" stroke="#DDD6FE" stroke-width="3.5"/>
+    <path d="M 643 100 Q 662 108 658 126 Q 654 114 643 112 Z" fill="#DDD6FE" opacity="0.85"/>
+    <ellipse cx="668" cy="192" rx="12" ry="9" fill="#DDD6FE" transform="rotate(-18 668 192)"/>
+    <line x1="679" y1="189" x2="679" y2="144" stroke="#DDD6FE" stroke-width="3.5"/>
+    <path d="M 679 144 Q 698 152 694 170 Q 690 158 679 156 Z" fill="#DDD6FE" opacity="0.85"/>
+  </g>
+  <text x="360" y="140" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="64" font-weight="800" fill="#FFFFFF">찬양콘티</text>
+  <rect x="326" y="160" width="68" height="3" rx="1.5" fill="#FDE68A"/>
+  <text x="360" y="206" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="28" font-weight="700" fill="#EDE9FE">악보 사진으로 만드는 콘티</text>
+  <text x="360" y="244" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="22" fill="#DDD6FE">A4 · A3 · PDF 저장</text>
 </svg>

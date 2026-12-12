@@ -1,8 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
-  <rect width="720" height="300" fill="#1e3a5f"/>
-  <rect x="16" y="16" width="688" height="268" fill="none" stroke="#f0b429" stroke-width="6"/>
-  <text x="360" y="140" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="72" font-weight="bold" fill="#ffffff">설교프롬프터</text>
-  <rect x="300" y="168" width="120" height="4" fill="#f0b429"/>
-  <text x="360" y="215" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="30" fill="#f4f1e8">목회자 원고설교연습 도우미</text>
-  <text x="360" y="255" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="24" fill="#f0b429">마리아·다윗·바울 · 자동 스크롤</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#047857"/>
+      <stop offset="1" stop-color="#064E3B"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="300" fill="url(#bg)"/>
+  <rect x="14" y="14" width="692" height="272" rx="18" fill="none" stroke="rgba(255,255,255,.35)" stroke-opacity="1" stroke-width="1.5"/>
+  <g>
+    <path d="M 30 78 Q 30 64 44 64 L 128 64 Q 142 64 142 78 L 142 176 Q 142 190 128 190 L 80 190 L 56 222 L 56 190 L 44 190 Q 30 190 30 176 Z" fill="#FFFDF8" stroke="#A7F3D0" stroke-opacity="0.6" stroke-width="2.5"/>
+    <rect x="46" y="88" width="80" height="8" rx="4" fill="#A7F3D0" opacity="0.35"/>
+    <rect x="46" y="114" width="60" height="8" rx="4" fill="#A7F3D0" opacity="0.8"/>
+    <rect x="46" y="140" width="72" height="8" rx="4" fill="#A7F3D0" opacity="0.35"/>
+    <rect x="46" y="166" width="48" height="8" rx="4" fill="#A7F3D0" opacity="0.35"/>
+    <path d="M 116 86 L 132 96 L 116 106 Z" fill="#A7F3D0"/>
+  </g>
+  <g>
+    <path d="M 578 78 Q 578 64 592 64 L 676 64 Q 690 64 690 78 L 690 176 Q 690 190 676 190 L 628 190 L 604 222 L 604 190 L 592 190 Q 578 190 578 176 Z" fill="#FFFDF8" stroke="#A7F3D0" stroke-opacity="0.6" stroke-width="2.5"/>
+    <rect x="594" y="88" width="80" height="8" rx="4" fill="#A7F3D0" opacity="0.35"/>
+    <rect x="594" y="114" width="60" height="8" rx="4" fill="#A7F3D0" opacity="0.8"/>
+    <rect x="594" y="140" width="72" height="8" rx="4" fill="#A7F3D0" opacity="0.35"/>
+    <rect x="594" y="166" width="48" height="8" rx="4" fill="#A7F3D0" opacity="0.35"/>
+    <path d="M 664 86 L 680 96 L 664 106 Z" fill="#A7F3D0"/>
+  </g>
+  <text x="360" y="140" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="64" font-weight="800" fill="#FFFFFF">설교프롬프터</text>
+  <rect x="326" y="160" width="68" height="3" rx="1.5" fill="#34D399"/>
+  <text x="360" y="206" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="28" font-weight="700" fill="#D1FAE5">원고설교 연습 도우미</text>
+  <text x="360" y="244" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="22" fill="#A7F3D0">자동 스크롤 · 한국어 낭독</text>
 </svg>

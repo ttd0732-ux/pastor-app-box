@@ -1,8 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
-  <rect width="720" height="300" fill="#0a2016"/>
-  <rect x="16" y="16" width="688" height="268" fill="none" stroke="#c9a227" stroke-width="5"/>
-  <text x="360" y="140" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="52" font-weight="bold" fill="#f5eee2">성경지도 3D 아틀라스</text>
-  <rect x="300" y="162" width="120" height="4" fill="#c9a227"/>
-  <text x="360" y="208" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="28" fill="#c9a227">고대 지형 · 현대 지도 · 역사 사료</text>
-  <text x="360" y="248" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="22" fill="#a79a89">28개 성경 지명 · 여정 경로 · 말씀 본문</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0284C7"/>
+      <stop offset="1" stop-color="#075985"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="300" fill="url(#bg)"/>
+  <rect x="14" y="14" width="692" height="272" rx="18" fill="none" stroke="rgba(255,255,255,.35)" stroke-opacity="1" stroke-width="1.5"/>
+  <g>
+    <path d="M 20 150 C 20 97.19999999999999 59.599999999999994 84 92 89.28 C 138.8 97.19999999999999 152 136.8 145.4 158 C 138.8 196.2 105.8 216 78 209.4 C 39.800000000000004 202.8 20 176.4 20 150 Z" fill="none" stroke="#BAE6FD" stroke-width="2.2" opacity="0.35"/>
+    <path d="M 36 150 C 36 110.0 66.0 100 92 104.0 C 126.0 110.0 136 140.0 131.0 158 C 126.0 185.0 101.0 200 78 195.0 C 51.0 190.0 36 170.0 36 150 Z" fill="none" stroke="#BAE6FD" stroke-width="2.2" opacity="0.5"/>
+    <path d="M 52 150 C 52 122.8 72.4 116 92 118.72 C 113.2 122.8 120 143.2 116.6 158 C 113.2 173.8 96.2 184 78 180.6 C 62.2 177.2 52 163.6 52 150 Z" fill="none" stroke="#BAE6FD" stroke-width="2.2" opacity="0.65"/>
+    <path d="M 67 150 C 67 134.8 78.4 131 92 132.52 C 101.2 134.8 105 146.2 103.1 158 C 101.2 163.3 91.7 169 78 167.1 C 72.7 165.2 67 157.6 67 150 Z" fill="none" stroke="#BAE6FD" stroke-width="2.2" opacity="0.85"/>
+    <path d="M 116 196 C 100 176 102 164 102 156 A 14 14 0 1 1 130 156 C 130 164 132 176 116 196 Z" fill="#BAE6FD"/>
+    <circle cx="116" cy="156" r="5.5" fill="#FFFDF8"/>
+  </g>
+  <g>
+    <path d="M 568 150 C 568 97.19999999999999 607.6 84 640 89.28 C 686.8 97.19999999999999 700 136.8 693.4 158 C 686.8 196.2 653.8 216 626 209.4 C 587.8 202.8 568 176.4 568 150 Z" fill="none" stroke="#BAE6FD" stroke-width="2.2" opacity="0.35"/>
+    <path d="M 584 150 C 584 110.0 614.0 100 640 104.0 C 674.0 110.0 684 140.0 679.0 158 C 674.0 185.0 649.0 200 626 195.0 C 599.0 190.0 584 170.0 584 150 Z" fill="none" stroke="#BAE6FD" stroke-width="2.2" opacity="0.5"/>
+    <path d="M 600 150 C 600 122.8 620.4 116 640 118.72 C 661.2 122.8 668 143.2 664.6 158 C 661.2 173.8 644.2 184 626 180.6 C 610.2 177.2 600 163.6 600 150 Z" fill="none" stroke="#BAE6FD" stroke-width="2.2" opacity="0.65"/>
+    <path d="M 615 150 C 615 134.8 626.4 131 640 132.52 C 649.2 134.8 653 146.2 651.1 158 C 649.2 163.3 639.7 169 626 167.1 C 620.7 165.2 615 157.6 615 150 Z" fill="none" stroke="#BAE6FD" stroke-width="2.2" opacity="0.85"/>
+    <path d="M 664 196 C 648 176 650 164 650 156 A 14 14 0 1 1 678 156 C 678 164 680 176 664 196 Z" fill="#BAE6FD"/>
+    <circle cx="664" cy="156" r="5.5" fill="#FFFDF8"/>
+  </g>
+  <text x="360" y="140" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="44" font-weight="800" fill="#FFFFFF">성경지도 3D 아틀라스</text>
+  <rect x="326" y="160" width="68" height="3" rx="1.5" fill="#FDE68A"/>
+  <text x="360" y="206" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="28" font-weight="700" fill="#E0F2FE">고대 지형 · 현대 지도</text>
+  <text x="360" y="244" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="22" fill="#BAE6FD">28개 성경 지명</text>
 </svg>

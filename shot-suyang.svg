@@ -1,8 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
-  <rect width="720" height="300" fill="#1e3a5f"/>
-  <rect x="16" y="16" width="688" height="268" fill="none" stroke="#f0b429" stroke-width="6"/>
-  <text x="360" y="145" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="56" font-weight="bold" fill="#ffffff">전국 수련회 장소 리스트</text>
-  <rect x="300" y="168" width="120" height="4" fill="#f0b429"/>
-  <text x="360" y="215" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="30" fill="#f4f1e8">교회 수련회 장소 찾기</text>
-  <text x="360" y="255" text-anchor="middle" font-family="'Malgun Gothic',sans-serif" font-size="24" fill="#f0b429">276곳 · 전화 · 지도</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16A34A"/>
+      <stop offset="1" stop-color="#14532D"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="300" fill="url(#bg)"/>
+  <rect x="14" y="14" width="692" height="272" rx="18" fill="none" stroke="rgba(255,255,255,.35)" stroke-opacity="1" stroke-width="1.5"/>
+  <g>
+    <path d="M 24 216 L 62 128 L 88 172 L 112 118 L 148 216 Z" fill="#BBF7D0" opacity="0.32"/>
+    <path d="M 24 216 L 62 128 L 88 172 L 112 118 L 148 216" fill="none" stroke="#BBF7D0" stroke-width="3" stroke-linejoin="round" opacity="0.8"/>
+    <path d="M 112 118 L 102 138 L 112 132 L 122 140 Z" fill="#FFFDF8" opacity="0.9"/>
+    <path d="M 62 108 C 46 88 48 76 48 68 A 14 14 0 1 1 76 68 C 76 76 78 88 62 108 Z" fill="#BBF7D0"/>
+    <circle cx="62" cy="68" r="5.5" fill="#FFFDF8"/>
+    <line x1="24" y1="216" x2="148" y2="216" stroke="#BBF7D0" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  </g>
+  <g>
+    <path d="M 572 216 L 610 128 L 636 172 L 660 118 L 696 216 Z" fill="#BBF7D0" opacity="0.32"/>
+    <path d="M 572 216 L 610 128 L 636 172 L 660 118 L 696 216" fill="none" stroke="#BBF7D0" stroke-width="3" stroke-linejoin="round" opacity="0.8"/>
+    <path d="M 660 118 L 650 138 L 660 132 L 670 140 Z" fill="#FFFDF8" opacity="0.9"/>
+    <path d="M 610 108 C 594 88 596 76 596 68 A 14 14 0 1 1 624 68 C 624 76 626 88 610 108 Z" fill="#BBF7D0"/>
+    <circle cx="610" cy="68" r="5.5" fill="#FFFDF8"/>
+    <line x1="572" y1="216" x2="696" y2="216" stroke="#BBF7D0" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  </g>
+  <text x="360" y="140" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">전국 수련회 장소 리스트</text>
+  <rect x="326" y="160" width="68" height="3" rx="1.5" fill="#FDE68A"/>
+  <text x="360" y="206" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="28" font-weight="700" fill="#DCFCE7">교회 수련회 장소 찾기</text>
+  <text x="360" y="244" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="22" fill="#BBF7D0">276곳 · 전화 · 지도</text>
 </svg>

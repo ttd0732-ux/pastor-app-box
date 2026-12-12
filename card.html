@@ -4,33 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>신현성 목사 · 살아나는교회 — 디지털 명함</title>
+<meta name="description" content="신현성 목사 디지털 명함 — 살아나는교회(리바이브처치), 광주 서구 화정로 126">
+<meta name="theme-color" content="#05060B">
+<meta property="og:type" content="website">
+<meta property="og:title" content="신현성 목사 · 살아나는교회 — 디지털 명함">
+<meta property="og:description" content="살아나서 살리는 살아나는교회 신현성 목사의 디지털 명함입니다.">
+<meta property="og:locale" content="ko_KR">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:#0e2242;color:#fff;text-align:center}
-  main{max-width:480px;margin:0 auto;padding:48px 24px 32px}
-  .photo{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #f0b429;margin:0 auto 20px;background:#1c3a66}
-  h1{font-size:26px;margin:0 0 6px}
-  .motto{color:#f0b429;font-weight:800;margin:0 0 6px}
-  .church{font-size:17px;color:#e8c97a;margin:0 0 20px}
-  p{line-height:1.7;color:#dbe7f5;margin:6px 0}
-  a.btn{display:block;background:#fff;color:#0e2242;text-decoration:none;font-weight:700;padding:14px;border-radius:12px;margin:12px 0}
-  a.btn.outline{background:transparent;color:#fff;border:1px solid #7fa0c8}
-  a.btn.gold{background:#f0b429;color:#0e2242}
-  small{color:#9db4d4}
+  :root{
+    --bg:#05060B; --bg2:#0B0F1A; --panel:rgba(11,15,26,.78); --ink:#F8FAFC; --sub:#94A3B8;
+    --gold:#D8C09A; --line:rgba(255,255,255,.10); --btn:#22D3EE; --cream:#05060B;
+    --shadow:0 18px 44px rgba(0,0,0,.5); --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Pretendard','Inter',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;background:radial-gradient(520px 520px at -140px -180px,rgba(34,211,238,.16),transparent 65%),radial-gradient(480px 480px at 112% 28%,rgba(168,85,247,.16),transparent 65%),radial-gradient(120% 80% at 50% 0%,rgba(26,36,80,.72) 0%,rgba(10,15,30,.42) 42%,transparent 74%),var(--bg);background-attachment:fixed;color:var(--ink);text-align:center;word-break:keep-all;-webkit-font-smoothing:antialiased}
+  ::selection{background:#22D3EE;color:#05060B}
+  main{max-width:480px;margin:0 auto;padding:44px 20px 56px}
+  .card{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(34,211,238,.28);border-radius:30px;box-shadow:0 0 42px rgba(34,211,238,.16),0 24px 60px rgba(0,0,0,.55);padding:42px 30px 34px;animation:rise .6s var(--ease)}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#67E8F9}
+  .photo{width:132px;height:132px;border-radius:50%;object-fit:cover;border:3px solid rgba(34,211,238,.55);box-shadow:0 0 28px rgba(168,85,247,.35);margin:20px auto 22px;display:block;background:#0B0F1A}
+  h1{font-size:31px;font-weight:800;letter-spacing:-.025em}
+  .motto{color:#67E8F9;font-weight:800;font-size:13.5px;letter-spacing:.06em;margin-top:8px}
+  .church{font-size:16.5px;font-weight:700;color:#CBD5E1;margin-top:5px}
+  .rule{width:44px;height:2px;border-radius:99px;background:linear-gradient(90deg,#22D3EE,#A855F7);margin:24px auto}
+  p.info{line-height:1.85;color:#CBD5E1;font-size:15px}
+  .btns{margin-top:28px;display:flex;flex-direction:column;gap:10px}
+  a.btn{display:block;text-decoration:none;font-weight:800;font-size:15.5px;padding:16px;border-radius:999px;transition:transform .22s var(--ease),background .22s,border-color .22s}
+  a.btn:hover{transform:translateY(-2px)}
+  a.btn:active{transform:scale(.98)}
+  a.btn.primary{background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;box-shadow:0 0 22px rgba(34,211,238,.35),inset 0 0 12px rgba(255,255,255,.15)}
+  a.btn.primary:hover{filter:brightness(1.08)}
+  a.btn.gold{background:rgba(216,192,154,.12);color:#E4D3AC;border:1px solid rgba(216,192,154,.40)}
+  a.btn.gold:hover{background:rgba(216,192,154,.20)}
+  a.btn.outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  a.btn.outline:hover{border-color:rgba(34,211,238,.55);background:rgba(255,255,255,.05)}
+  small{display:block;color:var(--sub);font-size:12.5px;line-height:1.7;margin-top:14px}
+  @media (prefers-reduced-motion: reduce){*{animation-duration:.001s !important;transition-duration:.001s !important}}
 </style>
 </head>
 <body>
 <main>
-  <img class="photo" src="https://shs-revivechurch.netlify.app/%EC%8B%A0%ED%98%84%EC%84%B1%20%EB%AA%A9%EC%82%AC%20_%20%EC%82%B4%EC%95%84%EB%82%98%EB%8A%94%20%EA%B5%90%ED%9A%8C_files/profile.png" alt="신현성 목사 사진">
-  <h1>신현성 목사</h1>
-  <p class="motto">살아나서 살리는</p>
-  <p class="church">살아나는교회 (리바이브처치)</p>
-  <p>주일 예배 오전 11:00<br>광주 서구 화정로 126 (2층)<br>예장 통합</p>
-  <a class="btn gold" href="https://urichurch-page.vercel.app/살아나는교회" target="_blank" rel="noopener">교회 홈페이지 보기</a>
-  <p><small>목사님 디지털 명함 원본은 교회 홈페이지 안에도 있습니다.</small></p>
-  <a class="btn" href="tel:010-2658-5162">전화 010-2658-5162</a>
-  <a class="btn outline" href="mailto:ttd0732@hanmail.net">메일 ttd0732@hanmail.net</a>
-  <a class="btn outline" href="index.html">Pastor 앱 box로 돌아가기</a>
-  <p><small>유튜브 설교는 교회 홈페이지 안에서 연결됩니다.</small></p>
+  <div class="card">
+    <div class="eyebrow">Digital Card</div>
+    <img class="photo" src="https://shs-revivechurch.netlify.app/%EC%8B%A0%ED%98%84%EC%84%B1%20%EB%AA%A9%EC%82%AC%20_%20%EC%82%B4%EC%95%84%EB%82%98%EB%8A%94%20%EA%B5%90%ED%9A%8C_files/profile.png" alt="신현성 목사 사진">
+    <h1>신현성 목사</h1>
+    <p class="motto">살아나서 살리는</p>
+    <p class="church">살아나는교회 (리바이브처치)</p>
+    <div class="rule"></div>
+    <p class="info">주일 예배 오전 11:00<br>광주 서구 화정로 126 (2층)<br>예장 통합</p>
+    <div class="btns">
+      <a class="btn gold" href="https://urichurch-page.vercel.app/살아나는교회" target="_blank" rel="noopener">교회 홈페이지 보기</a>
+      <a class="btn primary" href="tel:010-2658-5162">전화 010-2658-5162</a>
+      <a class="btn outline" href="mailto:ttd0732@hanmail.net">메일 ttd0732@hanmail.net</a>
+      <a class="btn outline" href="index.html">Pastor 앱 box로 돌아가기</a>
+    </div>
+    <small>목사님 디지털 명함 원본은 교회 홈페이지 안에도 있습니다.<br>유튜브 설교는 교회 홈페이지 안에서 연결됩니다.</small>
+  </div>
 </main>
 </body>
 </html>

@@ -5,55 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>앱 상세 — Pastor 앱 box</title>
 <meta name="description" content="Pastor 앱 box에 담긴 앱의 이용법과 기능을 소개하는 상세 페이지입니다.">
-<meta name="theme-color" content="#1e3a5f">
+<meta name="theme-color" content="#05060B">
+<meta property="og:type" content="website">
+<meta property="og:title" content="앱 상세 — Pastor 앱 box">
+<meta property="og:description" content="Pastor 앱 box에 담긴 앱의 이용법과 기능을 소개하는 상세 페이지입니다.">
+<meta property="og:locale" content="ko_KR">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
+  :root{
+    --bg:#05060B; --bg2:#0B0F1A; --panel:rgba(11,15,26,.78); --ink:#F8FAFC; --sub:#94A3B8;
+    --gold:#D8C09A; --accent:#67E8F9; --accent-tint:#E0F2FE; --line:rgba(255,255,255,.10); --btn:#22D3EE; --cream:#05060B;
+    --free-bg:#DFF2E4; --free-ink:#1E6B3C; --free-line:rgba(30,107,60,.55);
+    --lock-bg:#FBE3E0; --lock-ink:#B3261E; --lock-line:rgba(179,38,30,.55);
+    --shadow:0 10px 34px rgba(0,0,0,.45); --ease:cubic-bezier(.22,1,.36,1);
+  }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#f4f1e8;color:#1e3a5f;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
-  header{background:linear-gradient(135deg,#16283f 0%,#1e3a5f 55%,#2a4a73 100%);color:#fff;padding:32px 20px 28px}
-  header::after{content:"";display:block;height:6px;background:linear-gradient(90deg,#f0b429,#f5d67a,#f0b429);margin:28px -20px -28px}
-  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
-  .back{color:#f5d67a;text-decoration:none;font-weight:700;font-size:14px}
-  .icon{font-size:52px;margin:18px 0 6px}
-  h1{font-size:30px;line-height:1.3}
-  .lock{display:inline-block;background:#d32f2f;color:#fff;border:2px solid #d32f2f;font-size:14px;font-weight:900;padding:6px 13px;border-radius:999px;margin-top:10px;box-shadow:0 2px 8px rgba(211,47,47,.35)}
-  .free{display:inline-block;background:#fdf3d7;color:#8a6400;border:1px solid #f0b429;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;margin-top:10px}
-  .views{background:#fff;border:1px solid #e3ddc9;border-radius:14px;padding:16px 18px;margin:22px 0;display:flex;flex-wrap:wrap;gap:18px;font-size:15px}
-  .views b{font-size:19px}
-  .views span{color:#7a8798;font-size:13px;display:block}
-  .card{background:#fff;border:1px solid #e3ddc9;border-radius:18px;padding:24px;margin-bottom:18px}
-  .card h2{font-size:20px;margin-bottom:12px;padding-left:12px;border-left:5px solid #f0b429}
-  .card p{font-size:15px;color:#4a5a70}
-  .card ul,.card ol{padding-left:20px;font-size:15px;color:#33415a}
-  .card li{margin:6px 0}
-  .open{display:block;background:#1e3a5f;color:#fff;text-decoration:none;text-align:center;padding:16px;border-radius:14px;font-weight:800;font-size:17px;margin:22px 0 12px}
-  .open:hover{background:#f0b429;color:#1e3a5f}
-  .fileitem{border:1px solid #e3ddc9;border-radius:12px;padding:14px 16px;margin:10px 0;background:#fdfcf8}
-  .fileitem b{font-size:16px;color:#1e3a5f}
-  .fileitem .fname{font-size:13px;color:#7a8798;word-break:break-all}
-  .fileitem p{margin-top:6px}
-  .pwrow{display:flex;gap:8px;margin-top:12px}
-  .pwrow input{flex:1;padding:12px 14px;border:2px solid #d9d2bf;border-radius:12px;font-size:16px;outline:none;background:#fff}
-  .pwrow input:focus{border-color:#f0b429}
-  .pwrow button{background:#1e3a5f;color:#fff;border:none;border-radius:12px;padding:12px 20px;font-size:16px;font-weight:800;cursor:pointer}
-  .pwrow button:hover{background:#f0b429;color:#1e3a5f}
-  .pwerr{display:none;color:#d32f2f;font-weight:700;margin-top:10px}
-  .dllink{display:block;background:#1e3a5f;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:12px;font-weight:800;font-size:16px;margin:10px 0}
-  .dllink:hover{background:#f0b429;color:#1e3a5f}
-  .note{font-size:13px;color:#7a8798;text-align:center}
-  footer{text-align:center;padding:26px 16px 40px;color:#7a8798;font-size:14px}
-  footer b{color:#1e3a5f}
+  html{scroll-behavior:smooth}
+  body{font-family:'Pretendard','Inter',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;background:radial-gradient(520px 520px at -140px -180px,rgba(34,211,238,.16),transparent 65%),radial-gradient(480px 480px at 112% 28%,rgba(168,85,247,.16),transparent 65%),radial-gradient(120% 70% at 50% 0%,rgba(26,36,80,.72) 0%,rgba(10,15,30,.42) 42%,transparent 74%),var(--bg);background-attachment:fixed;color:var(--ink);line-height:1.7;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+  ::selection{background:#22D3EE;color:#05060B}
+  .wrap{max-width:780px;margin:0 auto;padding:0 20px}
+  header{position:relative;padding:34px 0 8px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--accent);text-decoration:none;font-weight:800;font-size:13.5px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);transition:transform .2s var(--ease),border-color .2s}
+  .back:hover{border-color:rgba(34,211,238,.55);background:rgba(255,255,255,.10);transform:translateY(-1px)}
+  .head-main{margin-top:38px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;animation:rise .6s var(--ease)}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  .icon{width:76px;height:76px;border-radius:24px;background:var(--accent-tint);border:1px solid rgba(255,255,255,.16);box-shadow:0 0 24px rgba(34,211,238,.22);display:flex;align-items:center;justify-content:center;font-size:38px;margin:10px 0 14px}
+  h1{font-size:clamp(32px,7vw,46px);font-weight:900;letter-spacing:-.025em;line-height:1.3}
+  .lock{display:inline-flex;align-items:center;gap:5px;background:var(--lock-bg);color:var(--lock-ink);border:1.5px solid var(--lock-line);font-size:13px;font-weight:900;padding:8px 18px;border-radius:999px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .free{display:inline-flex;align-items:center;gap:5px;background:var(--free-bg);color:var(--free-ink);border:1.5px solid var(--free-line);font-size:13px;font-weight:900;padding:8px 18px;border-radius:999px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  main.wrap{padding-top:30px;padding-bottom:64px}
+  .views{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px 26px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:18px 44px;font-size:14px;color:var(--sub)}
+  .views div span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em}
+  .views b{font-size:24px;font-weight:900;letter-spacing:-.02em;color:var(--accent);margin-right:2px}
+  .locknote{display:none;background:rgba(179,38,30,.14);border:1px solid var(--lock-line);border-radius:18px;padding:16px 20px;font-size:14.5px;color:#FECDD3;margin-bottom:20px;line-height:1.65}
+  .card{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:30px;margin-bottom:18px;opacity:0;transform:translateY(18px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+  .card.visible{opacity:1;transform:translateY(0)}
+  .card h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:16px;display:flex;align-items:baseline;gap:12px}
+  .card h2 .no{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--accent)}
+  .card p{font-size:15.5px;color:#CBD5E1;line-height:1.85}
+  .card ul,.card ol{padding-left:22px;font-size:15.5px;color:#CBD5E1;line-height:1.85}
+  .card li{margin:7px 0}
+  .card li::marker{color:var(--accent);font-weight:800}
+  #appShot{width:100%;border-radius:16px;border:1px solid var(--line);display:block}
+  #appShotCaption{font-size:13px;color:var(--sub);margin-top:12px;line-height:1.65}
+  .open{display:block;background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;text-decoration:none;text-align:center;padding:18px;border-radius:999px;font-weight:800;font-size:16.5px;margin:26px 0 12px;box-shadow:0 0 22px rgba(34,211,238,.35),inset 0 0 12px rgba(255,255,255,.15);transition:transform .25s var(--ease),filter .25s,box-shadow .25s}
+  .open:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 0 34px rgba(34,211,238,.6),0 0 18px rgba(168,85,247,.4)}
+  .open:active{transform:scale(.98)}
+  .open.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .open.ghost:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.06)}
+  .fileitem{border:1px solid rgba(34,211,238,.20);border-radius:16px;padding:16px 18px;margin:10px 0;background:rgba(5,6,11,.60)}
+  .fileitem b{font-size:16px}
+  .fileitem .fsize{color:#67E8F9;font-weight:800;font-size:13.5px}
+  .fileitem .fname{font-size:13px;color:var(--sub);word-break:break-all}
+  .fileitem p{margin-top:6px;font-size:14.5px}
+  .pwrow{display:flex;gap:9px;margin-top:14px}
+  .pwrow input{flex:1;min-width:0;padding:14px 18px;border:1px solid var(--line);border-radius:999px;font-size:16px;font-family:inherit;outline:none;background:var(--panel);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+  .pwrow input:focus{border-color:#22D3EE;box-shadow:0 0 16px rgba(34,211,238,.25)}
+  .pwrow button{background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;border:none;border-radius:999px;padding:14px 26px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 0 18px rgba(34,211,238,.30);transition:transform .2s var(--ease),filter .2s}
+  .pwrow button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .pwerr{display:none;color:var(--lock-ink);font-weight:700;margin-top:12px;font-size:14px}
+  .dllink{display:block;background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;text-decoration:none;text-align:center;padding:16px;border-radius:999px;font-weight:800;font-size:15.5px;margin:10px 0;box-shadow:0 0 18px rgba(34,211,238,.30);transition:transform .2s var(--ease),filter .2s}
+  .dllink:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .note{font-size:13px;color:var(--sub);text-align:center;line-height:1.75;margin-top:8px}
+  footer{border-top:1px solid var(--line);text-align:center;padding:36px 20px 52px;color:var(--sub);font-size:14px;line-height:1.9}
+  footer b{color:var(--ink)}
+  footer a{color:#67E8F9;text-decoration:none}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+    .card{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap" style="padding:0">
+  <div class="wrap">
     <a class="back" href="index.html">← Pastor 앱 box로 돌아가기</a>
-    <div class="icon" id="appIcon">📖</div>
-    <h1 id="appTitle">앱 상세</h1>
-    <span id="appBadge" class="free">무료</span>
+    <div class="head-main">
+      <div class="eyebrow">Pastor 앱 box · 앱 상세</div>
+      <div class="icon" id="appIcon">📖</div>
+      <h1 id="appTitle">앱 상세</h1>
+      <span id="appBadge" class="free">✓ 무료</span>
+    </div>
   </div>
 </header>
 
@@ -64,48 +100,48 @@
     <div><span>누적 조회</span><b id="vTotal">집계 중</b>회</div>
   </div>
 
-  <p id="lockNote" style="display:none;background:#fff;border:1px solid #e3ddc9;border-radius:14px;padding:14px 18px;font-size:15px;margin-bottom:18px">🔑 이 앱은 비번이 필요합니다. 앱 화면에서 운영자 키 또는 이 앱의 비번을 입력하세요.</p>
+  <p id="lockNote" class="locknote">🔑 이 앱은 비번이 필요합니다. 앱 화면에서 운영자 키 또는 이 앱의 비번을 입력하세요.</p>
 
   <section class="card">
-    <h2>이 앱은 어떤 앱인가요?</h2>
+    <h2><span class="no">01</span>이 앱은 어떤 앱인가요?</h2>
     <p id="appDesc"></p>
   </section>
 
   <section class="card">
-    <h2>주요 기능</h2>
+    <h2><span class="no">02</span>주요 기능</h2>
     <ul id="appFeatures"></ul>
   </section>
 
   <section class="card">
-    <h2>이용법</h2>
+    <h2><span class="no">03</span>이용법</h2>
     <ol id="appSteps"></ol>
   </section>
 
   <section class="card" id="shotSection">
-    <h2>화면 보기</h2>
-    <img id="appShot" src="" alt="" style="width:100%;border-radius:12px;border:1px solid #e3ddc9;display:block" onerror="document.getElementById('shotSection').style.display='none'">
-    <p id="appShotCaption" style="font-size:14px;color:#7a8798;margin-top:10px"></p>
+    <h2><span class="no">04</span>화면 보기</h2>
+    <img id="appShot" src="" alt="" onerror="document.getElementById('shotSection').style.display='none'">
+    <p id="appShotCaption"></p>
   </section>
 
   <section class="card">
-    <h2>이런 때 쓰세요</h2>
+    <h2><span class="no">05</span>이런 때 쓰세요</h2>
     <p id="appWho"></p>
   </section>
 
   <section class="card">
-    <h2>알아두면 좋아요</h2>
+    <h2><span class="no">06</span>알아두면 좋아요</h2>
     <ul id="appTips"></ul>
   </section>
 
   <section class="card" id="filesSection" style="display:none">
-    <h2>설치파일 3개 — 내 컴퓨터에 맞는 것 하나만 받으세요</h2>
+    <h2><span class="no">07</span>설치파일 3개 — 내 컴퓨터에 맞는 것 하나만 받으세요</h2>
     <div id="appFiles"></div>
-    <p id="appFilesNote" style="font-size:15px;color:#4a5a70;margin-top:12px"></p>
+    <p id="appFilesNote" style="margin-top:12px"></p>
   </section>
 
   <section class="card" id="downloadSection" style="display:none">
-    <h2>설치파일 받기</h2>
-    <p style="font-size:15px;color:#4a5a70">비번을 입력하면 설치파일 받기 링크가 보입니다. 비번이 맞지 않으면 링크가 보이지 않습니다.</p>
+    <h2><span class="no">08</span>설치파일 받기</h2>
+    <p>비번을 입력하면 설치파일 받기 링크가 보입니다. 비번이 맞지 않으면 링크가 보이지 않습니다.</p>
     <div class="pwrow">
       <input type="password" id="dlPw" placeholder="비번 3자리를 입력하세요" inputmode="numeric" autocomplete="off">
       <button type="button" id="dlPwBtn">확인</button>
@@ -116,11 +152,11 @@
 
   <p class="note">조회수는 방문할 때마다 집계됩니다. 같은 세션에서 새로고침은 중복 집계되지 않습니다.<br>다른 앱도 보려면 Pastor 앱 box로 돌아가 카드를 눌러 보세요.</p>
   <a class="open" id="appOpenBottom" href="index.html" target="_blank" rel="noopener">앱 열기 →</a>
-  <a class="open" href="index.html" style="background:#fff;color:#1e3a5f;border:2px solid #1e3a5f">← Pastor 앱 box로 돌아가기</a>
+  <a class="open ghost" href="index.html">← Pastor 앱 box로 돌아가기</a>
 </main>
 
 <footer>
-  <b>앱 문의) shs목사 · <span style="white-space:nowrap">ttd0732@hanmail.net</span> (<span style="white-space:nowrap"><a href="tel:010-2658-5162" style="color:inherit">010-2658-5162</a></span>)</b><br>
+  <b>앱 문의) shs목사 · <span style="white-space:nowrap">ttd0732@hanmail.net</span> (<span style="white-space:nowrap"><a href="tel:010-2658-5162">010-2658-5162</a></span>)</b><br>
   Pastor 앱 box · 신현성 목사 · 살아나는교회
 </footer>
 
@@ -223,7 +259,7 @@ var APPS = {
     desc: '이름만 적으면 개인 도장과 교회·법인 도장 샘플이 바로 나오는 앱입니다. 로그인·비번 없이 누구나 무료로 쓸 수 있고, 고른 도장을 투명 PNG나 JPG로 내려받아 문서에 바로 찍을 수 있습니다. 한글 이름과 한자를 직접 입력하며, 한글을 한자로 자동 변환하지 않습니다.',
     features: ['개인 도장(세로 타원·원형·사각)과 교회·법인 도장(원형·사각·세로 타원)', '한글 이름과 한자 직접 입력', '음각·양각 선택, 인주 번짐 강도 선택(자연스러운 인주·깔끔하게 문서용)', '전통 우종서·현대 좌횡서 배치 선택, 교단 선택과 직접 입력', '2048px 고화질 PNG 투명 배경·JPG 저장, 카톡 공유'],
     steps: ['개인·법인 종류를 고르고 이름을 입력합니다.', '음각·양각과 인주 질감을 고르고 샘플 만들기를 누릅니다.', '마음에 드는 도장을 크게 보고 PNG나 JPG로 내려받습니다.'],
-    shot: 'shot-seal.svg', shotCaption: '도장 메이커 첫 화면입니다. 이름을 적으면 세로 타원·원형·사각 샘플이 한 번에 나옵니다.',
+    shot: 'shot-seal-wide.svg', shotCaption: '도장 메이커 첫 화면입니다. 이름을 적으면 세로 타원·원형·사각 샘플이 한 번에 나옵니다.',
     who: '개인 인감이 필요한 성도, 교회 직인이 필요한 목사님과 사역자, 문서·결재용 도장 이미지가 필요한 경우에 쓰세요.',
     tips: ['띄어쓰기가 있어도 자동으로 빼고 찍습니다. 교회명은 “살아나는 교회”처럼 띄어 써도 됩니다.', '투명 PNG 원본을 문서에 그림 삽입으로 넣으면 글씨 위에 깔끔하게 겹쳐집니다. 스크린샷으로 보내면 투명 배경이 하얗게 보일 수 있습니다.', '이름은 서버에 저장되지 않고 브라우저 안에서만 만들어집니다.', '실제 법인인감 등록용과는 다르며, 중요 계약·공식 문서에는 해당 기관에 먼저 확인하세요.', '글씨체 출처는 앱 하단에 표시되어 있습니다.']
   },
@@ -253,6 +289,18 @@ function getParam(name) {
 var slug = getParam('app') || 'graceslide';
 var app = APPS[slug] || APPS.graceslide;
 document.title = app.title + ' — Pastor 앱 box';
+var ACCENTS = {
+  graceslide: ['#93C5FD','#DBEAFE'], prompter: ['#6EE7B7','#D1FAE5'],
+  shorts: ['#F0ABFC','#FAE8FF'], atlas: ['#7DD3FC','#E0F2FE'],
+  chanyang: ['#C4B5FD','#EDE9FE'], admaker: ['#FBBF24','#FEF3C7'],
+  suyang: ['#86EFAC','#DCFCE7'], cheongbing: ['#FDBA74','#FFEDD5'],
+  wallpaper: ['#FDA4AF','#FFE4E6'], daesimbang: ['#FDA4AF','#FFE4E6'],
+  seal: ['#FCA5A5','#FEE2E2'], collage: ['#F0ABFC','#FAE8FF']
+};
+var acc = ACCENTS[slug] || ACCENTS.graceslide;
+document.documentElement.style.setProperty('--accent', acc[0]);
+document.documentElement.style.setProperty('--accent-tint', acc[1]);
+
 document.getElementById('appIcon').textContent = app.icon;
 document.getElementById('appTitle').textContent = app.title;
 var badge = document.getElementById('appBadge');
@@ -275,7 +323,7 @@ var filesSection = document.getElementById('filesSection');
 if (app.files && filesSection) {
   filesSection.style.display = 'block';
   document.getElementById('appFiles').innerHTML = app.files.map(function(f){
-    return '<div class="fileitem"><b>' + f.name + '</b> <span style="color:#8a6400;font-weight:800">' + f.size + '</span><div class="fname">' + f.file + '</div><p>' + f.desc + '</p></div>';
+    return '<div class="fileitem"><b>' + f.name + '</b> <span class="fsize">' + f.size + '</span><div class="fname">' + f.file + '</div><p>' + f.desc + '</p></div>';
   }).join('');
   var fnEl = document.getElementById('appFilesNote'); if (fnEl) fnEl.textContent = app.filesNote || '';
 }
@@ -362,6 +410,17 @@ function mondayOf(dateStr) {
 </script>
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script>
+
+<script>
+(function(){
+  var cards = document.querySelectorAll('.card');
+  if (!('IntersectionObserver' in window)) { cards.forEach(function(c){ c.classList.add('visible'); }); return; }
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.06 });
+  cards.forEach(function(c){ obs.observe(c); });
+})();
 </script>
 </body>
 </html>

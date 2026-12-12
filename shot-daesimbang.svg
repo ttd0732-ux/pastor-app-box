@@ -1,8 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
-  <rect width="720" height="300" fill="#1e3a5f"/>
-  <rect x="16" y="16" width="688" height="268" fill="none" stroke="#f0b429" stroke-width="6"/>
-  <text x="360" y="155" text-anchor="middle" font-family="serif" font-size="92" font-weight="bold" fill="#ffffff">대심방</text>
-  <rect x="300" y="178" width="120" height="4" fill="#f0b429"/>
-  <text x="360" y="225" text-anchor="middle" font-family="sans-serif" font-size="30" fill="#f4f1e8">심방 가실 때, 상황별 말씀·기도</text>
-  <text x="360" y="262" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#f0b429">12개 카테고리 · 60개 상황</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#BE123C"/>
+      <stop offset="1" stop-color="#881337"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="300" fill="url(#bg)"/>
+  <rect x="14" y="14" width="692" height="272" rx="18" fill="none" stroke="rgba(255,255,255,.35)" stroke-opacity="1" stroke-width="1.5"/>
+  <g>
+    <path d="M 28 138 L 86 78 L 144 138" fill="none" stroke="#FDA4AF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+    <path d="M 42 128 L 42 224 L 130 224 L 130 128" fill="#FFFDF8" fill-opacity="0.65" stroke="#FDA4AF" stroke-opacity="0.5" stroke-width="2.5"/>
+    <rect x="69" y="162" width="34" height="62" rx="15" fill="#FDA4AF" opacity="0.8"/>
+    <circle cx="95" cy="194" r="3.5" fill="#FFFDF8"/>
+    <path d="M 86 148 C 70 134 73 116 81 114 C 85 113 86 117 86 120 C 86 117 87 113 91 114 C 99 116 102 134 86 148 Z" fill="#FDA4AF"/>
+  </g>
+  <g>
+    <path d="M 576 138 L 634 78 L 692 138" fill="none" stroke="#FDA4AF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+    <path d="M 590 128 L 590 224 L 678 224 L 678 128" fill="#FFFDF8" fill-opacity="0.65" stroke="#FDA4AF" stroke-opacity="0.5" stroke-width="2.5"/>
+    <rect x="617" y="162" width="34" height="62" rx="15" fill="#FDA4AF" opacity="0.8"/>
+    <circle cx="643" cy="194" r="3.5" fill="#FFFDF8"/>
+    <path d="M 634 148 C 618 134 621 116 629 114 C 633 113 634 117 634 120 C 634 117 635 113 639 114 C 647 116 650 134 634 148 Z" fill="#FDA4AF"/>
+  </g>
+  <text x="360" y="140" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="68" font-weight="800" fill="#FFFFFF">대심방</text>
+  <rect x="326" y="160" width="68" height="3" rx="1.5" fill="#FDA4AF"/>
+  <text x="360" y="206" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="28" font-weight="700" fill="#FFE4E6">상황별 말씀 · 기도</text>
+  <text x="360" y="244" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="22" fill="#FECDD3">12개 카테고리 · 60개 상황</text>
 </svg>
