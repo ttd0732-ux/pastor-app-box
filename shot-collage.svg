@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+  <defs>
+    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.5" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.15" cy="0.1" r="0.55">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.9" cy="0.95" r="0.55">
+      <stop offset="0" stop-color="#ec4899" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ec4899" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="300" fill="#0f1014"/>
+  <rect width="720" height="300" fill="url(#glowA)"/>
+  <rect width="720" height="300" fill="url(#glowB)"/>
+  <g opacity="0.85">
+    <rect x="52" y="62" width="52" height="52" rx="10" fill="#22d3ee" opacity="0.75"/>
+    <rect x="114" y="62" width="52" height="52" rx="10" fill="#a855f7" opacity="0.75"/>
+    <rect x="52" y="124" width="52" height="52" rx="10" fill="#ec4899" opacity="0.75"/>
+    <rect x="114" y="124" width="52" height="52" rx="10" fill="#f59e0b" opacity="0.75"/>
+    <rect x="52" y="186" width="114" height="52" rx="10" fill="#334155" opacity="0.9"/>
+    <rect x="554" y="62" width="52" height="52" rx="10" fill="#ec4899" opacity="0.75"/>
+    <rect x="616" y="62" width="52" height="52" rx="10" fill="#22d3ee" opacity="0.75"/>
+    <rect x="554" y="124" width="52" height="52" rx="10" fill="#f59e0b" opacity="0.75"/>
+    <rect x="616" y="124" width="52" height="52" rx="10" fill="#a855f7" opacity="0.75"/>
+    <rect x="554" y="186" width="114" height="52" rx="10" fill="#334155" opacity="0.9"/>
+  </g>
+  <text x="360" y="138" text-anchor="middle" font-family="sans-serif" font-size="72" font-weight="bold" fill="#ffffff">추억 한 장</text>
+  <rect x="300" y="158" width="120" height="5" rx="2.5" fill="url(#grad)"/>
+  <text x="360" y="205" text-anchor="middle" font-family="sans-serif" font-size="30" fill="#e2e8f0">사진 콜라주 스튜디오</text>
+  <text x="360" y="245" text-anchor="middle" font-family="sans-serif" font-size="23" fill="#94a3b8">사진 최대 500장 · 구도 13가지 · 무료</text>
+</svg>
