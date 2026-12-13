@@ -9,6 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="앱 상세 — Pastor 앱 box">
 <meta property="og:description" content="Pastor 앱 box에 담긴 앱의 이용법과 기능을 소개하는 상세 페이지입니다.">
+<meta property="og:image" content="https://pastor-app-box.vercel.app/og-image.png">
 <meta property="og:locale" content="ko_KR">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -16,8 +17,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root{
-    --bg:#05060B; --bg2:#0B0F1A; --panel:rgba(11,15,26,.78); --ink:#F8FAFC; --sub:#94A3B8;
-    --gold:#D8C09A; --accent:#67E8F9; --accent-tint:#E0F2FE; --line:rgba(255,255,255,.10); --btn:#22D3EE; --cream:#05060B;
+    --bg:#05060B; --panel:rgba(11,15,26,.78); --ink:#F8FAFC; --sub:#94A3B8; --body:#CBD5E1;
+    --cyan:#22D3EE; --violet:#A855F7; --gold:#D8C09A;
+    --accent:#67E8F9; --accent-tint:#E0F2FE; --line:rgba(255,255,255,.10);
     --free-bg:#DFF2E4; --free-ink:#1E6B3C; --free-line:rgba(30,107,60,.55);
     --lock-bg:#FBE3E0; --lock-ink:#B3261E; --lock-line:rgba(179,38,30,.55);
     --shadow:0 10px 34px rgba(0,0,0,.45); --ease:cubic-bezier(.22,1,.36,1);
@@ -26,57 +28,159 @@
   html{scroll-behavior:smooth}
   body{font-family:'Pretendard','Inter',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;background:radial-gradient(520px 520px at -140px -180px,rgba(34,211,238,.16),transparent 65%),radial-gradient(480px 480px at 112% 28%,rgba(168,85,247,.16),transparent 65%),radial-gradient(120% 70% at 50% 0%,rgba(26,36,80,.72) 0%,rgba(10,15,30,.42) 42%,transparent 74%),var(--bg);background-attachment:fixed;color:var(--ink);line-height:1.7;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
   ::selection{background:#22D3EE;color:#05060B}
-  .wrap{max-width:780px;margin:0 auto;padding:0 20px}
-  header{position:relative;padding:34px 0 8px}
-  .back{display:inline-flex;align-items:center;gap:6px;color:var(--accent);text-decoration:none;font-weight:800;font-size:13.5px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);transition:transform .2s var(--ease),border-color .2s}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+  header{padding:30px 0 0}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--accent);text-decoration:none;font-weight:800;font-size:13.5px;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .2s var(--ease),border-color .2s,background .2s}
   .back:hover{border-color:rgba(34,211,238,.55);background:rgba(255,255,255,.10);transform:translateY(-1px)}
-  .head-main{margin-top:38px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;animation:rise .6s var(--ease)}
-  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
-  .icon{width:76px;height:76px;border-radius:24px;background:var(--accent-tint);border:1px solid rgba(255,255,255,.16);box-shadow:0 0 24px rgba(34,211,238,.22);display:flex;align-items:center;justify-content:center;font-size:38px;margin:10px 0 14px}
-  h1{font-size:clamp(32px,7vw,46px);font-weight:900;letter-spacing:-.025em;line-height:1.3}
-  .lock{display:inline-flex;align-items:center;gap:5px;background:var(--lock-bg);color:var(--lock-ink);border:1.5px solid var(--lock-line);font-size:13px;font-weight:900;padding:8px 18px;border-radius:999px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-  .free{display:inline-flex;align-items:center;gap:5px;background:var(--free-bg);color:var(--free-ink);border:1.5px solid var(--free-line);font-size:13px;font-weight:900;padding:8px 18px;border-radius:999px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-  main.wrap{padding-top:30px;padding-bottom:64px}
-  .views{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px 26px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:18px 44px;font-size:14px;color:var(--sub)}
-  .views div span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em}
-  .views b{font-size:24px;font-weight:900;letter-spacing:-.02em;color:var(--accent);margin-right:2px}
-  .locknote{display:none;background:rgba(179,38,30,.14);border:1px solid var(--lock-line);border-radius:18px;padding:16px 20px;font-size:14.5px;color:#FECDD3;margin-bottom:20px;line-height:1.65}
-  .card{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:30px;margin-bottom:18px;opacity:0;transform:translateY(18px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
-  .card.visible{opacity:1;transform:translateY(0)}
-  .card h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:16px;display:flex;align-items:baseline;gap:12px}
-  .card h2 .no{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--accent)}
-  .card p{font-size:15.5px;color:#CBD5E1;line-height:1.85}
-  .card ul,.card ol{padding-left:22px;font-size:15.5px;color:#CBD5E1;line-height:1.85}
-  .card li{margin:7px 0}
-  .card li::marker{color:var(--accent);font-weight:800}
-  #appShot{width:100%;border-radius:16px;border:1px solid var(--line);display:block}
-  #appShotCaption{font-size:13px;color:var(--sub);margin-top:12px;line-height:1.65}
-  .open{display:block;background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;text-decoration:none;text-align:center;padding:18px;border-radius:999px;font-weight:800;font-size:16.5px;margin:26px 0 12px;box-shadow:0 0 22px rgba(34,211,238,.35),inset 0 0 12px rgba(255,255,255,.15);transition:transform .25s var(--ease),filter .25s,box-shadow .25s}
-  .open:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 0 34px rgba(34,211,238,.6),0 0 18px rgba(168,85,247,.4)}
-  .open:active{transform:scale(.98)}
-  .open.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
-  .open.ghost:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.06)}
-  .fileitem{border:1px solid rgba(34,211,238,.20);border-radius:16px;padding:16px 18px;margin:10px 0;background:rgba(5,6,11,.60)}
-  .fileitem b{font-size:16px}
+  .back:active{transform:scale(.97)}
+
+  /* 히어로: 문장 하나 · 사진 하나 · 버튼 하나 */
+  .hero{padding:44px 0 8px}
+  .hero>*{animation:rise .65s var(--ease) both}
+  .hero>*:nth-child(2){animation-delay:.07s}.hero>*:nth-child(3){animation-delay:.14s}
+  .hero>*:nth-child(4){animation-delay:.21s}.hero>*:nth-child(5){animation-delay:.28s}
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  .title-row{display:flex;align-items:center;gap:18px;margin-top:16px;flex-wrap:wrap}
+  .icon{width:72px;height:72px;flex:none;border-radius:22px;background:var(--accent-tint);border:1px solid rgba(255,255,255,.16);box-shadow:0 0 26px rgba(34,211,238,.22);display:flex;align-items:center;justify-content:center;font-size:36px}
+  h1{font-size:clamp(36px,8vw,58px);font-weight:900;letter-spacing:-.03em;line-height:1.18}
+  .tagline{margin-top:18px;font-size:clamp(17px,2.6vw,20px);font-weight:600;color:var(--body);line-height:1.65;max-width:640px}
+  .hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .open{display:inline-block;background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;text-decoration:none;text-align:center;padding:17px 38px;border-radius:999px;font-weight:800;font-size:17px;box-shadow:0 0 24px rgba(34,211,238,.35),inset 0 0 12px rgba(255,255,255,.15);transition:transform .25s var(--ease),filter .25s,box-shadow .25s}
+  .open:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 0 36px rgba(34,211,238,.6),0 0 18px rgba(168,85,247,.4)}
+  .open:active{transform:scale(.97)}
+  .lock,.free{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:900;padding:9px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .lock{background:var(--lock-bg);color:var(--lock-ink);border:1.5px solid var(--lock-line)}
+  .free{background:var(--free-bg);color:var(--free-ink);border:1.5px solid var(--free-line)}
+  .hero-visual{position:relative;margin-top:38px}
+  .hero-visual::before{content:'';position:absolute;inset:-30px -10px;background:radial-gradient(60% 80% at 50% 40%,var(--accent) 0%,transparent 70%);opacity:.16;filter:blur(34px);pointer-events:none}
+  #appShot{position:relative;width:100%;display:block;border-radius:28px;border:1px solid rgba(255,255,255,.14);box-shadow:0 26px 60px rgba(0,0,0,.55)}
+  #appShotCaption{font-size:13px;color:var(--sub);margin-top:14px;line-height:1.65}
+  .motion-badge{position:absolute;right:18px;bottom:18px;width:132px;height:102px;border-radius:22px;background:rgba(5,6,11,.62);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 16px 36px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;animation:floaty 7s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-9px) rotate(.6deg)}}
+  .motif{width:112px;height:84px;overflow:visible}
+  .m-fill{fill:rgba(255,255,255,.10);stroke:rgba(255,255,255,.28);stroke-width:1.5}
+  .m-solid{fill:var(--accent)}
+  .m-solid.dim2{opacity:.55}
+  .m-hole{fill:#0B0F1A}
+  .m-line{fill:var(--accent)}
+  .m-line.dim{opacity:.45}
+  .m-stroke{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .m-stroke.wide{stroke-width:5}
+  .m-stroke.dim{opacity:.35}
+  .m-ring{fill:none;stroke:var(--accent);stroke-width:2.5;transform-origin:60px 45px;animation:pulse 2.2s var(--ease) infinite}
+  .m-ring.d2{animation-delay:1.1s}
+  @keyframes pulse{0%{transform:scale(.72);opacity:.9}70%{transform:scale(1.45);opacity:0}100%{transform:scale(1.45);opacity:0}}
+  .m-slide{transform-origin:60px 41px;animation:slideflip 3.6s var(--ease) infinite}
+  @keyframes slideflip{0%,55%{transform:translateX(0);opacity:1}72%{transform:translateX(-16px);opacity:.25}86%{transform:translateX(16px);opacity:.25}100%{transform:translateX(0);opacity:1}}
+  .m-scroll{animation:scrollup 3.2s linear infinite}
+  @keyframes scrollup{from{transform:translateY(0)}to{transform:translateY(-28px)}}
+  .m-wave{fill:none;stroke:var(--accent);stroke-width:2;transform-origin:60px 52px;animation:wave 2.6s var(--ease) infinite}
+  .m-wave.d2{animation-delay:.85s}.m-wave.d3{animation-delay:1.7s}
+  @keyframes wave{0%{transform:scale(.4);opacity:.85}100%{transform:scale(2.6);opacity:0}}
+  .m-pin{animation:pinbounce 1.8s var(--ease) infinite}
+  @keyframes pinbounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px)}55%{transform:translateY(0)}70%{transform:translateY(-4px)}}
+  .m-note{animation:notefloat 3s ease-in-out infinite}
+  .m-note.n2{animation-delay:1.4s}
+  @keyframes notefloat{0%,100%{transform:translateY(4px);opacity:.75}50%{transform:translateY(-8px);opacity:1}}
+  .m-film{animation:filmflow 1.6s linear infinite}
+  @keyframes filmflow{from{transform:translateX(0)}to{transform:translateX(-20px)}}
+  .m-lens{animation:lensmove 4.2s ease-in-out infinite}
+  .m-lensring{fill:rgba(255,255,255,.08);stroke:var(--accent);stroke-width:4}
+  @keyframes lensmove{0%,100%{transform:translate(0,0)}30%{transform:translate(-16px,-14px)}60%{transform:translate(4px,-24px)}}
+  .m-tile{animation:season 3.6s ease-in-out infinite}
+  .m-tile.t1{fill:#F9A8D4}.m-tile.t2{fill:#86EFAC;animation-delay:.5s}.m-tile.t3{fill:#7DD3FC;animation-delay:1s}
+  .m-tile.t4{fill:#FDBA74;animation-delay:1.5s}.m-tile.t5{fill:#FCA5A5;animation-delay:2s}.m-tile.t6{fill:#C4B5FD;animation-delay:2.5s}
+  @keyframes season{0%,100%{opacity:.45}50%{opacity:1}}
+  .m-door{fill:rgba(255,255,255,.14)}
+  .m-window{fill:#FDE68A;animation:windowglow 2.8s ease-in-out infinite}
+  .m-window.d2{animation-delay:1.4s}
+  @keyframes windowglow{0%,100%{opacity:.35}50%{opacity:1}}
+  .m-heart{fill:#FB7185;transform-origin:60px 35px;animation:heartbeat 1.6s ease-in-out infinite}
+  @keyframes heartbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.22)}36%{transform:scale(1)}54%{transform:scale(1.14)}}
+  .m-stamp{animation:stamppress 2.4s var(--ease) infinite}
+  @keyframes stamppress{0%,45%{transform:translateY(0)}62%,78%{transform:translateY(24px)}100%{transform:translateY(0)}}
+  .m-stampmark{fill:rgba(193,39,45,.85);animation:stampmark 2.4s var(--ease) infinite}
+  .m-stamptext{fill:#FFF7ED;font-size:19px;font-weight:800;font-family:inherit;animation:stampmark 2.4s var(--ease) infinite}
+  @keyframes stampmark{0%,58%{opacity:.35}68%,100%{opacity:1}}
+  .m-polaroid{animation:polarfloat 6.5s ease-in-out infinite}
+  .m-polaroid.p1{transform-origin:35px 41px;animation-delay:-1s}
+  .m-polaroid.p2{transform-origin:63px 33px;animation-delay:-3s}
+  .m-polaroid.p3{transform-origin:89px 45px;animation-delay:-5s}
+  .m-card{fill:#FFFDF8}
+  .m-photo.a{fill:#FDBA74}.m-photo.b{fill:#7DD3FC}.m-photo.c{fill:#F9A8D4}
+  @keyframes polarfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+
+  main.wrap{padding-top:34px;padding-bottom:70px}
+  .views{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+  .views>div{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px 22px;font-size:14px;color:var(--sub);transition:transform .25s var(--ease),border-color .25s}
+  .views>div:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.4)}
+  .views span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;margin-bottom:4px}
+  .views b{font-size:clamp(24px,4.5vw,32px);font-weight:900;letter-spacing:-.02em;color:var(--accent);margin-right:2px}
+  .locknote{display:none;background:rgba(179,38,30,.14);border:1px solid var(--lock-line);border-radius:18px;padding:16px 20px;font-size:15px;color:#FECDD3;margin-bottom:22px;line-height:1.65}
+  section{margin-top:64px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+  .sec-head .no{font-size:12.5px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
+  .sec-head h2{font-size:clamp(24px,4.5vw,32px);font-weight:800;letter-spacing:-.025em;line-height:1.3}
+  .lead{font-size:17px;color:var(--body);line-height:1.85;max-width:700px}
+  .bento{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .bento-item{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:24px;transition:transform .25s var(--ease),border-color .25s}
+  .bento-item:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.45)}
+  .bento-wide{grid-column:span 2;background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(168,85,247,.12)),var(--panel)}
+  .bento-wide p{font-size:18px;font-weight:700;color:var(--ink)}
+  .bento-no{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--accent);margin-bottom:12px}
+  .bento-item p{font-size:16px;color:var(--body);line-height:1.7}
+  .steps{display:flex;flex-direction:column;gap:14px}
+  .step{display:flex;gap:18px;align-items:flex-start;background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:24px;transition:transform .25s var(--ease),border-color .25s}
+  .step:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.45)}
+  .step-no{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#22D3EE,#A855F7);color:#05060B;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(34,211,238,.35)}
+  .step p{font-size:16.5px;color:var(--body);line-height:1.75;padding-top:8px}
+  .tips{display:flex;flex-direction:column;gap:12px}
+  .tip{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:20px;padding:20px 22px;transition:transform .25s var(--ease),border-color .25s}
+  .tip:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.4)}
+  .tip-mark{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(52,211,153,.18);color:#34D399;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .tip p{font-size:16px;color:var(--body);line-height:1.75}
+  .fileitem{border:1px solid rgba(34,211,238,.20);border-radius:20px;padding:20px 22px;margin:12px 0;background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .25s var(--ease),border-color .25s}
+  .fileitem:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.45)}
+  .fileitem b{font-size:17px}
   .fileitem .fsize{color:#67E8F9;font-weight:800;font-size:13.5px}
   .fileitem .fname{font-size:13px;color:var(--sub);word-break:break-all}
-  .fileitem p{margin-top:6px;font-size:14.5px}
-  .pwrow{display:flex;gap:9px;margin-top:14px}
-  .pwrow input{flex:1;min-width:0;padding:14px 18px;border:1px solid var(--line);border-radius:999px;font-size:16px;font-family:inherit;outline:none;background:var(--panel);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+  .fileitem p{margin-top:6px;font-size:15px;color:var(--body);line-height:1.75}
+  .files-note{margin-top:14px;font-size:15.5px;color:var(--body);line-height:1.8}
+  .pwrow{display:flex;gap:10px;margin-top:18px}
+  .pwrow input{flex:1;min-width:0;padding:15px 20px;border:1px solid var(--line);border-radius:999px;font-size:16px;font-family:inherit;outline:none;background:var(--panel);color:var(--ink);transition:border-color .2s,box-shadow .2s}
   .pwrow input:focus{border-color:#22D3EE;box-shadow:0 0 16px rgba(34,211,238,.25)}
-  .pwrow button{background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;border:none;border-radius:999px;padding:14px 26px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 0 18px rgba(34,211,238,.30);transition:transform .2s var(--ease),filter .2s}
+  .pwrow button{background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;border:none;border-radius:999px;padding:15px 30px;font-size:15.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 0 18px rgba(34,211,238,.30);transition:transform .2s var(--ease),filter .2s}
   .pwrow button:hover{filter:brightness(1.08);transform:translateY(-1px)}
-  .pwerr{display:none;color:var(--lock-ink);font-weight:700;margin-top:12px;font-size:14px}
-  .dllink{display:block;background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;text-decoration:none;text-align:center;padding:16px;border-radius:999px;font-weight:800;font-size:15.5px;margin:10px 0;box-shadow:0 0 18px rgba(34,211,238,.30);transition:transform .2s var(--ease),filter .2s}
-  .dllink:hover{filter:brightness(1.08);transform:translateY(-1px)}
-  .note{font-size:13px;color:var(--sub);text-align:center;line-height:1.75;margin-top:8px}
-  footer{border-top:1px solid var(--line);text-align:center;padding:36px 20px 52px;color:var(--sub);font-size:14px;line-height:1.9}
+  .pwrow button:active{transform:scale(.97)}
+  .pwerr{display:none;color:#FCA5A5;font-weight:700;margin-top:12px;font-size:14.5px}
+  .dllink{display:block;background:linear-gradient(90deg,#22D3EE,#A855F7);color:#05060B;text-decoration:none;text-align:center;padding:17px;border-radius:999px;font-weight:800;font-size:16px;margin:10px 0;box-shadow:0 0 18px rgba(34,211,238,.30);transition:transform .2s var(--ease),filter .2s}
+  .dllink:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .dllink:active{transform:scale(.98)}
+  .cta{margin-top:76px;text-align:center}
+  .cta .open{display:block;padding:20px;font-size:18px}
+  .open.ghost{display:block;background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;margin-top:12px;padding:17px;font-size:16px}
+  .open.ghost:hover{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.06)}
+  .note{font-size:13.5px;color:var(--sub);text-align:center;line-height:1.8;margin-top:22px}
+  footer{border-top:1px solid var(--line);text-align:center;padding:38px 20px 54px;color:var(--sub);font-size:14px;line-height:1.9}
   footer b{color:var(--ink)}
   footer a{color:#67E8F9;text-decoration:none}
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  @media (max-width:600px){
+    .bento{grid-template-columns:1fr}
+    .bento-wide{grid-column:span 1}
+    .views{grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .views>div{padding:16px 14px}
+    .motion-badge{width:108px;height:84px;right:12px;bottom:12px}
+    .motif{width:92px;height:69px}
+    section{margin-top:52px}
+    .hero-actions .open{flex:1}
+  }
   @media (prefers-reduced-motion: reduce){
-    *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
-    .card{opacity:1;transform:none}
+    *,*::before,*::after{animation:none !important;transition:none !important}
+    .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
   }
 </style>
 </head>
@@ -84,17 +188,28 @@
 <header>
   <div class="wrap">
     <a class="back" href="index.html">← Pastor 앱 box로 돌아가기</a>
-    <div class="head-main">
+    <div class="hero">
       <div class="eyebrow">Pastor 앱 box · 앱 상세</div>
-      <div class="icon" id="appIcon">📖</div>
-      <h1 id="appTitle">앱 상세</h1>
-      <span id="appBadge" class="free">✓ 무료</span>
+      <div class="title-row">
+        <div class="icon" id="appIcon">📖</div>
+        <h1 id="appTitle">앱 상세</h1>
+      </div>
+      <p class="tagline" id="appTagline"></p>
+      <div class="hero-actions">
+        <a class="open" id="appOpenTop" href="index.html" target="_blank" rel="noopener">앱 열기 →</a>
+        <span id="appBadge" class="free">✓ 무료</span>
+      </div>
+      <div class="hero-visual" id="heroShotWrap">
+        <img id="appShot" src="" alt="" onerror="document.getElementById('heroShotWrap').style.display='none'">
+        <div class="motion-badge" id="appMotion" aria-hidden="true"></div>
+        <p id="appShotCaption"></p>
+      </div>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="views" id="views">
+  <div class="views reveal" id="views">
     <div><span>오늘 조회</span><b id="vToday">집계 중</b>회</div>
     <div><span>이번 주 조회</span><b id="vWeek">집계 중</b>회</div>
     <div><span>누적 조회</span><b id="vTotal">집계 중</b>회</div>
@@ -102,57 +217,53 @@
 
   <p id="lockNote" class="locknote">🔑 이 앱은 비번이 필요합니다. 앱 화면에서 운영자 키 또는 이 앱의 비번을 입력하세요.</p>
 
-  <section class="card">
-    <h2><span class="no">01</span>이 앱은 어떤 앱인가요?</h2>
-    <p id="appDesc"></p>
+  <section class="reveal">
+    <div class="sec-head"><span class="no">01</span><h2>이 앱은 어떤 앱인가요?</h2></div>
+    <p class="lead" id="appDesc"></p>
   </section>
 
-  <section class="card">
-    <h2><span class="no">02</span>주요 기능</h2>
-    <ul id="appFeatures"></ul>
+  <section class="reveal">
+    <div class="sec-head"><span class="no">02</span><h2>주요 기능</h2></div>
+    <div class="bento" id="appFeatures"></div>
   </section>
 
-  <section class="card">
-    <h2><span class="no">03</span>이용법</h2>
-    <ol id="appSteps"></ol>
+  <section class="reveal">
+    <div class="sec-head"><span class="no">03</span><h2>이용법</h2></div>
+    <div class="steps" id="appSteps"></div>
   </section>
 
-  <section class="card" id="shotSection">
-    <h2><span class="no">04</span>화면 보기</h2>
-    <img id="appShot" src="" alt="" onerror="document.getElementById('shotSection').style.display='none'">
-    <p id="appShotCaption"></p>
+  <section class="reveal">
+    <div class="sec-head"><span class="no">04</span><h2>이런 때 쓰세요</h2></div>
+    <p class="lead" id="appWho"></p>
   </section>
 
-  <section class="card">
-    <h2><span class="no">05</span>이런 때 쓰세요</h2>
-    <p id="appWho"></p>
+  <section class="reveal">
+    <div class="sec-head"><span class="no">05</span><h2>알아두면 좋아요</h2></div>
+    <div class="tips" id="appTips"></div>
   </section>
 
-  <section class="card">
-    <h2><span class="no">06</span>알아두면 좋아요</h2>
-    <ul id="appTips"></ul>
-  </section>
-
-  <section class="card" id="filesSection" style="display:none">
-    <h2><span class="no">07</span>설치파일 3개 — 내 컴퓨터에 맞는 것 하나만 받으세요</h2>
+  <section class="reveal" id="filesSection" style="display:none">
+    <div class="sec-head"><span class="no">06</span><h2>설치파일 3개 — 내 컴퓨터에 맞는 것 하나만 받으세요</h2></div>
     <div id="appFiles"></div>
-    <p id="appFilesNote" style="margin-top:12px"></p>
+    <p class="files-note" id="appFilesNote"></p>
   </section>
 
-  <section class="card" id="downloadSection" style="display:none">
-    <h2><span class="no">08</span>설치파일 받기</h2>
-    <p>비번을 입력하면 설치파일 받기 링크가 보입니다. 비번이 맞지 않으면 링크가 보이지 않습니다.</p>
+  <section class="reveal" id="downloadSection" style="display:none">
+    <div class="sec-head"><span class="no">07</span><h2>설치파일 받기</h2></div>
+    <p class="lead">비번을 입력하면 설치파일 받기 링크가 보입니다. 비번이 맞지 않으면 링크가 보이지 않습니다.</p>
     <div class="pwrow">
       <input type="password" id="dlPw" placeholder="비번 3자리를 입력하세요" inputmode="numeric" autocomplete="off">
       <button type="button" id="dlPwBtn">확인</button>
     </div>
     <p class="pwerr" id="dlPwErr">비번이 맞지 않습니다. 다시 입력해 주세요.</p>
-    <div id="dlLinks" style="display:none;margin-top:14px"></div>
+    <div id="dlLinks" style="display:none;margin-top:16px"></div>
   </section>
 
-  <p class="note">조회수는 방문할 때마다 집계됩니다. 같은 세션에서 새로고침은 중복 집계되지 않습니다.<br>다른 앱도 보려면 Pastor 앱 box로 돌아가 카드를 눌러 보세요.</p>
-  <a class="open" id="appOpenBottom" href="index.html" target="_blank" rel="noopener">앱 열기 →</a>
-  <a class="open ghost" href="index.html">← Pastor 앱 box로 돌아가기</a>
+  <div class="cta reveal">
+    <a class="open" id="appOpenBottom" href="index.html" target="_blank" rel="noopener">앱 열기 →</a>
+    <a class="open ghost" href="index.html">← Pastor 앱 box로 돌아가기</a>
+    <p class="note">조회수는 방문할 때마다 집계됩니다. 같은 세션에서 새로고침은 중복 집계되지 않습니다.<br>다른 앱도 보려면 Pastor 앱 box로 돌아가 카드를 눌러 보세요.</p>
+  </div>
 </main>
 
 <footer>
@@ -306,17 +417,41 @@ document.getElementById('appTitle').textContent = app.title;
 var badge = document.getElementById('appBadge');
 var lockNote = document.getElementById('lockNote');
 if (app.access === 'lock') { badge.textContent = '🔑 비번 필요'; badge.className = 'lock'; if (lockNote) lockNote.style.display = 'block'; }
-else { badge.textContent = '무료'; badge.className = 'free'; }
+else { badge.textContent = '✓ 무료'; badge.className = 'free'; }
 document.getElementById('appDesc').textContent = app.desc;
-document.getElementById('appFeatures').innerHTML = app.features.map(function(f){ return '<li>' + f + '</li>'; }).join('');
-document.getElementById('appSteps').innerHTML = app.steps.map(function(s){ return '<li>' + s + '</li>'; }).join('');
+document.getElementById('appFeatures').innerHTML = app.features.map(function(f, i){ return '<div class="bento-item' + (i === 0 ? ' bento-wide' : '') + '"><span class="bento-no">' + String(i+1).padStart(2,'0') + '</span><p>' + f + '</p></div>'; }).join('');
+document.getElementById('appSteps').innerHTML = app.steps.map(function(s, i){ return '<div class="step"><span class="step-no">' + (i+1) + '</span><p>' + s + '</p></div>'; }).join('');
 var shotEl = document.getElementById('appShot');
 if (shotEl && app.shot) { shotEl.src = app.shot; shotEl.alt = app.title + ' 화면'; }
 var capEl = document.getElementById('appShotCaption'); if (capEl) capEl.textContent = app.shotCaption || '';
 var whoEl = document.getElementById('appWho'); if (whoEl) whoEl.textContent = app.who || '';
-var tipsEl = document.getElementById('appTips'); if (tipsEl) tipsEl.innerHTML = (app.tips || []).map(function(t){ return '<li>' + t + '</li>'; }).join('');
+var tipsEl = document.getElementById('appTips'); if (tipsEl) tipsEl.innerHTML = (app.tips || []).map(function(t){ return '<div class="tip"><span class="tip-mark">✓</span><p>' + t + '</p></div>'; }).join('');
 var bottomBtn = document.getElementById('appOpenBottom');
 if (bottomBtn) { bottomBtn.href = app.url; bottomBtn.textContent = app.openText || (app.title + ' 앱 열기 →'); }
+var tagEl = document.getElementById('appTagline');
+if (tagEl) { var first = (app.desc || '').split('. ')[0]; tagEl.textContent = first ? first + '.' : ''; }
+var topBtn = document.getElementById('appOpenTop');
+if (topBtn) {
+  if (app.downloads) { topBtn.href = '#downloadSection'; topBtn.removeAttribute('target'); topBtn.textContent = app.openText || '설치파일 받기 →'; }
+  else { topBtn.href = app.url; topBtn.textContent = app.openText || (app.title + ' 앱 열기 →'); }
+}
+var MOTION = {
+  graceslide: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><g class="m-slide"><rect x="18" y="14" width="84" height="54" rx="8" class="m-fill"/><rect x="30" y="28" width="44" height="7" rx="3.5" class="m-line"/><rect x="30" y="42" width="60" height="7" rx="3.5" class="m-line dim"/></g><path d="M60 68 L44 84 M60 68 L76 84" class="m-stroke"/></svg>',
+  prompter: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><rect x="22" y="10" width="76" height="58" rx="14" class="m-fill"/><clipPath id="cpPrompter"><rect x="30" y="18" width="60" height="42" rx="8"/></clipPath><g clip-path="url(#cpPrompter)"><g class="m-scroll"><rect x="34" y="24" width="52" height="6" rx="3" class="m-line"/><rect x="34" y="38" width="40" height="6" rx="3" class="m-line dim"/><rect x="34" y="52" width="52" height="6" rx="3" class="m-line"/><rect x="34" y="66" width="40" height="6" rx="3" class="m-line dim"/><rect x="34" y="80" width="52" height="6" rx="3" class="m-line"/></g></g><path d="M44 68 L40 82 L58 68" class="m-fill"/></svg>',
+  shorts: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><rect x="42" y="8" width="36" height="74" rx="10" class="m-fill"/><circle cx="60" cy="45" r="15" class="m-ring"/><circle cx="60" cy="45" r="15" class="m-ring d2"/><path d="M55 37 L69 45 L55 53 Z" class="m-solid"/><rect x="50" y="72" width="20" height="4" rx="2" class="m-line dim"/></svg>',
+  atlas: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><circle cx="60" cy="52" r="12" class="m-wave"/><circle cx="60" cy="52" r="12" class="m-wave d2"/><circle cx="60" cy="52" r="12" class="m-wave d3"/><g class="m-pin"><path d="M60 18 C48 18 42 27 42 36 C42 48 60 62 60 62 C60 62 78 48 78 36 C78 27 72 18 60 18 Z" class="m-solid"/><circle cx="60" cy="36" r="7" class="m-hole"/></g></svg>',
+  chanyang: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><g class="m-note n1"><path d="M38 62 V30 l16-4 v30" class="m-stroke"/><circle cx="32" cy="62" r="7" class="m-solid"/><circle cx="48" cy="56" r="7" class="m-solid"/></g><g class="m-note n2"><path d="M78 70 V40 l14-3 v27" class="m-stroke"/><circle cx="72" cy="70" r="6" class="m-solid"/><circle cx="86" cy="64" r="6" class="m-solid"/></g><path d="M14 78 H106" class="m-stroke dim"/></svg>',
+  admaker: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><rect x="14" y="18" width="92" height="54" rx="8" class="m-fill"/><clipPath id="cpFilm"><rect x="14" y="18" width="92" height="54" rx="8"/></clipPath><g clip-path="url(#cpFilm)"><g class="m-film"><rect x="20" y="24" width="8" height="8" rx="2" class="m-hole"/><rect x="40" y="24" width="8" height="8" rx="2" class="m-hole"/><rect x="60" y="24" width="8" height="8" rx="2" class="m-hole"/><rect x="80" y="24" width="8" height="8" rx="2" class="m-hole"/><rect x="100" y="24" width="8" height="8" rx="2" class="m-hole"/><rect x="20" y="58" width="8" height="8" rx="2" class="m-hole"/><rect x="40" y="58" width="8" height="8" rx="2" class="m-hole"/><rect x="60" y="58" width="8" height="8" rx="2" class="m-hole"/><rect x="80" y="58" width="8" height="8" rx="2" class="m-hole"/><rect x="100" y="58" width="8" height="8" rx="2" class="m-hole"/></g></g><circle cx="60" cy="45" r="13" class="m-ring"/><path d="M56 38 L67 45 L56 52 Z" class="m-solid"/></svg>',
+  suyang: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><path d="M8 78 L42 34 L62 58 L80 38 L112 78 Z" class="m-fill"/><g class="m-pin"><path d="M84 10 C75 10 70 16 70 23 C70 32 84 42 84 42 C84 42 98 32 98 23 C98 16 93 10 84 10 Z" class="m-solid"/><circle cx="84" cy="23" r="5" class="m-hole"/></g></svg>',
+  cheongbing: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><rect x="30" y="10" width="52" height="68" rx="8" class="m-fill"/><rect x="40" y="24" width="32" height="6" rx="3" class="m-line"/><rect x="40" y="38" width="32" height="6" rx="3" class="m-line dim"/><rect x="40" y="52" width="22" height="6" rx="3" class="m-line dim"/><g class="m-lens"><circle cx="76" cy="56" r="15" class="m-lensring"/><path d="M87 67 L100 80" class="m-stroke wide"/></g></svg>',
+  wallpaper: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><rect x="32" y="16" width="56" height="62" rx="9" class="m-fill"/><rect x="32" y="16" width="56" height="16" rx="8" class="m-solid"/><g class="m-season"><rect x="40" y="40" width="12" height="12" rx="3" class="m-tile t1"/><rect x="56" y="40" width="12" height="12" rx="3" class="m-tile t2"/><rect x="72" y="40" width="12" height="12" rx="3" class="m-tile t3"/><rect x="40" y="56" width="12" height="12" rx="3" class="m-tile t4"/><rect x="56" y="56" width="12" height="12" rx="3" class="m-tile t5"/><rect x="72" y="56" width="12" height="12" rx="3" class="m-tile t6"/></g></svg>',
+  daesimbang: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><path d="M24 46 L60 18 L96 46" class="m-stroke wide"/><path d="M34 42 V78 H86 V42" class="m-fill"/><rect x="52" y="56" width="16" height="22" rx="8" class="m-door"/><rect x="40" y="50" width="10" height="10" rx="2" class="m-window"/><rect x="70" y="50" width="10" height="10" rx="2" class="m-window d2"/><path class="m-heart" d="M60 30 C56 24 47 27 47 33 C47 38 54 41 60 46 C66 41 73 38 73 33 C73 27 64 24 60 30 Z"/></svg>',
+  seal: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><circle cx="60" cy="62" r="20" class="m-stampmark"/><text x="60" y="69" text-anchor="middle" class="m-stamptext">印</text><g class="m-stamp"><rect x="46" y="6" width="28" height="16" rx="6" class="m-solid"/><rect x="52" y="22" width="16" height="14" class="m-solid dim2"/></g></svg>',
+  collage: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><g class="m-polaroid p1"><rect x="18" y="20" width="34" height="42" rx="4" class="m-card"/><rect x="23" y="25" width="24" height="24" rx="2" class="m-photo a"/></g><g class="m-polaroid p2"><rect x="46" y="12" width="34" height="42" rx="4" class="m-card"/><rect x="51" y="17" width="24" height="24" rx="2" class="m-photo b"/></g><g class="m-polaroid p3"><rect x="72" y="24" width="34" height="42" rx="4" class="m-card"/><rect x="77" y="29" width="24" height="24" rx="2" class="m-photo c"/></g></svg>'
+};
+var motionEl = document.getElementById('appMotion');
+if (motionEl) motionEl.innerHTML = MOTION[slug] || MOTION.graceslide;
+
 
 // Shorts only: files guide + password-gated downloads
 var filesSection = document.getElementById('filesSection');
@@ -414,7 +549,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').ca
 
 <script>
 (function(){
-  var cards = document.querySelectorAll('.card');
+  var cards = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) { cards.forEach(function(c){ c.classList.add('visible'); }); return; }
   var obs = new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
