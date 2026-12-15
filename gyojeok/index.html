@@ -652,9 +652,21 @@
 
     <div class="card stats-card stats-6">
       <p class="stats-eyebrow">6번 항목 · 연도별 성도헌금현황</p>
-      <h3 id="personStatsTitle">연도별 성도헌금현황</h3>
-      <p class="sec-note" style="margin-bottom:8px">이름을 누르면 그 성도님이 낸 헌금이 종류마다 나옵니다.</p>
+      <h3 id="personStatsTitle">올해 성도헌금현황</h3>
+      <p class="sec-note" style="margin-bottom:8px">위에서 해를 고르면 지난 해도 볼 수 있습니다. 이름을 누르면 그 성도님이 낸 헌금이 종류마다 나옵니다.</p>
       <p class="sec-note" style="margin-bottom:8px">연말에는 성도마다 ‘기부금 영수증’ 버튼을 누르면 그 해 헌금을 합산해 영수증으로 인쇄할 수 있습니다.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <input type="search" id="personSearch" placeholder="이름 검색" aria-label="성도 이름 검색" style="flex:1 1 160px;min-width:140px" />
+        <select id="personFilterSmall" aria-label="소그룹으로 걸러 보기"></select>
+        <select id="personFilterDistrict" aria-label="구역으로 걸러 보기"></select>
+        <select id="personFilterRole" aria-label="직분으로 걸러 보기"></select>
+        <select id="personFilterEducation" aria-label="교육부로 걸러 보기"></select>
+        <select id="personSort" aria-label="정렬">
+          <option value="amount">금액 많은 순</option>
+          <option value="name">이름 순</option>
+          <option value="count">횟수 많은 순</option>
+        </select>
+      </div>
       <div id="personStats"></div>
     </div>
 
@@ -888,6 +900,7 @@ var offerNameQ = "";
 var offerTypeF = "";
 var statsYear = new Date().getFullYear();
 var statsMonth = thisMonthStr();
+var personCache = [], personExpanded = false;
 
 function switchTab(tab){
   curTab = tab;
@@ -1634,7 +1647,7 @@ function renderStats(){
     churchTile("지금까지 모든 해 합계", churchAllTotal, state.offerings.length) +
     churchTile("이번 달 " + (+nmp[1]) + "월 합계", nowMonthTotal, nowMonthList.length) +
     '</div>';
-  $("personStatsTitle").textContent = "연도별 성도헌금현황";
+  $("personStatsTitle").textContent = statsYear + "년 성도헌금현황";
 
   /* 이 달 종류별 */
   $("statsMonth").value = statsMonth;
@@ -1830,33 +1843,83 @@ function renderStats(){
     }).join("") + '</div>';
   }
 
-  /* 성도별 */
-  var people = personTotals(statsYear);
-  $("personStats").innerHTML = people.length ?
+  /* 성도별: 검색·걸러 보기·정렬·접기 펼치기 (100명이어도 다 기록하고 볼 수 있게) */
+  personCache = personTotals(statsYear);
+  fillPersonFilters();
+  renderPersonList();
+  renderReceiptHistory();
+}
+function fillPersonFilters(){
+  [["personFilterSmall","small","소그룹 전체"],["personFilterDistrict","district","구역 전체"],
+   ["personFilterRole","role","직분 전체"],["personFilterEducation","education","교육부 전체"]].forEach(function(cfg){
+    var sel = $(cfg[0]); if(!sel) return;
+    var cur = sel.value;
+    var vals = {};
+    personCache.forEach(function(p){ if(p[cfg[1]]) vals[p[cfg[1]]] = true; });
+    var list = Object.keys(vals).sort(function(a,b){ return a.localeCompare(b,"ko"); });
+    sel.innerHTML = '<option value="">' + cfg[2] + '</option>' + list.map(function(v){
+      return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + '>' + esc(v) + '</option>';
+    }).join("");
+    if(cur && list.indexOf(cur) === -1) sel.value = "";
+  });
+}
+function renderPersonList(){
+  var q = (($("personSearch") && $("personSearch").value) || "").trim();
+  var fSmall = $("personFilterSmall") ? $("personFilterSmall").value : "";
+  var fDistrict = $("personFilterDistrict") ? $("personFilterDistrict").value : "";
+  var fRole = $("personFilterRole") ? $("personFilterRole").value : "";
+  var fEdu = $("personFilterEducation") ? $("personFilterEducation").value : "";
+  var sort = $("personSort") ? $("personSort").value : "amount";
+  var people = personCache.filter(function(p){
+    if(q && p.name.indexOf(q) === -1) return false;
+    if(fSmall && p.small !== fSmall) return false;
+    if(fDistrict && p.district !== fDistrict) return false;
+    if(fRole && p.role !== fRole) return false;
+    if(fEdu && p.education !== fEdu) return false;
+    return true;
+  });
+  people.sort(function(a,b){
+    if(sort === "name") return a.name.localeCompare(b.name,"ko");
+    if(sort === "count") return b.count - a.count || b.total - a.total;
+    return b.total - a.total;
+  });
+  var LIMIT = 20;
+  var shown = personExpanded ? people : people.slice(0, LIMIT);
+  var foldBtn = people.length > LIMIT ?
+    '<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="personFoldBtn">' +
+    (personExpanded ? "접기" : "펼치기 · 전체 " + people.length + "명 모두 보기") + '</button></div>' : "";
+  $("personStats").innerHTML =
+    '<p class="sec-note" style="margin-bottom:8px">' + statsYear + '년 헌금 기록이 있는 분 ' + people.length + '명' +
+    (people.length > shown.length ? " 중 " + shown.length + "명만 먼저 보입니다." : "") + '</p>' +
+    (shown.length ?
     '<table class="plain"><thead><tr><th>이름</th><th class="num">횟수</th>' +
     '<th class="num">한 해 합계</th><th></th></tr></thead><tbody>' +
-    people.map(function(p, idx){
+    shown.map(function(p){
+      var idx = personCache.indexOf(p);
       var detail = OFFER_TYPES.filter(function(t){ return (p.byType[t] || 0) > 0; })
         .map(function(t){ return esc(t) + ' ' + won(p.byType[t]); }).join(' · ');
       var issued = receiptsForPerson(p, statsYear);
       var issuedBadge = issued.length ?
-        ' <span class="badge badge-receipt">영수증 끊어 줌 · ' + fmtDateShort(issued[0].issuedAt) +  + '</span>' : '';
+        ' <span class="badge badge-receipt">영수증 끊어 줌 · ' + fmtDateShort(issued[0].issuedAt) + '</span>' : '';
+      var tags = [p.small, p.district, p.education].filter(Boolean).join(" · ");
       return '<tr><td><button type="button" data-person="' + idx + '" style="background:none;border:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + esc(p.name) + '</button>' +
         (p.role ? ' <span class="badge badge-role">' + esc(p.role) + '</span>' : '') + issuedBadge +
+        (tags ? '<div style="color:var(--ink-soft);font-size:13px;margin-top:3px">' + esc(tags) + '</div>' : '') +
         (detail ? '<div style="color:var(--ink-soft);font-size:13px;margin-top:3px">' + detail + '</div>' : '') + '</td>' +
         '<td class="num">' + p.count + '회</td>' +
         '<td class="num"><b>' + won(p.total) + '</b></td>' +
         '<td class="num"><button type="button" class="btn btn-sm" data-person="' + idx + '">내역 보기</button> ' +
         '<button type="button" class="btn btn-sm" data-cert="' + idx + '">기부금 영수증</button></td></tr>';
-    }).join("") + '</tbody></table>'
-    : '<div class="empty">이 해의 헌금 기록이 없습니다.</div>';
+    }).join("") + '</tbody></table>' + foldBtn
+    : '<div class="empty">' + (personCache.length ? "조건에 맞는 분이 없습니다." : "이 해의 헌금 기록이 없습니다.") + '</div>');
   $("personStats").querySelectorAll("[data-person]").forEach(function(b){
-    b.addEventListener("click", function(){ openPersonOfferings(people[+b.dataset.person], statsYear); });
+    b.addEventListener("click", function(){ openPersonOfferings(personCache[+b.dataset.person], statsYear); });
   });
   $("personStats").querySelectorAll("[data-cert]").forEach(function(b){
-    b.addEventListener("click", function(){ openDonationReceipt(people[+b.dataset.cert], statsYear, +b.dataset.cert); });
+    b.addEventListener("click", function(){ openDonationReceipt(personCache[+b.dataset.cert], statsYear, +b.dataset.cert); });
   });
-  renderReceiptHistory();
+  var fb = $("personFoldBtn");
+  if(fb) fb.addEventListener("click", function(){ personExpanded = !personExpanded; renderPersonList(); });
 }
 function openMemberOfferings(m){
   if(!m) return;
@@ -1919,7 +1982,12 @@ function personTotals(y){
   var arr = Object.keys(map).map(function(k){
     var p = map[k];
     var m = p.memberId ? memberById(p.memberId) : null;
-    if(m){ p.name = m.name; p.role = m.role; }
+    p.district = ""; p.small = ""; p.education = "";
+    if(m){
+      p.name = m.name; p.role = m.role;
+      var gp = memberGroupParts(m);
+      p.district = gp.district; p.small = gp.small; p.education = gp.education;
+    }
     return p;
   });
   arr.sort(function(a,b){ return b.total - a.total; });
@@ -1927,6 +1995,10 @@ function personTotals(y){
 }
 $("statsYear").addEventListener("change", function(){ statsYear = +this.value; renderStats(); });
 $("statsMonth").addEventListener("change", function(){ if(this.value){ statsMonth = this.value; renderStats(); } });
+["personSearch","personFilterSmall","personFilterDistrict","personFilterRole","personFilterEducation","personSort"].forEach(function(id){
+  var el = $(id);
+  if(el) el.addEventListener(id === "personSearch" ? "input" : "change", function(){ renderPersonList(); });
+});
 
 /* ================= 모달 ================= */
 function openSheet(html){
