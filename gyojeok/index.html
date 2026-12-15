@@ -264,9 +264,14 @@
   .year-bar{display:flex;align-items:center;gap:12px;margin:22px 0 6px;flex-wrap:wrap}
   .year-bar select{width:auto;min-width:170px;border-radius:999px}
 
-  .stats-eyebrow{color:var(--accent-deep);font-size:12px;font-weight:800;letter-spacing:.28em;margin:0 0 8px}
-  .stats-card{margin-top:14px}
-  .stats-card h3{margin-bottom:6px}
+  .stats-eyebrow{display:inline-block;background:#2E2118;color:#FAF3E3;font-size:15px;font-weight:900;letter-spacing:.08em;margin:0 0 14px;padding:9px 18px;border-radius:999px}
+  .stats-card{margin-top:34px;border:2px solid rgba(138,122,100,.45);border-top:10px solid var(--accent);background:var(--paper)}
+  .stats-card:nth-of-type(even){background:#FBF3E2}
+  .stats-card h3{font-size:clamp(27px,4.5vw,34px);margin-bottom:8px}
+  .stats-card>.sec-note{border-bottom:2px dashed rgba(138,122,100,.4);padding-bottom:16px;margin-bottom:18px!important}
+  .stats-7{border-top-color:#C62828}
+  .stats-7 .stats-eyebrow{background:#C62828;color:#fff}
+  .stats-subhead{border-top:2px solid rgba(138,122,100,.35);padding-top:20px}
   .stats-tiles{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px}
   @media(min-width:760px){.stats-tiles{grid-template-columns:1.5fr 1fr 1fr}}
   .stats-tile{border:1px solid var(--line-soft);border-radius:22px;padding:24px;background:rgba(255,253,248,.75)}
@@ -545,36 +550,36 @@
       <span class="money" id="yearTotal" style="font-size:18px"></span>
     </div>
 
-    <div class="card stats-card">
-      <p class="stats-eyebrow">1 · 헌금 합계 한눈에</p>
+    <div class="card stats-card stats-1">
+      <p class="stats-eyebrow">1번 항목 · 헌금 합계 한눈에</p>
       <h3>헌금 합계 한눈에 보기</h3>
       <p class="sec-note" style="margin-bottom:0">고른 해 합계, 지금까지 모든 해 합계, 이번 달 합계를 큰 숫자로 봅니다.</p>
       <div id="churchTotalStats"></div>
     </div>
 
-    <div class="card stats-card">
-      <p class="stats-eyebrow">2 · 해마다 합계</p>
+    <div class="card stats-card stats-2">
+      <p class="stats-eyebrow">2번 항목 · 해마다 합계</p>
       <h3>해마다 헌금 합계</h3>
       <p class="sec-note" style="margin-bottom:8px">해마다 얼마인지 봅니다. 해를 누르면 아래 숫자가 그 해 것으로 바뀝니다.</p>
       <div id="yearCompare"></div>
     </div>
 
-    <div class="card stats-card">
-      <p class="stats-eyebrow">3 · 달마다 헌금</p>
+    <div class="card stats-card stats-3">
+      <p class="stats-eyebrow">3번 항목 · 달마다 헌금</p>
       <h3 id="monthStatsTitle">달마다 헌금</h3>
       <p class="sec-note" style="margin-bottom:8px">1월부터 12월까지 달마다 얼마인지 봅니다.</p>
       <div id="monthStats"></div>
     </div>
 
-    <div class="card stats-card">
-      <p class="stats-eyebrow">4 · 헌금 종류마다 합계</p>
+    <div class="card stats-card stats-4">
+      <p class="stats-eyebrow">4번 항목 · 헌금 종류마다 합계</p>
       <h3 id="typeStatsTitle">헌금 종류마다 합계</h3>
       <p class="sec-note" style="margin-bottom:8px">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다.</p>
       <div id="typeStats"></div>
     </div>
 
-    <div class="card stats-card">
-      <p class="stats-eyebrow">5 · 한 달만 골라 보기</p>
+    <div class="card stats-card stats-5">
+      <p class="stats-eyebrow">5번 항목 · 한 달만 골라 보기</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
         <h3 id="statsMonthTitle" style="margin:0">한 달만 골라 보기</h3>
         <span style="display:flex;gap:8px;align-items:center">
@@ -586,16 +591,16 @@
       <div id="statsMonthType" style="margin-top:10px"></div>
     </div>
 
-    <div class="card stats-card">
-      <p class="stats-eyebrow">6 · 성도마다 합계</p>
+    <div class="card stats-card stats-6">
+      <p class="stats-eyebrow">6번 항목 · 성도마다 합계</p>
       <h3 id="personStatsTitle">성도마다 한 해 합계</h3>
       <p class="sec-note" style="margin-bottom:8px">이름을 누르면 그 성도님이 낸 헌금이 종류마다 나옵니다.</p>
       <p class="sec-note" style="margin-bottom:8px">연말에는 성도마다 ‘기부금 영수증’ 버튼을 누르면 그 해 헌금을 합산해 영수증으로 인쇄할 수 있습니다.</p>
       <div id="personStats"></div>
     </div>
 
-    <div class="card stats-card">
-      <p class="stats-eyebrow">7 · 주일 출석</p>
+    <div class="card stats-card stats-7">
+      <p class="stats-eyebrow">7번 항목 · 주일 출석</p>
       <h3 id="attendanceTitle">주일 출석</h3>
       <p class="sec-note" style="margin-bottom:0">헌금을 기록할 때 표시한 주일 출석을 모아 봅니다. 해가 지나도 지난 해 기록은 지워지지 않고 그대로 남아 있습니다.</p>
       <div id="attendanceEmpty"></div>
