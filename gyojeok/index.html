@@ -11,7 +11,7 @@
 /* 옛 화면 방지: 주소에 최신 표시가 없으면 한 번만 새로 받아옵니다. */
 (function(){try{
   if(location.protocol!=="https:"&&location.protocol!=="http:")return;
-  var v="20261216-0330";
+  var v="20261216-0332";
   if(location.search.indexOf("v="+v)===-1){
     location.replace(location.pathname+"?v="+v+location.hash);
   }
@@ -694,6 +694,7 @@
     .member>.member-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
     .member>.member-actions .btn{font-size:16.5px}
   }
+  /* 재배포 2026-12-16 */
 </style>
 </head>
 <body>
