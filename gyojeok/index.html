@@ -1079,12 +1079,10 @@ function renderOfferings(){
 function yearOfferings(y){
   return state.offerings.filter(function(o){ return (o.date||"").slice(0,4) === String(y); });
 }
-/* 고를 수 있는 연도: 자료가 있는 해 + 올해 + 다음 해 (2027년·2028년처럼 미리 고를 수 있게) */
+/* 고를 수 있는 연도: 2020년부터 2040년까지 넉넉히 + 자료가 있는 해는 범위 밖이어도 포함 */
 function availableYears(){
   var years = {};
-  var nowY = new Date().getFullYear();
-  years[nowY] = true;
-  years[nowY + 1] = true;
+  for(var y = 2020; y <= 2040; y++) years[y] = true;
   state.offerings.forEach(function(o){ if(o.date) years[+o.date.slice(0,4)] = true; });
   return Object.keys(years).map(Number).sort(function(a,b){ return b-a; });
 }
