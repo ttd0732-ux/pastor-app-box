@@ -2072,7 +2072,7 @@ function openDonationReceipt(person, year, idx){
       '<input type="text" id="rcptAddr" value="' + esc(member ? (member.address || "") : "") + '" placeholder="기부자 주소" autocomplete="off" /></div>' +
     ((!info.bizNo || !info.address) ?
       '<div class="warn-box">교회 사업자등록번호·주소가 비어 있습니다. ‘설정 · 백업’에서 한 번 적어 두면 영수증에 자동으로 들어갑니다. 지금은 비워 둔 채 인쇄해 손으로 적어도 됩니다.</div>' : '') +
-    '<div class="privacy-box"><b class="privacy-title">알아 두세요</b>홈택스 전자기부금영수증으로 이미 발급한 분은 종이 영수증을 또 끊으면 안 됩니다. 종이로 발급하면 기부자별 발급명세를 5년간 보관해야 합니다.</div>' +
+    '<div class="privacy-box"><b class="privacy-title">알아 두세요</b>홈택스 전자기부금영수증으로 이미 발급한 분은 종이 영수증을 또 끊으면 안 됩니다. 종이로 발급하면 기부자별 발급명세를 5년간 보관해야 합니다. 성도가 연말정산에 낼 때는 영수증과 함께 소속 총회·중앙회 등록을 증명하는 서류가 필요할 수 있습니다.</div>' +
     '<div class="sheet-actions"><button type="button" class="btn" id="rcptCancel">닫기</button>' +
     '<button type="button" class="btn btn-primary" id="rcptPrint">영수증 인쇄 보기</button></div>');
   $("rcptCancel").addEventListener("click", closeSheet);
@@ -2093,23 +2093,23 @@ function printDonationReceipt(person, year, idx, rrn, addr){
     "<h1>기부금 영수증</h1>" +
     '<p class="rcpt-sec">① 헌금을 낸 분 (기부자)</p>' +
     '<table class="rcpt-table"><tbody>' +
-    '<tr><td style="width:22%"><b>성명</b></td><td>' + esc(person.name) + "</td>" +
-    '<td style="width:24%"><b>주민등록번호</b></td><td>' + esc(rrn) + "</td></tr>" +
+    '<tr><td style="width:22%"><b>성명(법인명)</b></td><td>' + esc(person.name) + "</td>" +
+    '<td style="width:24%"><b>주민등록번호(사업자등록번호)</b></td><td>' + esc(rrn) + "</td></tr>" +
     '<tr><td><b>주소</b></td><td colspan="3">' + esc(addr) + "</td></tr>" +
     "</tbody></table>" +
     '<p class="rcpt-sec">② 헌금을 받은 교회 (기부금 단체)</p>' +
     '<table class="rcpt-table"><tbody>' +
-    '<tr><td style="width:22%"><b>교회 이름</b></td><td>' + esc(churchLabel()) + "</td>" +
+    '<tr><td style="width:22%"><b>단체명(교회 이름)</b></td><td>' + esc(churchLabel()) + "</td>" +
     '<td style="width:24%"><b>사업자등록번호(고유번호)</b></td><td>' + esc(info.bizNo || "") + "</td></tr>" +
     "<tr><td><b>소재지</b></td><td>" + esc(info.address || "") + "</td>" +
-    "<td><b>근거법령</b></td><td>법인세법 시행령 제39조제1항제1호마목</td></tr>" +
+    "<td><b>근거법령</b></td><td>법인세법 시행령 제39조제1항제1호마목 (코드 405)</td></tr>" +
     "</tbody></table>" +
     '<p class="rcpt-note" style="margin-top:10px">③ 기부금 모집처(언론기관 등) : 해당 없음 — 교회에 직접 낸 헌금입니다.</p>' +
     '<p class="rcpt-sec">④ 헌금 내역 (기부내용)</p>' +
     '<table><thead><tr><th>코드</th><th>구분</th><th>연월일</th><th>내용</th><th class="num">금액</th></tr></thead><tbody>' + rows +
     '<tr><td colspan="4"><b>합계</b></td><td class="num"><b>' + won(person.total) + "</b></td></tr></tbody></table>" +
     '<p class="p-total">금액 : 금 ' + wonKorean(person.total) + "원정 (" + won(person.total) + ")</p>" +
-    '<p class="rcpt-note">「소득세법」 제34조 등에 따른 기부금을 위와 같이 기부하였음을 증명하여 주시기 바랍니다.<br>' +
+    '<p class="rcpt-note">「소득세법」 제34조, 「조세특례제한법」 제58조·제76조·제88조의4 및 「법인세법」 제24조에 따른 기부금을 위와 같이 기부하였음을 증명하여 주시기 바랍니다.<br>' +
     "신청인 : " + esc(person.name) + " (서명 또는 인)</p>" +
     '<p class="rcpt-note">위와 같이 기부금을 기부받았음을 증명합니다.</p>' +
     '<div class="cert-sign">' + fmtDate(todayStr()) + "<br>" +
