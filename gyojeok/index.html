@@ -704,25 +704,6 @@
       <button class="btn btn-primary" id="addMemberBtn" type="button" style="min-width:190px;min-height:56px;font-size:17px">＋ 성도 등록하기</button>
     </div>
     <div class="member-browse">
-      <div class="member-browse-head">
-        <b>명단 항목 선택</b>
-        <span>항목을 고르면 그 명단만 나옵니다. 성도가 100명이면 100명 모두 나옵니다.</span>
-      </div>
-      <div class="member-select-row">
-        <label for="memberViewSelect">보기 항목</label>
-        <select id="memberViewSelect" aria-label="교적 명단 보기 항목 고르기">
-          <option value="all">전체 명단</option>
-          <option value="small">소그룹</option>
-          <option value="role">직분</option>
-          <option value="education">다음세대</option>
-          <option value="total">총인원</option>
-        </select>
-      </div>
-      <div class="toolbar" style="margin:12px 0 0">
-        <label for="memberJoinedYear" style="font-weight:700">등록한 해로 보기</label>
-        <select id="memberJoinedYear" aria-label="등록한 해로 걸러 보기"><option value="">모든 해</option></select>
-        <span style="color:var(--ink-soft);font-size:14px">지난 해에 등록한 분들도 골라 볼 수 있습니다. 전체 명단은 끊지 않고 모두 나옵니다.</span>
-      </div>
       <div id="memberGroupSummary"></div>
       <div class="toolbar member-print-bar">
         <label for="printMemberModeSelect">인쇄 나눠 하기</label>
@@ -1456,48 +1437,45 @@ function bindPrintMemberModes(){
 }
 function renderMemberBrowseControls(){
   var total = state.members.length;
-  var sel = $("memberViewSelect");
-  if(sel){
-    if(sel.value !== memberViewMode) sel.value = memberViewMode;
-    if(!sel.dataset.bound){
-      sel.dataset.bound = "1";
-      sel.addEventListener("change", function(){
-        memberViewMode = sel.value;
-        memberGroupFilter = "";
-        setPrintMemberMode(memberViewMode);
-        renderMembers();
-      });
+  var modes = MEMBER_VIEW_MODES;
+  var html = '<div class="chips" role="group" aria-label="교적 명단 나눠 보기">' +
+    modes.map(function(mode){
+      return '<button type="button" class="chip" data-member-view="' + mode.key +
+        '" aria-pressed="' + (memberViewMode === mode.key ? "true" : "false") + '">' +
+        esc(mode.label) + (mode.key === "all" ? " " + total + "명" : "") + '</button>';
+    }).join("") + '</div>';
+  if(memberViewMode !== "all"){
+    var categories = memberCategories(state.members, memberViewMode);
+    if(memberGroupFilter && !categories.some(function(cat){ return cat.name === memberGroupFilter; })){
+      memberGroupFilter = "";
     }
-  }
-  if(memberViewMode === "all"){
-    memberGroupFilter = "";
-    $("memberGroupSummary").innerHTML = memberTotalSummaryHtml();
-    return;
-  }
-  var categories = memberCategories(state.members, memberViewMode);
-  if(memberGroupFilter && !categories.some(function(cat){ return cat.name === memberGroupFilter; })){
-    memberGroupFilter = "";
-  }
-  var pickLabels = { small:"소그룹 고르기", role:"직분 고르기",
-    education:"다음세대 고르기", total:"총인원 고르기" };
-  var allLabels = { small:"모든 소그룹", role:"모든 직분",
-    education:"다음세대 전체", total:"총인원 전체" };
-  $("memberGroupSummary").innerHTML =
-    '<div class="member-select-row"><label for="memberGroupSelect">' +
-      esc(pickLabels[memberViewMode] || "항목 고르기") + '</label>' +
-      '<select id="memberGroupSelect" aria-label="' + esc(pickLabels[memberViewMode] || "항목 고르기") + '">' +
-      '<option value=""' + (memberGroupFilter === "" ? " selected" : "") + '>' +
-        esc(allLabels[memberViewMode] || "전체") + ' · ' + total + '명</option>' +
+    var modeLabel = (modes.filter(function(m){ return m.key === memberViewMode; })[0] || {}).label || "";
+    html += '<div class="chips member-group-chips" role="group" aria-label="' + esc(modeLabel) + ' 항목 고르기">' +
+      '<button type="button" class="chip" data-member-group="" aria-pressed="' +
+        (memberGroupFilter === "" ? "true" : "false") + '">' + esc(modeLabel) + ' 전체 ' + total + '명</button>' +
       categories.map(function(cat){
-        return '<option value="' + esc(cat.name) + '"' +
-          (memberGroupFilter === cat.name ? " selected" : "") + '>' +
-          esc(cat.name) + ' · ' + cat.members.length + '명</option>';
-      }).join("") + '</select></div>' +
-    (memberViewMode === "total" ? memberTotalSummaryHtml() : "");
-  var groupSel = $("memberGroupSelect");
-  if(groupSel) groupSel.addEventListener("change", function(){
-    memberGroupFilter = groupSel.value;
-    renderMembers();
+        return '<button type="button" class="chip" data-member-group="' + esc(cat.name) +
+          '" aria-pressed="' + (memberGroupFilter === cat.name ? "true" : "false") + '">' +
+          esc(cat.name) + ' ' + cat.members.length + '명</button>';
+      }).join("") + '</div>';
+  }else{
+    memberGroupFilter = "";
+  }
+  html += memberTotalSummaryHtml();
+  $("memberGroupSummary").innerHTML = html;
+  $("memberGroupSummary").querySelectorAll("[data-member-view]").forEach(function(b){
+    b.addEventListener("click", function(){
+      memberViewMode = b.dataset.memberView;
+      memberGroupFilter = "";
+      setPrintMemberMode(memberViewMode);
+      renderMembers();
+    });
+  });
+  $("memberGroupSummary").querySelectorAll("[data-member-group]").forEach(function(b){
+    b.addEventListener("click", function(){
+      memberGroupFilter = b.dataset.memberGroup;
+      renderMembers();
+    });
   });
 }
 function sortedMembers(list){
@@ -1592,20 +1570,9 @@ function memberCardHtml(m){
       '</div></article>';
 }
 function renderMembers(){
-  var joinedSel = $("memberJoinedYear");
-  if(joinedSel){
-    var curJoined = joinedSel.value, joinedYears = {};
-    state.members.forEach(function(m){ if(m.joined) joinedYears[String(m.joined).slice(0,4)] = true; });
-    joinedSel.innerHTML = '<option value="">모든 해</option>' + Object.keys(joinedYears).sort().reverse().map(function(y){
-      return '<option value="' + y + '"' + (y === curJoined ? " selected" : "") + '>' + y + '년에 등록</option>';
-    }).join("");
-    if(curJoined && !joinedYears[curJoined]) joinedSel.value = "";
-  }
   renderMemberBrowseControls();
   var q = $("memberSearch").value.trim().toLowerCase();
-  var joinedYear = joinedSel ? joinedSel.value : "";
   var list = sortedMembers(state.members).filter(function(m){
-    if(joinedYear && String(m.joined || "").slice(0,4) !== joinedYear) return false;
     if(memberViewMode !== "all" && memberGroupFilter &&
        memberCategoryName(m, memberViewMode) !== memberGroupFilter) return false;
     if(q){
@@ -1666,7 +1633,6 @@ function renderMembers(){
   });
 }
 $("memberSearch").addEventListener("input", renderMembers);
-$("memberJoinedYear").addEventListener("change", renderMembers);
 
 /* ================= 헌금 ================= */
 function shiftMonth(ym, diff){
@@ -3075,7 +3041,7 @@ function openGuide(){
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘자료 보관’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
     guideStep(2, "성도 등록하기",
-      "‘교적’ 화면에서 ‘성도 등록하기’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 됩니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 다음세대(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 보기 항목(전체 명단·소그룹·직분·다음세대·총인원)을 골라 그 명단만 볼 수 있고, 인쇄도 전체 명단·소그룹별·구역별·직분별·다음세대별 항목에서 골라 할 수 있습니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
+      "‘교적’ 화면에서 ‘성도 등록하기’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 됩니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 다음세대(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단 위의 전체 명단·소그룹·직분·다음세대·총인원 버튼을 눌러 그 명단만 볼 수 있고, 인쇄도 전체 명단·소그룹별·구역별·직분별·다음세대별 항목에서 골라 할 수 있습니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
       "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 헌금 종류에는 이자가 있고, ‘기타 (직접 넣기)’를 고르면 종류 이름을 직접 적을 수 있으며 적은 이름 그대로 통계와 기부금 영수증에 나옵니다. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
