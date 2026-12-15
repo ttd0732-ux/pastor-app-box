@@ -962,12 +962,20 @@ var personCache = [], personExpanded = false;
 var attPeopleCache = [], attExpanded = false, attSundaysExpanded = false;
 var offerPeriod = "month";
 
+function resetStatsToThisYear(){
+  /* 통계는 열 때마다 올해(지금 2026년) 것이 먼저 나옵니다.
+     작년에 눌렀던 상태가 남아 올해를 가리지 않게 올해로 되돌립니다. */
+  statsYear = new Date().getFullYear();
+  statsMonth = thisMonthStr();
+}
 function switchTab(tab){
-  /* 통계는 열 때마다 올해 것이 먼저 나오고, 전년도 것은 연도를 골라 봅니다. */
+  /* 통계는 열 때마다 올해 것이 먼저 나오고, 전년도 것은 연도를 골라 봅니다.
+     다른 화면으로 나가면 고른 연도를 올해로 되돌려 작년 상태가 남지 않게 합니다. */
   if(tab === "stats"){
-    statsYear = new Date().getFullYear();
-    statsMonth = thisMonthStr();
+    resetStatsToThisYear();
     renderStats();
+  }else if(curTab === "stats"){
+    resetStatsToThisYear();
   }
   curTab = tab;
   var tabs = document.querySelectorAll(".tab");
@@ -1799,6 +1807,8 @@ function renderStats(){
       y === thisYearLabel - 5 ? " (5년 전)" : "";
     return '<option value="' + y + '"' + (y === statsYear ? " selected" : "") + '>' + y + '년' + suffix + '</option>';
   }).join("");
+  /* 브라우저가 예전에 고른 작년을 되살려도 선택 칸이 올해를 가리키게 맞춥니다. */
+  $("statsYear").value = String(statsYear);
   $("printStatsBtn").textContent = "🖨 " + statsYear + "년 통계 인쇄";
   var printBottomBtn = $("printStatsBottomBtn");
   if(printBottomBtn) printBottomBtn.textContent = "🖨 " + statsYear + "년 통계 인쇄";
@@ -4412,6 +4422,11 @@ $("printStatsBottomBtn").addEventListener("click", printStats);
 
 renderAll();
 initSync();
+/* 앱을 다시 열거나 뒤로 돌아와도 작년을 눌렀던 상태가 남지 않게 올해로 되돌립니다. */
+window.addEventListener("pageshow", function(){
+  resetStatsToThisYear();
+  if(curTab === "stats") renderStats();
+});
 </script>
 <div style="text-align:center;padding:28px 20px 44px"><a href="https://pastor-app-box.vercel.app/" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#2E2118;color:#FAF3E3;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 24px rgba(43,38,32,.25)">← Pastor 앱 box로 돌아가기</a></div>
 </body>
