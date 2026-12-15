@@ -555,19 +555,7 @@
 
   <!-- 홈 -->
   <section class="panel active" id="panel-home" role="tabpanel">
-    <div class="privacy-box" role="note"><b class="privacy-title">자료는 비밀번호를 아는 사람만 봅니다</b>자료는 이 기기에서 <b>비밀번호로 암호화한 뒤</b> 서버에 저장됩니다. 서버에는 암호문만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다.</div>
-    <div class="birthday-alert" id="birthdayAlert" hidden></div>
-        <div class="stat-grid" id="homeStats"></div>
-    <div class="cta-row">
-      <button class="btn btn-primary cta" id="ctaAddMember" type="button">＋ 성도 등록하기</button>
-      <button class="btn btn-dark cta" id="ctaAddOffering" type="button">＋ 헌금 기록하기</button>
-    </div>
-    <div class="home-grid">
-      <div class="card" style="grid-column:1/-1">
-        <h3>최근 헌금 기록</h3>
-        <div id="recentOfferings"></div>
-      </div>
-    </div>
+    <div class="stat-grid" id="homeStats"></div>
   </section>
 
   <!-- 교적 -->
@@ -579,7 +567,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         <input type="text" id="memberSearch" placeholder="이름으로 찾기 (전화번호·구역도 가능)" aria-label="성도 검색" />
       </div>
-      <button class="btn btn-primary" id="addMemberBtn" type="button">＋ 성도 등록</button>
+      <button class="btn btn-primary" id="addMemberBtn" type="button" style="min-width:190px;min-height:56px;font-size:17px">＋ 성도 등록하기</button>
     </div>
     <div class="member-browse">
       <div class="member-browse-head">
@@ -629,6 +617,9 @@
   <section class="panel" id="panel-offerings" role="tabpanel">
     <h2 class="sec">이주의 헌금</h2>
     <p class="sec-note">헌금 기록을 적고, 날짜와 성도를 골라 금액만 넣으면 됩니다.</p>
+    <div class="toolbar" style="justify-content:center;margin:16px 0 18px">
+      <button class="btn btn-primary" id="addOfferingBtn" type="button" style="min-width:220px;min-height:60px;font-size:18px">＋ 헌금 기록하기</button>
+    </div>
     <div class="month-bar">
       <button class="month-nav" id="prevMonth" type="button" aria-label="지난달">‹</button>
       <div class="m-title" id="monthTitle"></div>
@@ -671,7 +662,6 @@
       </div>
     </div>
     <div class="toolbar" style="justify-content:center;margin-top:18px">
-      <button class="btn btn-primary" id="addOfferingBtn" type="button" style="min-width:200px;min-height:56px;font-size:17px">＋ 헌금 기록하기</button>
       <button class="btn" id="printMonthBtn" type="button">이 달 내역 인쇄</button>
     </div>
     <div id="offeringList"></div>
@@ -1122,83 +1112,25 @@ function birthdayLabel(info){
 
 /* ================= 홈 ================= */
 function renderHome(){
-  var total = state.members.length;
-  var lsun = lastSundayStr();
-  var attendingKeys = {};
-  attendanceList().forEach(function(a){ if(a.date === lsun) attendingKeys[attendancePerson(a).key] = true; });
-  var attending = Object.keys(attendingKeys).length;
-  var newFam = state.members.filter(function(m){ return m.status === "새가족"; }).length;
-  var tm = thisMonthStr();
-  var monthSum = state.offerings
-    .filter(function(o){ return (o.date || "").slice(0,7) === tm; })
-    .reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
   var now = new Date();
+  var weekStart = weekStartStr(todayStr());
+  var weekEnd = addDaysStr(weekStart, 6);
+  var tm = thisMonthStr();
+  var year = String(now.getFullYear());
+  var weekSum = 0, monthSum = 0, yearSum = 0;
+  state.offerings.forEach(function(o){
+    var date = o.date || "";
+    var amount = +o.amount || 0;
+    if(date >= weekStart && date <= weekEnd) weekSum += amount;
+    if(date.slice(0,7) === tm) monthSum += amount;
+    if(date.slice(0,4) === year) yearSum += amount;
+  });
+  var newFam = state.members.filter(function(m){ return m.status === "새가족"; }).length;
   $("homeStats").innerHTML =
-    statCard("전체 성도", total + "<small> 명</small>") +
-    statCard("주일 출석", attending + "<small> 명</small>") +
-    statCard("새가족", newFam + "<small> 명</small>") +
-    statCard((now.getMonth()+1) + "월 헌금 합계", won(monthSum));
-
-  /* 생일 안내: 이번 달 생일 목록 중심 + 다음 달 미리보기 */
-  var curMonth = now.getMonth() + 1;
-  var nextMonth = curMonth === 12 ? 1 : curMonth + 1;
-  var bInfos = state.members.filter(function(m){ return m.status !== "전출"; })
-    .map(function(m){ return {m:m, info:birthdayInfo(m, now)}; })
-    .filter(function(x){ return !!x.info; });
-  function monthBirthdays(year, month){
-    return bInfos.map(function(x){ return {m:x.m, info:x.info, occ:birthdayInMonth(x.m, year, month)}; })
-      .filter(function(x){ return !!x.occ; })
-      .sort(function(a,b){ return a.occ - b.occ || String(a.m.name).localeCompare(String(b.m.name), "ko"); });
-  }
-  function birthdayDateLabel(x){
-    var s = (x.occ.getMonth()+1) + "월 " + x.occ.getDate() + "일";
-    if(isLunar(x.m)) s += " (음력 " + x.info.birth.month + "월 " + x.info.birth.day + "일)";
-    return s;
-  }
-  function ageText(x, displayYear){
-    var age = x.info.birth.year ? displayYear - x.info.birth.year : null;
-    return (age > 0 && age < 130) ? ' <span class="birthday-age">(' + age + '세)</span>' : '';
-  }
-  var thisMonthB = monthBirthdays(now.getFullYear(), curMonth);
-  var nextMonthYear = curMonth === 12 ? now.getFullYear() + 1 : now.getFullYear();
-  var nextMonthB = monthBirthdays(nextMonthYear, nextMonth);
-  var alertBox = $("birthdayAlert");
-  alertBox.hidden = false;
-  alertBox.innerHTML = '<h3>' + curMonth + '월 생일' +
-    (thisMonthB.length ? ' (' + thisMonthB.length + '명)' : '') + '</h3>' +
-    (thisMonthB.length
-      ? '<div class="birthday-month-list">' + thisMonthB.map(function(x){
-          var isToday = x.occ.getDate() === now.getDate();
-          var isPast = x.occ.getDate() < now.getDate();
-          return '<div class="birthday-row' + (isToday ? ' is-today' : '') + (isPast ? ' is-past' : '') + '">' +
-            '<span class="birthday-date">' + birthdayDateLabel(x) + '</span>' +
-            '<span class="birthday-who">' + esc(x.m.name) + (x.m.role ? ' ' + esc(x.m.role) : '') + '</span>' +
-            ageText(x, now.getFullYear()) +
-            (isToday ? '<span class="birthday-today-badge">오늘 생일</span>' : '') +
-            (isPast ? '<span class="birthday-age">지남</span>' : '') +
-            '</div>';
-        }).join('') + '</div>'
-      : '<div class="birthday-none">이번 달 생일인 성도가 없습니다.<br>성도 등록 때 생년월일을 넣으면 생일 달에 여기에 나타납니다.</div>') +
-    '<div class="birthday-next"><b>다음 달(' + nextMonth + '월) 생일 미리보기</b> · ' +
-    (nextMonthB.length
-      ? nextMonthB.map(function(x){
-          return birthdayDateLabel(x) + ' ' + esc(x.m.name) +
-            (x.m.role ? ' ' + esc(x.m.role) : '') + ageText(x, nextMonthYear);
-        }).join(' · ')
-      : '없습니다') +
-    '</div>';
-
-  /* 최근 헌금 */
-  var recent = state.offerings.slice()
-    .sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); }).slice(0,6);
-  $("recentOfferings").innerHTML = recent.length ? recent.map(function(o){
-    return '<div class="row-item"><div><span class="who">' + esc(offeringName(o)) + '</span> ' +
-      '<span class="badge badge-type">' + esc(o.type) + '</span>' +
-      (attendedOn(o.memberId, o.name, o.date) ? ' <span class="badge badge-attend">주일 출석</span>' : '') +
-      '<div class="sub">' + fmtDate(o.date) + '</div></div>' +
-      '<span class="money">' + won(o.amount) + '</span></div>';
-  }).join("") : '<div class="empty"><span class="big">아직 헌금 기록이 없습니다</span>' +
-    '아래 ‘헌금 기록하기’ 버튼으로 첫 기록을 남겨 보세요.</div>';
+    statCard("이주의 헌금 금액", won(weekSum)) +
+    statCard((now.getMonth()+1) + "월 헌금금액", won(monthSum)) +
+    statCard(year + "년 총금액", won(yearSum)) +
+    statCard("새가족", newFam + "<small> 명</small>");
 }
 function statCard(label, value){
   return '<div class="stat"><div class="label">' + esc(label) + '</div>' +
@@ -2345,7 +2277,7 @@ function openMemberForm(m){
     '<div class="field-row" style="grid-template-columns:minmax(0,2fr) minmax(96px,1fr)">' +
       dateFieldHtml("fBirth", "생년월일", m.birth, true, false) +
       '<div class="field"><label for="fBirthType">생일 구분</label><select id="fBirthType">' + options(["양력","음력"], m.birthType === "음력" ? "음력" : "양력") + '</select>' +
-      '<div class="hint">음력 생일이면 음력을 고르세요. 양력 날짜로 바꿔 생일 달에 나타납니다.</div></div></div>' +
+      '<div class="hint">음력 생일이면 음력을 고르세요. 양력 날짜로 바꿔 보여 줍니다.</div></div></div>' +
     '<div class="field"><label for="fPhone">전화번호</label><input type="tel" id="fPhone" value="' + esc(m.phone) + '" placeholder="010-0000-0000" /></div>' +
     '<div class="field-row">' +
       '<div class="field"><label for="fEducation">교육부</label><select id="fEducation">' +
@@ -2712,7 +2644,7 @@ function openGuide(){
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘설정 · 백업’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
     guideStep(2, "성도 등록하기",
-      "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 홈에 생일이 나타납니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 교육부(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 전체·소그룹별·구역별·직분별·교육부별·상태별로 나눠 볼 수 있고 항목마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
+      "‘교적’ 화면에서 ‘성도 등록하기’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 됩니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 교육부(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 전체·소그룹별·구역별·직분별·교육부별·상태별로 나눠 볼 수 있고 항목마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
       "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 헌금 종류에는 이자가 있고, ‘기타 (직접 넣기)’를 고르면 종류 이름을 직접 적을 수 있으며 적은 이름 그대로 통계와 기부금 영수증에 나옵니다. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
@@ -4492,8 +4424,6 @@ function renderAll(){
 }
 $("guideBtn").addEventListener("click", openGuide);
 $("settingsBtn").addEventListener("click", openSettings);
-$("ctaAddMember").addEventListener("click", function(){ openMemberForm(null); });
-$("ctaAddOffering").addEventListener("click", function(){ openOfferingForm(null); });
 $("addMemberBtn").addEventListener("click", function(){ openMemberForm(null); });
 $("addOfferingBtn").addEventListener("click", function(){ openOfferingForm(null); });
 $("printMembersBtn").addEventListener("click", printMembers);
