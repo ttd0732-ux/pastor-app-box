@@ -490,7 +490,10 @@ if (app.downloads && dlSection) {
   var pwErr = document.getElementById('dlPwErr');
   var dlLinks = document.getElementById('dlLinks');
   // SHA-256 해시만 비교합니다. 비번 원문은 코드에 없습니다.
-  var HASHES = ['eaf89db7108470dc3f6b23ea90618264b3e8f8b6145371667c4055e9c5ce9f52', 'bec9840d05478fabb60a9b95965686b1b17c6261bc2d458c1138f381326391d4'];
+  // 운영자 키 해시는 공통, 앱별 비번 해시는 앱마다 다릅니다.
+  var HASHES = slug === 'advent'
+    ? ['cebe3d9d614ba5c19f633566104315854a11353a333bf96f16b5afa0e90abdc4', 'bec9840d05478fabb60a9b95965686b1b17c6261bc2d458c1138f381326391d4']
+    : ['eaf89db7108470dc3f6b23ea90618264b3e8f8b6145371667c4055e9c5ce9f52', 'bec9840d05478fabb60a9b95965686b1b17c6261bc2d458c1138f381326391d4'];
   function sha256hex(str) {
     if (window.crypto && crypto.subtle && crypto.subtle.digest) {
       return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
