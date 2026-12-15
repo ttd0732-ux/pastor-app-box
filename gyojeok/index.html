@@ -301,8 +301,6 @@
   @media(max-width:640px){.year-bar .print-stats-btn{width:100%;margin-left:0}.year-bar select{flex:1}}
 
 
-  .stats-filters{display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0}
-  @media(min-width:760px){.stats-filters{grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr}}
   .stats-print-bottom{width:100%;min-height:64px;font-size:19px;margin-top:34px}
   .stats-att-red{border-top-color:#C62828}
   .stats-att-red .stats-eyebrow{background:#C62828;color:#fff}
@@ -859,7 +857,7 @@ var offerTypeF = "";
 var statsYear = new Date().getFullYear();
 var statsMonth = thisMonthStr();
 var personCache = [], personExpanded = false;
-var attPeopleCache = [], attExpanded = false;
+var attPeopleCache = [];
 var offerPeriod = "month";
 
 function resetStatsToThisYear(){
@@ -1703,13 +1701,6 @@ function renderReceiptHistory(){
     b.addEventListener("click", function(){ openEditSavedReceipt(b.dataset.receiptEdit); });
   });
 }
-function statsFilterOptions(values, allLabel){
-  var seen = {};
-  values.forEach(function(v){ if(v) seen[v] = true; });
-  return '<option value="">' + esc(allLabel) + '</option>' +
-    Object.keys(seen).sort(function(a,b){ return a.localeCompare(b,"ko"); })
-      .map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join("");
-}
 function attendanceYearData(y){
   var seen = {}, sundays = {}, people = {};
   state.members.forEach(function(m){
@@ -1745,51 +1736,24 @@ function attendanceYearData(y){
 function renderAttendancePeople(){
   var box = $("attPeople");
   if(!box) return;
-  var q = (($("attSearch") && $("attSearch").value) || "").trim();
-  var fSmall = $("attFilterSmall") ? $("attFilterSmall").value : "";
-  var fDistrict = $("attFilterDistrict") ? $("attFilterDistrict").value : "";
-  var fRole = $("attFilterRole") ? $("attFilterRole").value : "";
-  var fEdu = $("attFilterEducation") ? $("attFilterEducation").value : "";
-  var sort = $("attSort") ? $("attSort").value : "count";
-  var people = attPeopleCache.filter(function(p){
-    if(q && p.name.indexOf(q) === -1) return false;
-    if(fSmall && p.small !== fSmall) return false;
-    if(fDistrict && p.district !== fDistrict) return false;
-    if(fRole && p.role !== fRole) return false;
-    if(fEdu && p.education !== fEdu) return false;
-    return true;
-  });
-  people.sort(function(a,b){
-    if(sort === "name") return a.name.localeCompare(b.name,"ko");
-    if(sort === "recent") return (b.dates[0] || "").localeCompare(a.dates[0] || "") || b.count - a.count;
+  var people = attPeopleCache.slice().sort(function(a,b){
     return b.count - a.count || a.name.localeCompare(b.name,"ko");
   });
   var sum = people.reduce(function(s,p){ return s + p.count; }, 0);
-  var LIMIT = 20;
-  var shown = attExpanded ? people : people.slice(0, LIMIT);
   box.innerHTML =
-    '<p class="sec-note" style="margin-bottom:8px">' + statsYear + '년 교인 한 사람당 52주 출석 현황 · ' +
-    people.length + '명 · 출석 합계 <b>' + sum + '번</b>' +
-    (people.length > shown.length ? " 중 " + shown.length + "명만 먼저 보입니다." : "") + '</p>' +
-    (shown.length ?
-      '<table class="plain"><thead><tr><th>이름</th><th class="num">출석</th><th class="num">52주 중</th><th>최근 출석</th></tr></thead><tbody>' +
-      shown.map(function(p){
-        var tags = [p.small, p.district, p.education].filter(Boolean).join(" · ");
+    '<p class="sec-note" style="margin-bottom:8px">' + statsYear + '년 성도 ' + people.length +
+    '명 전원 · 출석 합계 <b>' + sum + '번</b></p>' +
+    (people.length ?
+      '<table class="plain"><thead><tr><th>이름</th><th class="num">출석</th><th class="num">52주 중</th></tr></thead><tbody>' +
+      people.map(function(p){
         return '<tr><td><b>' + esc(p.name) + '</b>' +
           (p.role ? ' <span class="badge badge-role">' + esc(p.role) + '</span>' : '') +
-          (tags ? '<div style="color:var(--ink-soft);font-size:13px;margin-top:3px">' + esc(tags) + '</div>' : '') +
           '</td><td class="num"><b>' + p.count + '번</b></td>' +
-          '<td class="num">' + p.count + ' / 52주 (' + Math.round(p.count / 52 * 100) + '%)</td>' +
-          '<td>' + (p.dates[0] ? fmtDate(p.dates[0]) : "기록 없음") + '</td></tr>';
+          '<td class="num">' + p.count + ' / 52주 (' + Math.round(p.count / 52 * 100) + '%)</td></tr>';
       }).join("") +
       '<tr style="border-top:2px solid var(--line)"><td><b>합계 · ' + people.length + '명</b></td>' +
-      '<td class="num"><b>' + sum + '번</b></td><td></td><td></td></tr></tbody></table>' +
-      (people.length > LIMIT ?
-        '<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="attFoldBtn">' +
-        (attExpanded ? "접기" : "펼치기 · 전체 " + people.length + "명 모두 보기") + '</button></div>' : "")
-      : '<div class="empty">조건에 맞는 분이 없습니다.</div>');
-  var fb = $("attFoldBtn");
-  if(fb) fb.addEventListener("click", function(){ attExpanded = !attExpanded; renderAttendancePeople(); });
+      '<td class="num"><b>' + sum + '번</b></td><td></td></tr></tbody></table>'
+      : '<div class="empty">등록된 성도가 없습니다.</div>');
 }
 function renderStats(){
   renderReceiptHistory();
@@ -1836,6 +1800,19 @@ function renderStats(){
       '<span class="money">' + won(v) + ' <small style="color:var(--muted)">(' + (typeCount[t] || 0) + '건)</small></span></div>';
   }).join("");
 
+  var weeklyRows = "";
+  var sun = new Date(y, 0, 1);
+  while(sun.getDay() !== 0) sun.setDate(sun.getDate() + 1);
+  var weekNo = 0;
+  while(sun.getFullYear() === y){
+    weekNo += 1;
+    var ds = sun.getFullYear() + "-" + String(sun.getMonth() + 1).padStart(2, "0") + "-" +
+      String(sun.getDate()).padStart(2, "0");
+    weeklyRows += '<tr><td>' + weekNo + '주</td><td>' + fmtDate(ds) +
+      '</td><td class="num"><b>' + (att.byDate[ds] || 0) + '명</b></td></tr>';
+    sun.setDate(sun.getDate() + 7);
+  }
+
   body.innerHTML =
     '<div class="year-bar"><b style="font-size:17px">연도 고르기</b>' +
       '<div class="year-quick">' + quick + '</div>' +
@@ -1844,7 +1821,7 @@ function renderStats(){
 
     '<div class="card stats-card"><span class="stats-eyebrow">한눈에 보기</span>' +
       '<h3>' + y + '년 요약</h3>' +
-      '<p class="sec-note">고른 해의 헌금과 출석을 큰 숫자로 봅니다.</p>' +
+      '<p class="sec-note">고른 해의 헌금을 큰 숫자로 봅니다.</p>' +
       '<div class="stats-tiles">' +
         '<div class="stats-tile"><div class="t-label">' + y + '년 헌금 합계</div>' +
           '<div class="t-value">' + won(total) + '</div>' +
@@ -1852,9 +1829,6 @@ function renderStats(){
         '<div class="stats-tile"><div class="t-label">헌금하신 분</div>' +
           '<div class="t-value">' + personCache.filter(function(p){ return p.count > 0; }).length + '명</div>' +
           '<div class="t-sub">이름이 적힌 기록 기준</div></div>' +
-        '<div class="stats-tile"><div class="t-label">주일 평균 출석</div>' +
-          '<div class="t-value">' + (att.dates.length ? att.average.toFixed(1) + '명' : '0명') + '</div>' +
-          '<div class="t-sub">출석 기록이 있는 주일 ' + att.dates.length + '주 · 모두 합쳐 ' + att.total + '명</div></div>' +
       '</div></div>' +
 
     '<div class="card stats-card"><span class="stats-eyebrow">월별 흐름</span>' +
@@ -1872,50 +1846,36 @@ function renderStats(){
       '<p class="sec-note">성도 전원의 이름·횟수·한 해 합계가 한눈에 다 나옵니다. 이름을 누르면 그 성도님이 낸 헌금이 종류마다 나오고, 연말에는 성도마다 ‘기부금 영수증’ 버튼으로 영수증을 끊을 수 있습니다.</p>' +
       '<div id="personStats"></div></div>' +
 
-    '<div class="card stats-card stats-att-red"><span class="stats-eyebrow">주일 출석 현황</span>' +
+    '<div class="card stats-card stats-att-red"><span class="stats-eyebrow">주일 출석</span>' +
       '<h3>' + y + '년 주일 출석</h3>' +
-      '<p class="sec-note">헌금을 기록할 때 표시한 주일 출석만 셉니다. 평균은 출석 기록이 있는 주일들의 인원 합계를 그 주일 수로 나눈 값입니다. 해가 지나도 지난 해 기록은 지워지지 않습니다.</p>' +
-      '<div class="stats-tiles">' +
-        '<div class="stats-tile"><div class="t-label">평균 출석수</div>' +
-          '<div class="t-value">' + (att.dates.length ? att.average.toFixed(1) + '명' : '0명') + '</div>' +
-          '<div class="t-sub">' + att.total + '명 ÷ ' + att.dates.length + '주</div></div>' +
-        '<div class="stats-tile"><div class="t-label">출석한 주일</div>' +
-          '<div class="t-value">' + att.dates.length + '주</div>' +
-          '<div class="t-sub">기록이 있는 주일만 셉니다</div></div>' +
-        '<div class="stats-tile"><div class="t-label">모두 합친 인원</div>' +
-          '<div class="t-value">' + att.total + '명</div>' +
-          '<div class="t-sub">같은 분 같은 주일은 한 번만 셉니다</div></div>' +
-      '</div>' +
-      '<h4 class="stats-subhead">한 사람당 52주 출석</h4>' +
-      '<div class="stats-filters">' +
-        '<input type="text" id="attSearch" placeholder="이름 검색" />' +
-        '<select id="attFilterSmall">' + statsFilterOptions(attPeopleCache.map(function(p){ return p.small; }), "모든 소그룹") + '</select>' +
-        '<select id="attFilterDistrict">' + statsFilterOptions(attPeopleCache.map(function(p){ return p.district; }), "모든 구역") + '</select>' +
-        '<select id="attFilterRole">' + statsFilterOptions(attPeopleCache.map(function(p){ return p.role; }), "모든 직분") + '</select>' +
-        '<select id="attFilterEducation">' + statsFilterOptions(attPeopleCache.map(function(p){ return p.education; }), "교육부 전체") + '</select>' +
-        '<select id="attSort"><option value="count">출석 많은 순</option><option value="name">이름 순</option><option value="recent">최근에 온 순</option></select>' +
-      '</div><div id="attPeople"></div></div>' +
+      '<h4 class="stats-subhead">52주 개인별 출석현황</h4>' +
+      '<div id="attPeople"></div>' +
+      '<h4 class="stats-subhead">52주 주별 출석인원</h4>' +
+      '<table class="plain"><thead><tr><th>주차</th><th>주일 날짜</th><th class="num">출석인원</th></tr></thead><tbody>' +
+      weeklyRows + '</tbody></table>' +
+      '<h4 class="stats-subhead">' + (y === thisYear ? '올해 평균출석' : y + '년 평균출석') + '</h4>' +
+      '<div class="stats-tiles"><div class="stats-tile"><div class="t-label">' +
+        (y === thisYear ? '올해 평균출석' : y + '년 평균출석') + '</div>' +
+        '<div class="t-value">' + (att.dates.length ? att.average.toFixed(1) + '명' : '0명') + '</div>' +
+        '<div class="t-sub">출석 기록이 있는 주일 ' + att.dates.length + '주 · 모두 합쳐 ' +
+        att.total + '명 ÷ ' + att.dates.length + '주</div></div></div></div>' +
 
     '<button type="button" class="btn btn-primary stats-print-bottom" id="printStatsBtn2">🖨 ' + y + '년 통계 인쇄</button>';
 
   body.querySelectorAll("[data-stats-year]").forEach(function(b){
     b.addEventListener("click", function(){
       statsYear = +b.dataset.statsYear;
-      personExpanded = false; attExpanded = false;
+      personExpanded = false;
       renderStats();
     });
   });
   $("statsYearSelect").addEventListener("change", function(){
     statsYear = +this.value;
-    personExpanded = false; attExpanded = false;
+    personExpanded = false;
     renderStats();
   });
   $("printStatsBtn").addEventListener("click", printStats);
   $("printStatsBtn2").addEventListener("click", printStats);
-  ["attSearch","attFilterSmall","attFilterDistrict","attFilterRole","attFilterEducation","attSort"].forEach(function(id){
-    var el = $(id);
-    if(el) el.addEventListener(id === "attSearch" ? "input" : "change", function(){ renderAttendancePeople(); });
-  });
   renderPersonList();
   renderAttendancePeople();
 }
@@ -2039,10 +1999,6 @@ function personTotals(y){
   });
   return arr;
 }
-["attSearch","attFilterSmall","attFilterDistrict","attFilterRole","attFilterEducation","attSort"].forEach(function(id){
-  var el = $(id);
-  if(el) el.addEventListener(id === "attSearch" ? "input" : "change", function(){ renderAttendancePeople(); });
-});
 
 /* ================= 모달 ================= */
 function openSheet(html){
@@ -3309,9 +3265,9 @@ function printMonth(){
 }
 /* 통계 인쇄: 화면 카드 순서대로 인쇄합니다. 누르는 버튼·고르는 칸은 뺍니다. */
 function printStats(){
-  var keepPerson = personExpanded, keepAtt = attExpanded;
+  var keepPerson = personExpanded;
   var printYear = statsYear;
-  personExpanded = true; attExpanded = true;
+  personExpanded = true;
   renderStats();
   var cards = document.querySelectorAll("#panel-stats .stats-card");
   var body = "";
@@ -3333,7 +3289,7 @@ function printStats(){
     clone.querySelectorAll("[id]").forEach(function(el){ el.removeAttribute("id"); });
     body += clone.outerHTML;
   });
-  personExpanded = keepPerson; attExpanded = keepAtt;
+  personExpanded = keepPerson;
   renderStats();
   showPrint("<h1>" + esc(churchLabel()) + " " + printYear + "년 통계</h1>" +
     '<p class="p-sub">' + fmtDate(todayStr()) + " 인쇄 · 1번부터 7번 항목</p>" +
