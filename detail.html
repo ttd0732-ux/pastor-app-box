@@ -395,6 +395,15 @@ var APPS = {
       { label: '대림절 묵상 앱 열기', url: 'https://advent-steel.vercel.app' }
     ]
   },
+  gyojeok: {
+    icon: '📒', title: '교적·헌금 관리', url: 'https://pastor-app-box.vercel.app/gyojeok/', access: 'free',
+    desc: '어느 교회든 쓰는 교적·헌금 관리 앱입니다. 성도를 등록하고 검색하며, 헌금을 기록하면 종류별·성도별 합산이 바로 나옵니다. 성도마다 심방기록도 적을 수 있습니다. 자료는 각 교회 기기 안에만 저장되어 다른 교회 자료와 섞이지 않습니다.',
+    features: ['성도 등록·수정·검색, 직분·상태 필터, 이번 달 생일', '헌금 기록과 종류별 합산(주일헌금·십일조·구제헌금 등)', '성도별 헌금 내역과 연말 헌금 확인서 인쇄', '성도마다 심방기록(날짜·종류·내용·기도제목)', '교회 이름 설정, 백업 파일 내보내기·불러오기'],
+    steps: ['앱을 열고 설정에서 교회 이름을 저장합니다.', '교적에서 성도를 등록합니다.', '헌금에서 기록하고 통계에서 합산을 확인합니다.'],
+    shot: 'shot-gyojeok.svg', shotCaption: '교적·헌금 관리 소개 그림입니다. 성도 교적과 헌금 합산, 심방기록을 한곳에서 관리합니다.',
+    who: '교적과 헌금을 종이 장부나 엑셀로 관리하는 교회, 심방기록까지 함께 남기고 싶은 목사님과 재정 담당자에게 쓰세요.',
+    tips: ['자료는 이 기기 브라우저 안에만 저장됩니다. 다른 기기에서는 보이지 않으니 가끔 백업 파일을 받아 두세요.', '기기를 바꿀 때는 백업 파일을 새 기기에서 불러오면 그대로 이어집니다.', '브라우저 기록을 지우면 자료가 사라질 수 있어 백업이 중요합니다.']
+  },
   atlas: {
     icon: '🗺️', title: '성경지도 3D 아틀라스', url: 'https://bible-atlas-3d-two.vercel.app', access: 'free',
     desc: '28개 성경 지명을 3D 지형과 현대 지도에서 찾아보는 성경지도 아틀라스입니다. 아브라함·출애굽·예수님·바울의 여정 경로선을 따라가며 지명마다 말씀 본문과 역사 사료를 함께 볼 수 있습니다. 설교 준비와 성경 공부에 바로 쓸 수 있습니다.',
@@ -419,7 +428,7 @@ var ACCENTS = {
   suyang: ['#86EFAC','#DCFCE7'], cheongbing: ['#FDBA74','#FFEDD5'],
   wallpaper: ['#FDA4AF','#FFE4E6'], daesimbang: ['#FDA4AF','#FFE4E6'],
   seal: ['#FCA5A5','#FEE2E2'], collage: ['#F0ABFC','#FAE8FF'],
-  advent: ['#FCD34D','#FEF3C7']
+  advent: ['#FCD34D','#FEF3C7'], gyojeok: ['#5EEAD4','#CCFBF1']
 };
 var acc = ACCENTS[slug] || ACCENTS.graceslide;
 document.documentElement.style.setProperty('--accent', acc[0]);
@@ -461,6 +470,7 @@ var MOTION = {
   daesimbang: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><path d="M24 46 L60 18 L96 46" class="m-stroke wide"/><path d="M34 42 V78 H86 V42" class="m-fill"/><rect x="52" y="56" width="16" height="22" rx="8" class="m-door"/><rect x="40" y="50" width="10" height="10" rx="2" class="m-window"/><rect x="70" y="50" width="10" height="10" rx="2" class="m-window d2"/><path class="m-heart" d="M60 30 C56 24 47 27 47 33 C47 38 54 41 60 46 C66 41 73 38 73 33 C73 27 64 24 60 30 Z"/></svg>',
   seal: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><circle cx="60" cy="62" r="20" class="m-stampmark"/><text x="60" y="69" text-anchor="middle" class="m-stamptext">印</text><g class="m-stamp"><rect x="46" y="6" width="28" height="16" rx="6" class="m-solid"/><rect x="52" y="22" width="16" height="14" class="m-solid dim2"/></g></svg>',
   advent: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><g class="m-candles"><rect x="22" y="52" width="13" height="28" rx="3" class="m-card"/><rect x="42" y="42" width="13" height="38" rx="3" class="m-card"/><rect x="62" y="32" width="13" height="48" rx="3" class="m-card"/><rect x="82" y="22" width="13" height="58" rx="3" class="m-card"/></g><g class="m-flames"><path d="M28 38 C24 44 24 49 28 51 C32 49 32 44 28 38 Z" class="m-solid"/><path d="M48 28 C44 34 44 39 48 41 C52 39 52 34 48 28 Z" class="m-solid"/><path d="M68 18 C64 24 64 29 68 31 C72 29 72 24 68 18 Z" class="m-solid"/><path d="M88 8 C84 14 84 19 88 21 C92 19 92 14 88 8 Z" class="m-solid"/></g><path d="M12 82 H108" class="m-stroke dim"/></svg>',
+  gyojeok: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><rect x="30" y="10" width="60" height="72" rx="8" class="m-fill"/><rect x="30" y="10" width="60" height="16" rx="8" class="m-solid"/><g class="m-scroll"><rect x="42" y="36" width="36" height="6" rx="3" class="m-line"/><rect x="42" y="50" width="36" height="6" rx="3" class="m-line dim"/><rect x="42" y="64" width="24" height="6" rx="3" class="m-line dim"/></g></svg>',
   collage: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><g class="m-polaroid p1"><rect x="18" y="20" width="34" height="42" rx="4" class="m-card"/><rect x="23" y="25" width="24" height="24" rx="2" class="m-photo a"/></g><g class="m-polaroid p2"><rect x="46" y="12" width="34" height="42" rx="4" class="m-card"/><rect x="51" y="17" width="24" height="24" rx="2" class="m-photo b"/></g><g class="m-polaroid p3"><rect x="72" y="24" width="34" height="42" rx="4" class="m-card"/><rect x="77" y="29" width="24" height="24" rx="2" class="m-photo c"/></g></svg>'
 };
 var motionEl = document.getElementById('appMotion');
