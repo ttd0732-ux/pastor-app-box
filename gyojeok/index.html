@@ -11,7 +11,7 @@
 /* 옛 화면 방지: 주소에 최신 표시가 없으면 한 번만 새로 받아옵니다. */
 (function(){try{
   if(location.protocol!=="https:"&&location.protocol!=="http:")return;
-  var v="20261216-0332";
+  var v="20261216-0333";
   if(location.search.indexOf("v="+v)===-1){
     location.replace(location.pathname+"?v="+v+location.hash);
   }
@@ -191,6 +191,11 @@
   #homeStats .stat .value{font-size:clamp(15px,4.3vw,36px);line-height:1.15;letter-spacing:-.05em;white-space:nowrap;margin-top:10px}
   #homeStats .stat:nth-child(4) .value,#homeStats .stat:nth-child(5) .value,#homeStats .stat:last-child .value{font-size:clamp(24px,7vw,36px)}
   #homeStats .stat .value small{font-size:15px;white-space:nowrap}
+  /* 홈 마지막 칸 '이주에 심방할 성도 ○명' 중앙정렬 */
+  #homeStats .stat:last-child .label{text-align:center!important;width:100%}
+  #homeStats .stat:last-child .value{text-align:center!important;width:100%}
+  #homeStats .stat:last-child .home-visit-list{text-align:left}
+  #homeStats .stat:last-child .home-visit-empty{text-align:center}
   @media(min-width:760px){
     #homeStats{grid-template-columns:repeat(6,minmax(0,1fr))}
     #homeStats .stat{grid-column:span 2;padding:24px 22px}
