@@ -475,6 +475,11 @@
       <span class="money" id="yearTotal" style="font-size:18px"></span>
     </div>
     <div class="card" style="margin-bottom:14px">
+      <h3 style="margin:0 0 4px">교회 전체 헌금 합산</h3>
+      <p class="sec-note" style="margin-bottom:8px">달별만이 아니라 고른 해와 전체 기간까지, 교회 전체 헌금을 한눈에 모은 합산입니다.</p>
+      <div id="churchTotalStats"></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
         <h3 id="statsMonthTitle" style="margin:0">이 달 종류별 합계</h3>
         <span style="display:flex;gap:8px;align-items:center">
@@ -1093,6 +1098,20 @@ function renderStats(){
   var list = yearOfferings(statsYear);
   var total = list.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
   $("yearTotal").textContent = statsYear + "년 총합계 " + won(total);
+  /* 교회 전체 헌금 합산: 고른 해 · 전체 기간 · 이번 달 */
+  var churchAllTotal = state.offerings.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
+  var nowMonth = thisMonthStr();
+  var nowMonthList = monthOfferings(nowMonth);
+  var nowMonthTotal = nowMonthList.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
+  var nmp = nowMonth.split("-");
+  function churchRow(label, amount, count, big){
+    return '<div class="bar-row" style="' + (big ? 'font-size:18px;' : '') + '"><span class="blabel"><b>' + label + '</b></span><span></span>' +
+      '<span class="money"><b>' + won(amount) + '</b> <span style="color:var(--ink-soft);font-size:13px">(' + count + '건)</span></span></div>';
+  }
+  $("churchTotalStats").innerHTML =
+    churchRow(statsYear + "년 교회 전체 합계", total, list.length, true) +
+    churchRow("전체 기간 교회 전체 합계", churchAllTotal, state.offerings.length, true) +
+    churchRow("이번 달(" + (+nmp[0]) + "년 " + (+nmp[1]) + "월) 교회 전체 합계", nowMonthTotal, nowMonthList.length, false);
   $("personStatsTitle").textContent = statsYear + "년 성도별 합계";
 
   /* 이 달 종류별 */
@@ -1109,7 +1128,7 @@ function renderStats(){
     return '<div class="bar-row"><span class="blabel">' + esc(t) + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/mMax*100) + '%"></div></div>' +
       '<span class="money">' + won(v) + '</span></div>';
-  }).join("") + '<div class="bar-row" style="border-top:1px solid #E5E8EB;padding-top:8px;margin-top:4px"><span class="blabel"><b>합계</b></span><span></span><span class="money"><b>' + won(mTotal) + '</b></span></div>'
+  }).join("") + '<div class="bar-row" style="border-top:1px solid #E5E8EB;padding-top:8px;margin-top:4px"><span class="blabel"><b>' + (+mp[0]) + '년 ' + (+mp[1]) + '월 교회 전체 합계</b></span><span></span><span class="money"><b>' + won(mTotal) + '</b></span></div>'
   : '<div class="empty">이 달의 헌금 기록이 없습니다.</div>';
 
   /* 올해 종류별 */
@@ -1122,7 +1141,7 @@ function renderStats(){
     return '<div class="bar-row"><span class="blabel">' + esc(t) + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/maxType*100) + '%"></div></div>' +
       '<span class="money">' + won(v) + '</span></div>';
-  }).join("") + '<div class="bar-row" style="border-top:2px solid #C7CEDA;padding-top:10px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 총합계</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>'
+  }).join("") + '<div class="bar-row" style="border-top:2px solid #C7CEDA;padding-top:10px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 교회 전체 합계</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>'
   : '<div class="empty">이 해의 헌금 기록이 없습니다.</div>';
 
   /* 연도별 비교: 해마다 총합계 */
@@ -1154,7 +1173,7 @@ function renderStats(){
     return '<div class="bar-row"><span class="blabel">' + esc(t) + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/maxAll*100) + '%"></div></div>' +
       '<span class="money">' + won(v) + '</span></div>';
-  }).join("") + '<div class="bar-row" style="border-top:2px solid #C7CEDA;padding-top:10px;margin-top:6px;font-size:18px"><span class="blabel"><b>전체 총합계</b></span><span></span><span class="money"><b>' + won(allTotal) + '</b></span></div>'
+  }).join("") + '<div class="bar-row" style="border-top:2px solid #C7CEDA;padding-top:10px;margin-top:6px;font-size:18px"><span class="blabel"><b>전체 기간 교회 전체 합계</b></span><span></span><span class="money"><b>' + won(allTotal) + '</b></span></div>'
   : '<div class="empty">아직 헌금 기록이 없습니다.</div>';
 
   /* 월별 */
