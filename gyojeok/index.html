@@ -870,14 +870,14 @@ var attPeopleCache = [], attExpanded = false, attSundaysExpanded = false;
 var offerPeriod = "month";
 
 function resetStatsToThisYear(){
-  /* 통계는 열 때마다 올해(지금 2026년) 것이 먼저 나옵니다.
-     작년에 눌렀던 상태가 남아 올해를 가리지 않게 올해로 되돌립니다. */
-  statsYear = new Date().getFullYear();
+  /* 통계는 항상 올해 것만 먼저 보이게, 열 때마다 올해로 돌아옵니다. */
+  var y = new Date().getFullYear();
+  statsYear = (y >= 2026 && y <= 2035) ? y : 2026;
   statsMonth = thisMonthStr();
 }
 function switchTab(tab){
   /* 통계는 열 때마다 올해 것이 먼저 나오고, 전년도 것은 연도를 골라 봅니다.
-     다른 화면으로 나가면 고른 연도를 올해로 되돌려 작년 상태가 남지 않게 합니다. */
+     다른 화면으로 나가면 고른 연도를 올해로 되돌립니다. */
   if(tab === "stats"){
     resetStatsToThisYear();
     renderStats();
@@ -1591,8 +1591,13 @@ function renderOfferings(){
 function yearOfferings(y){
   return state.offerings.filter(function(o){ return (o.date||"").slice(0,4) === String(y); });
 }
-/* 고를 수 있는 연도: 올해부터 5년 전까지 + 기록이 있는 해는 범위 밖이어도 모두 포함.
-   해가 바뀌어도 지난 해 자료는 그대로 남아 있어 작년·5년 전 것도 볼 수 있다. */
+/* 통계 연도 고르기: 올해 버튼 하나와 2026년부터 2035년까지 고르는 항목 하나만 둡니다. */
+function statsYears(){
+  var years = [];
+  for(var y = 2026; y <= 2035; y++) years.push(y);
+  return years;
+}
+/* 성도별 내역·영수증에서 고를 수 있는 연도: 기록이 있는 해를 모두 포함합니다. */
 function availableYears(){
   var years = {};
   var thisYear = new Date().getFullYear();
@@ -1797,7 +1802,7 @@ function renderStats(){
   var body = $("statsBody");
   if(!body) return;
   var thisYear = new Date().getFullYear();
-  if(availableYears().indexOf(statsYear) === -1) statsYear = thisYear;
+  if(statsYears().indexOf(statsYear) === -1) statsYear = statsYears().indexOf(thisYear) === -1 ? 2026 : thisYear;
   var y = statsYear;
   var offs = yearOfferings(y);
   var total = offs.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
@@ -1805,15 +1810,12 @@ function renderStats(){
   var att = attendanceYearData(y);
   attPeopleCache = att.people;
 
-  var quick = [0,1,2,3,4,5].map(function(n){
-    var yy = thisYear - n;
-    var label = n === 0 ? "올해" : (n === 1 ? "작년" : n + "년 전");
-    return '<button type="button" data-stats-year="' + yy + '"' +
-      (yy === y ? ' class="is-sel"' : '') + '>' + label + ' ' + yy + '년</button>';
-  }).join("");
-  var yearOpts = availableYears().map(function(yy){
+  var quickYear = statsYears().indexOf(thisYear) === -1 ? 2026 : thisYear;
+  var quick = '<button type="button" data-stats-year="' + quickYear + '"' +
+    (quickYear === y ? ' class="is-sel"' : '') + '>올해 ' + quickYear + '년</button>';
+  var yearOpts = statsYears().map(function(yy){
     return '<option value="' + yy + '"' + (yy === y ? " selected" : "") + '>' + yy + '년' +
-      (yy === thisYear ? " (올해)" : (yy === thisYear - 1 ? " (작년)" : "")) + '</option>';
+      (yy === thisYear ? " (올해)" : "") + '</option>';
   }).join("");
 
   var byMonth = [], monthCount = [];
@@ -1865,7 +1867,7 @@ function renderStats(){
   body.innerHTML =
     '<div class="year-bar"><b style="font-size:17px">연도 고르기</b>' +
       '<div class="year-quick">' + quick + '</div>' +
-      '<select id="statsYearSelect" aria-label="다른 연도 고르기">' + yearOpts + '</select>' +
+      '<select id="statsYearSelect" aria-label="연도 고르기">' + yearOpts + '</select>' +
       '<button type="button" class="btn btn-primary print-stats-btn" id="printStatsBtn">🖨 ' + y + '년 통계 인쇄</button></div>' +
 
     '<div class="card stats-card"><span class="stats-eyebrow">한눈에 보기</span>' +
@@ -4232,7 +4234,7 @@ $("newReceiptBtn").addEventListener("click", function(){ openReceiptChooser(new 
 
 renderAll();
 initSync();
-/* 앱을 다시 열거나 뒤로 돌아와도 작년을 눌렀던 상태가 남지 않게 올해로 되돌립니다. */
+/* 앱을 다시 열거나 뒤로 돌아와도 통계는 올해로 돌아옵니다. */
 window.addEventListener("pageshow", function(){
   resetStatsToThisYear();
   if(curTab === "stats") renderStats();
