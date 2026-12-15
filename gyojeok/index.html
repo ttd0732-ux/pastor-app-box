@@ -1618,7 +1618,7 @@ function openOfferingForm(o){
 function openGuide(){
   openSheet(
     '<h3>처음 쓰시는 분께</h3>' +
-    '<p class="sheet-note">다섯 단계만 알면 됩니다. 앱을 열 때마다 교회 이름과 비밀번호를 눌러 들어가면 목사님과 사모님이 같은 자료를 함께 봅니다. 비밀번호는 기기에 저장하지 않습니다.</p>' +
+    '<p class="sheet-note">다섯 단계만 알면 됩니다. 앱을 열 때마다 비밀번호만 눌러 들어가면 (교회 이름은 한 번 적으면 기억합니다) 목사님과 사모님이 같은 자료를 함께 봅니다. 비밀번호는 기기에 저장하지 않습니다.</p>' +
     '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 서버에 저장되며 <b>교회 이름과 비밀번호를 아는 사람만</b> 볼 수 있습니다. 다른 교회는 자기 교회 자료만 봅니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요.</div>' +
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘설정 · 백업’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
@@ -1852,6 +1852,7 @@ try{
   var savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
   if(savedSession && savedSession.name) rememberedName = savedSession.name;
 }catch(e){}
+if(!rememberedName && state && state.churchName) rememberedName = state.churchName.trim();
 /* 비밀번호는 기기에 저장하지 않습니다. 예전에 저장된 비밀번호가 있으면 지우고 교회 이름만 남깁니다. */
 try{
   if(rememberedName) localStorage.setItem(SESSION_KEY, JSON.stringify({ name: rememberedName }));
@@ -1981,8 +1982,15 @@ function showLogin(){
     '<p style="line-height:1.7;color:#6B7684;margin:0 0 18px">앱을 열 때마다 <b>비밀번호를 눌러야</b> 들어갑니다.<br>같은 교회 이름·비밀번호로 들어가면 목사님과 사모님이 <b>같은 자료</b>를 함께 봅니다.</p>' +
 
     '<div id="loginBox">' +
+    '<div id="loginNameFixed" style="display:none;background:#FAF6EC;border:1.5px solid #e3d3ae;border-radius:16px;padding:14px 18px;margin-bottom:14px">' +
+    '<p style="margin:0 0 2px;color:#7a5a26;font-weight:700;font-size:14px">교회 이름</p>' +
+    '<p id="loginNameText" style="margin:0;font-size:22px;font-weight:900"></p>' +
+    '<button id="changeChurch" type="button" style="' + LOGIN_LINK + '">다른 교회로 들어가기</button>' +
+    '</div>' +
+    '<div id="loginNameWrap">' +
     '<label style="' + LOGIN_LABEL + '">교회 이름</label>' +
     '<input id="loginName" type="text" autocomplete="off" placeholder="예: 살아나는교회" style="' + LOGIN_INPUT + '" />' +
+    '</div>' +
     '<label style="' + LOGIN_LABEL + '">비밀번호</label>' +
     '<input id="loginPw" type="password" autocomplete="off" placeholder="비밀번호" style="' + LOGIN_INPUT + '" />' +
     '<p id="loginMsg" style="color:#B3261E;min-height:24px;line-height:1.6;margin:4px 0 10px"></p>' +
@@ -2023,6 +2031,15 @@ function showLogin(){
     $("loginName").value = rememberedName;
     $("signupName").value = rememberedName;
     $("recoverName").value = rememberedName;
+    $("loginNameText").textContent = rememberedName;
+    $("loginNameFixed").style.display = "";
+    $("loginNameWrap").style.display = "none";
+    $("changeChurch").addEventListener("click", function(){
+      $("loginNameFixed").style.display = "none";
+      $("loginNameWrap").style.display = "";
+      $("loginName").focus();
+      $("loginName").select();
+    });
     $("loginPw").focus();
   } else {
     $("loginName").focus();
@@ -2094,7 +2111,7 @@ function initSync(){
     var b = document.createElement("button");
     b.className = "btn btn-sm"; b.id = "logoutBtn"; b.type = "button"; b.textContent = "나가기";
     b.addEventListener("click", function(){
-      if(confirm("나가시겠습니까? 다시 들어올 때 교회 이름과 비밀번호가 필요합니다.")){
+      if(confirm("나가시겠습니까? 다시 들어올 때 비밀번호만 누르시면 됩니다. 교회 이름은 기억해 둡니다.")){
         clearSession(); showLogin();
       }
     });
