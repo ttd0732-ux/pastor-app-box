@@ -468,7 +468,7 @@
   <!-- 통계 -->
   <section class="panel" id="panel-stats" role="tabpanel">
     <h2 class="sec">통계 · 인쇄</h2>
-    <p class="sec-note">한 해 헌금을 종류별·월별·성도별로 모아 봅니다.</p>
+    <p class="sec-note">연도를 고르면 그 해(2026년·2027년·2028년처럼 해마다) 헌금을 종류별·월별·성도별로 모아 봅니다.</p>
     <div class="year-bar">
       <label for="statsYear" style="font-weight:700">연도</label>
       <select id="statsYear"></select>
@@ -495,12 +495,17 @@
       </div>
     </div>
     <div class="card" style="margin-top:14px">
+      <h3>연도별 비교</h3>
+      <p class="sec-note" style="margin-bottom:8px">해마다 헌금 총합계입니다. 연도를 누르면 그 해 통계로 바뀝니다.</p>
+      <div id="yearCompare"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
       <h3>전체 기간 헌금별 총합산</h3>
       <p class="sec-note" style="margin-bottom:8px">지금까지 기록된 모든 해의 헌금을 종류별로 모은 총합산입니다.</p>
       <div id="allTypeStats"></div>
     </div>
     <div class="card" style="margin-top:14px">
-      <h3>성도별 연간 합계</h3>
+      <h3 id="personStatsTitle">성도별 연간 합계</h3>
       <p class="sec-note" style="margin-bottom:8px">이름을 누르면 그 성도님의 헌금 내역 목록이 열립니다. 이름 아래에는 종류별 내역도 함께 나옵니다.</p>
       <p class="sec-note" style="margin-bottom:8px">연말에 성도님께 드릴 헌금 확인서를 여기서 인쇄할 수 있습니다.</p>
       <div id="personStats"></div>
@@ -1069,19 +1074,26 @@ function renderOfferings(){
 function yearOfferings(y){
   return state.offerings.filter(function(o){ return (o.date||"").slice(0,4) === String(y); });
 }
-function renderStats(){
+/* 고를 수 있는 연도: 자료가 있는 해 + 올해 + 다음 해 (2027년·2028년처럼 미리 고를 수 있게) */
+function availableYears(){
   var years = {};
-  years[new Date().getFullYear()] = true;
+  var nowY = new Date().getFullYear();
+  years[nowY] = true;
+  years[nowY + 1] = true;
   state.offerings.forEach(function(o){ if(o.date) years[+o.date.slice(0,4)] = true; });
-  var yearList = Object.keys(years).map(Number).sort(function(a,b){ return b-a; });
-  if(yearList.indexOf(statsYear) === -1) statsYear = yearList[0];
+  return Object.keys(years).map(Number).sort(function(a,b){ return b-a; });
+}
+function renderStats(){
+  var yearList = availableYears();
+  if(yearList.indexOf(statsYear) === -1) statsYear = new Date().getFullYear();
   $("statsYear").innerHTML = yearList.map(function(y){
     return '<option value="' + y + '"' + (y === statsYear ? " selected" : "") + '>' + y + '년</option>';
   }).join("");
 
   var list = yearOfferings(statsYear);
   var total = list.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
-  $("yearTotal").textContent = "연간 합계 " + won(total);
+  $("yearTotal").textContent = statsYear + "년 총합계 " + won(total);
+  $("personStatsTitle").textContent = statsYear + "년 성도별 합계";
 
   /* 이 달 종류별 */
   if(!$("statsMonth").value) $("statsMonth").value = statsMonth;
@@ -1112,6 +1124,25 @@ function renderStats(){
       '<span class="money">' + won(v) + '</span></div>';
   }).join("") + '<div class="bar-row" style="border-top:2px solid #C7CEDA;padding-top:10px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 총합계</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>'
   : '<div class="empty">이 해의 헌금 기록이 없습니다.</div>';
+
+  /* 연도별 비교: 해마다 총합계 */
+  var cmpYears = {};
+  cmpYears[new Date().getFullYear()] = true;
+  state.offerings.forEach(function(o){ if(o.date) cmpYears[+o.date.slice(0,4)] = true; });
+  var cmpList = Object.keys(cmpYears).map(Number).sort(function(a,b){ return b-a; }).map(function(y){
+    var rows = yearOfferings(y);
+    return { year:y, count:rows.length, total:rows.reduce(function(s,o){ return s + (+o.amount || 0); }, 0) };
+  });
+  var maxYear = Math.max.apply(null, cmpList.map(function(r){ return r.total; }).concat([1]));
+  $("yearCompare").innerHTML = cmpList.map(function(r){
+    var sel = r.year === statsYear;
+    return '<div class="bar-row"><span class="blabel"><button type="button" data-year="' + r.year + '" style="background:none;border:none;padding:0;font:inherit;font-weight:' + (sel ? "900" : "700") + ';color:' + (sel ? "#2F5FE8" : "var(--ink)") + ';text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + r.year + '년</button></span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(r.total/maxYear*100) + '%"></div></div>' +
+      '<span class="money">' + won(r.total) + ' <span style="color:var(--ink-soft);font-size:13px">(' + r.count + '건)</span></span></div>';
+  }).join("");
+  $("yearCompare").querySelectorAll("[data-year]").forEach(function(b){
+    b.addEventListener("click", function(){ statsYear = +b.dataset.year; renderStats(); });
+  });
 
   /* 전체 기간 종류별 총합산 */
   var allByType = {};
@@ -1172,13 +1203,8 @@ function personYearOfferings(p, y){
   });
 }
 function openPersonOfferings(p, y){
-  var years = {};
-  years[new Date().getFullYear()] = true;
-  state.offerings.forEach(function(o){
-    if(o.date && personYearOfferings(p, +o.date.slice(0,4)).length) years[+o.date.slice(0,4)] = true;
-  });
-  var yearList = Object.keys(years).map(Number).sort(function(a,b){ return b-a; });
-  if(yearList.indexOf(y) === -1) y = yearList[0];
+  var yearList = availableYears();
+  if(yearList.indexOf(y) === -1) y = new Date().getFullYear();
   var list = personYearOfferings(p, y);
   var total = list.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
   var sections = OFFER_TYPES.map(function(t){
