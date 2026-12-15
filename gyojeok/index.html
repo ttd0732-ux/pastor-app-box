@@ -269,6 +269,9 @@
   .field label{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
   .field label .req{color:var(--red)}
   .field .hint{color:var(--muted);font-size:13.5px;margin-top:6px}
+  .date-pair{display:grid;grid-template-columns:minmax(0,1fr) 158px;gap:8px}
+  @media(max-width:480px){.date-pair{grid-template-columns:minmax(0,1fr) 140px}}
+  .date-err{color:#B3261E;font-size:14px;font-weight:700;margin-top:6px;line-height:1.5}
   .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:480px){.field-row{grid-template-columns:1fr}}
   .sheet-actions{display:flex;gap:10px;margin-top:26px}
@@ -579,7 +582,9 @@ function thisMonthStr(){
 var WEEK = ["일","월","화","수","목","금","토"];
 function fmtDate(s){
   if(!s) return "";
-  var p = s.split("-"); if(p.length !== 3) return s;
+  var p = s.split("-");
+  if(p.length === 2) return (+p[0]) + "월 " + (+p[1]) + "일";
+  if(p.length !== 3) return s;
   var d = new Date(+p[0], +p[1]-1, +p[2]);
   return (+p[0]) + "년 " + (+p[1]) + "월 " + (+p[2]) + "일 (" + WEEK[d.getDay()] + ")";
 }
@@ -646,6 +651,76 @@ document.querySelectorAll(".tab").forEach(function(t){
   t.addEventListener("click", function(){ switchTab(t.dataset.tab); });
 });
 
+
+
+/* ================= 날짜 직접 적기 + 달력 ================= */
+function pad2(n){ return (n<10?"0":"")+n; }
+function parseDateInput(raw, allowNoYear){
+  var s=String(raw==null?"":raw).trim();
+  if(!s) return { value:"" };
+  var t=s.replace(/년/g,"-").replace(/월/g,"-").replace(/일/g,"").replace(/\s+/g,"");
+  var y=null, mo=null, d=null, m;
+  function yyToYear(yy){ var cur=new Date().getFullYear()%100; return yy>cur ? 1900+yy : 2000+yy; }
+  if(m=t.match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})$/)){ y=+m[1]; mo=+m[2]; d=+m[3]; }
+  else if(m=t.match(/^(\d{2})[-.\/](\d{1,2})[-.\/](\d{1,2})$/)){ y=yyToYear(+m[1]); mo=+m[2]; d=+m[3]; }
+  else if(m=t.match(/^(\d{4})(\d{2})(\d{2})$/)){ y=+m[1]; mo=+m[2]; d=+m[3]; }
+  else if(m=t.match(/^(\d{2})(\d{2})(\d{2})$/)){ y=yyToYear(+m[1]); mo=+m[2]; d=+m[3]; }
+  else if(allowNoYear && (m=t.match(/^(\d{1,2})[-.\/](\d{1,2})$/))){ mo=+m[1]; d=+m[2]; }
+  else if(allowNoYear && (m=t.match(/^(\d{2})(\d{2})$/))){ mo=+m[1]; d=+m[2]; }
+  else return { error: allowNoYear
+    ? "날짜를 알아듣지 못했습니다. 1960-05-03, 19600503, 60.5.3처럼 적어 주세요. 연도 없이 5월 3일만 적어도 됩니다."
+    : "날짜를 알아듣지 못했습니다. 2026-12-15, 20261215, 26.12.15처럼 적어 주세요." };
+  if(mo<1 || mo>12) return { error:"월은 1부터 12까지입니다. 적은 월을 확인해 주세요." };
+  var leap = y ? ((y%4===0 && y%100!==0) || y%400===0) : true;
+  var maxDay=[31, leap?29:28,31,30,31,30,31,31,30,31,30,31][mo-1];
+  if(d<1 || d>maxDay) return { error: mo+"월에는 "+d+"일이 없습니다. 날짜를 확인해 주세요." };
+  return { value: y ? y+"-"+pad2(mo)+"-"+pad2(d) : pad2(mo)+"-"+pad2(d) };
+}
+function dateFieldHtml(id, label, value, allowNoYear, required){
+  var v=String(value||"");
+  var calVal=/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
+  return '<div class="field"><label for="'+id+'Text">'+label+(required?' <span class="req">*</span>':'')+'</label>' +
+    '<div class="date-pair">' +
+    '<input type="text" id="'+id+'Text" inputmode="numeric" autocomplete="off" value="'+esc(v)+'" placeholder="'+(allowNoYear?"예: 19600503 또는 60.5.3":"예: 20261215 또는 26.12.15")+'" />' +
+    '<input type="date" id="'+id+'" aria-label="'+label+' 달력에서 고르기" value="'+esc(calVal)+'" />' +
+    '</div><div class="hint">'+(allowNoYear
+      ? "숫자로 바로 적거나 오른쪽 달력으로 고르세요. 연도 없이 5월 3일만 적어도 됩니다."
+      : "숫자로 바로 적거나 오른쪽 달력으로 고르세요.")+'</div>' +
+    '<div class="date-err" id="'+id+'Err" hidden></div></div>';
+}
+function bindDatePair(id, allowNoYear){
+  var text=$(id+"Text"), cal=$(id), err=$(id+"Err");
+  if(!text || !cal) return;
+  cal.addEventListener("change", function(){
+    text.value=cal.value; if(err) err.hidden=true;
+  });
+  text.addEventListener("input", function(){
+    var r=parseDateInput(text.value, allowNoYear);
+    if(r.error) return;
+    cal.value = r.value.length===10 ? r.value : "";
+    if(err) err.hidden=true;
+  });
+  text.addEventListener("blur", function(){
+    var r=parseDateInput(text.value, allowNoYear);
+    if(r.error){ if(err){ err.textContent=r.error; err.hidden=false; } return; }
+    text.value=r.value;
+    cal.value = r.value.length===10 ? r.value : "";
+    if(err) err.hidden=true;
+  });
+}
+function getDateValue(id, allowNoYear, label){
+  var text=$(id+"Text"), err=$(id+"Err");
+  var r=parseDateInput(text ? text.value : "", allowNoYear);
+  if(r.error){
+    if(err){ err.textContent=r.error; err.hidden=false; }
+    toast(label+" 날짜를 확인해 주세요. "+r.error);
+    if(text) text.focus();
+    return null;
+  }
+  if(text) text.value=r.value;
+  if(err) err.hidden=true;
+  return r.value;
+}
 
 /* ================= 생일 계산 ================= */
 function parseBirth(v){
@@ -1161,14 +1236,12 @@ function openMemberForm(m){
       '<div class="field"><label for="fRole">직분</label><select id="fRole">' + options(ROLES, m.role) + '</select></div>' +
       '<div class="field"><label for="fStatus">상태</label><select id="fStatus">' + options(STATUSES, m.status) + '</select></div>' +
     '</div>' +
+    dateFieldHtml("fBirth", "생년월일", m.birth, true, false) +
     '<div class="field-row">' +
-      '<div class="field"><label for="fBirth">생년월일</label><input type="date" id="fBirth" value="' + esc(m.birth) + '" /></div>' +
       '<div class="field"><label for="fPhone">전화번호</label><input type="tel" id="fPhone" value="' + esc(m.phone) + '" placeholder="010-0000-0000" /></div>' +
-    '</div>' +
-    '<div class="field-row">' +
       '<div class="field"><label for="fGroup">구역 · 소그룹</label><input type="text" id="fGroup" value="' + esc(m.group) + '" placeholder="예: 1구역, 청년부" /></div>' +
-      '<div class="field"><label for="fJoined">등록일</label><input type="date" id="fJoined" value="' + esc(m.joined) + '" /></div>' +
     '</div>' +
+    dateFieldHtml("fJoined", "등록일", m.joined, false, false) +
     '<div class="field"><label for="fFamily">가족관계</label>' +
       '<input type="text" id="fFamily" value="' + esc(m.family) + '" placeholder="예: 김철수 집사 아내, 자녀 2명" /></div>' +
     '<div class="field"><label for="fAddress">주소</label>' +
@@ -1179,15 +1252,18 @@ function openMemberForm(m){
       '<button type="button" class="btn" id="mfCancel">취소</button>' +
       '<button type="button" class="btn btn-primary" id="mfSave">' + (isNew ? "등록하기" : "저장하기") + '</button>' +
     '</div></form>');
+  bindDatePair("fBirth", true); bindDatePair("fJoined", false);
   $("mfCancel").addEventListener("click", closeSheet);
   function saveMember(){
     try{
     var name = $("fName").value.trim();
     if(!name){ toast("이름을 적어 주세요."); $("fName").focus(); return; }
+    var birth = getDateValue("fBirth", true, "생년월일"); if(birth === null) return;
+    var joined = getDateValue("fJoined", false, "등록일"); if(joined === null) return;
     var data = {
       name: name, role: $("fRole").value, status: $("fStatus").value,
-      birth: $("fBirth").value, phone: $("fPhone").value.trim(),
-      group: $("fGroup").value.trim(), joined: $("fJoined").value,
+      birth: birth, phone: $("fPhone").value.trim(),
+      group: $("fGroup").value.trim(), joined: joined,
       family: $("fFamily").value.trim(), address: $("fAddress").value.trim(),
       memo: $("fMemo").value.trim()
     };
@@ -1236,26 +1312,27 @@ function openVisits(m, editing){
     listHtml +
     '<h3 style="margin-top:18px">' + (editing ? "심방기록 고치기" : "새 심방기록 적기") + '</h3>' +
     '<form id="visitForm">' +
-    '<div class="field-row">' +
-      '<div class="field"><label for="vDate">심방 날짜</label><input type="date" id="vDate" value="' + esc(v.date) + '" /></div>' +
-      '<div class="field"><label for="vType">심방 종류</label><select id="vType">' + options(VISIT_TYPES, v.type) + '</select></div>' +
-    '</div>' +
+    dateFieldHtml("vDate", "심방 날짜", v.date, false, false) +
+    '<div class="field"><label for="vType">심방 종류</label><select id="vType">' + options(VISIT_TYPES, v.type) + '</select></div>' +
     '<div class="field"><label for="vContent">심방 내용</label>' +
       '<textarea id="vContent" placeholder="나눈 말씀, 가정 형편 등">' + esc(v.content) + '</textarea></div>' +
     '<div class="field"><label for="vPrayer">기도제목</label>' +
       '<textarea id="vPrayer" placeholder="기도 제목을 적어 주세요">' + esc(v.prayer) + '</textarea></div>' +
-    '<div class="field"><label for="vNext">다음 심방 예정일 (선택)</label><input type="date" id="vNext" value="' + esc(v.next) + '" /></div>' +
+    dateFieldHtml("vNext", "다음 심방 예정일 (선택)", v.next, false, false) +
     '<div class="sheet-actions">' +
       '<button type="button" class="btn" id="vfClose">닫기</button>' +
       '<button type="button" class="btn btn-primary" id="vfSave">' + (editing ? "저장하기" : "기록하기") + '</button>' +
     '</div></form>');
+  bindDatePair("vDate", false); bindDatePair("vNext", false);
   $("vfClose").addEventListener("click", closeSheet);
   function saveVisit(){
     try{
+    var vDate = getDateValue("vDate", false, "심방 날짜"); if(vDate === null) return;
+    var vNext = getDateValue("vNext", false, "다음 심방 예정일"); if(vNext === null) return;
     var data = {
-      date: $("vDate").value || todayStr(), type: $("vType").value,
+      date: vDate || todayStr(), type: $("vType").value,
       content: $("vContent").value.trim(), prayer: $("vPrayer").value.trim(),
-      next: $("vNext").value
+      next: vNext
     };
     if(editing){ Object.assign(editing, data); toast("심방기록을 저장했습니다."); }
     else { data.id = uid(); m.visits.push(data); toast(m.name + " 성도 심방기록을 적었습니다."); }
@@ -1294,12 +1371,9 @@ function openOfferingForm(o){
     '<h3>' + (isNew ? "헌금 기록하기" : "헌금 기록 고치기") + '</h3>' +
     '<p class="sheet-note">성도를 고르고 금액만 넣으면 됩니다.</p>' +
     '<form id="offerForm">' +
-    '<div class="field-row">' +
-      '<div class="field"><label for="oDate">날짜 <span class="req">*</span></label>' +
-        '<input type="date" id="oDate" value="' + esc(o.date) + '" /></div>' +
-      '<div class="field"><label for="oType">헌금 종류</label><select id="oType">' +
-        options(OFFER_TYPES, o.type) + '</select></div>' +
-    '</div>' +
+    dateFieldHtml("oDate", "날짜", o.date, false, true) +
+    '<div class="field"><label for="oType">헌금 종류</label><select id="oType">' +
+      options(OFFER_TYPES, o.type) + '</select></div>' +
     '<div class="field"><label for="oMember">성도</label><select id="oMember">' + memberOpts + '</select>' +
       (members.length ? '' : '<div class="hint">아직 교적에 성도가 없습니다. ‘이름 직접 입력’을 골라 적어 주세요.</div>') +
     '</div>' +
@@ -1320,6 +1394,7 @@ function openOfferingForm(o){
       '<button type="button" class="btn btn-primary" id="ofSave">' + (isNew ? "기록하기" : "저장하기") + '</button>' +
     '</div></form>');
 
+  bindDatePair("oDate", false);
   var sel = $("oMember"), nameField = $("oNameField");
   function syncNameField(){
     nameField.style.display = sel.value === "__direct" ? "" : "none";
@@ -1345,9 +1420,9 @@ function openOfferingForm(o){
   $("ofCancel").addEventListener("click", closeSheet);
   function saveOffering(){
     try{
-    var date = $("oDate").value;
+    var date = getDateValue("oDate", false, "날짜"); if(date === null) return;
     var amount = Math.floor(+amt.value || 0);
-    if(!date){ toast("날짜를 골라 주세요."); return; }
+    if(!date){ toast("날짜를 적거나 골라 주세요."); $("oDateText").focus(); return; }
     if(amount <= 0){ toast("금액을 적어 주세요."); amt.focus(); return; }
     var memberId = null, name = "";
     if(sel.value === "__direct"){
@@ -1388,7 +1463,7 @@ function openGuide(){
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘설정 · 백업’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
     guideStep(2, "성도 등록하기",
-      "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일을 넣으면 홈에 생일이 나타납니다.") +
+      "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 홈에 생일이 나타납니다.") +
     guideStep(3, "헌금 기록하기",
       "‘헌금’ 탭에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류별 내역과 합계, 한 해 총합계가 나옵니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
