@@ -1306,9 +1306,11 @@ function renderStats(){
   }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 모두 합쳐</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>' +
     (total ? '' : '<div class="empty" style="padding:18px 4px">이 해의 헌금 기록이 없습니다.</div>');
 
-  /* 연도별 비교: 해마다 총합계 */
+  /* 연도별 비교: 앞뒤 해(올해 기준 -2년~+4년, 2026년이면 2024~2030년)를 기록이 없어도 0원으로 표시.
+     자료가 있는 해는 범위 밖이어도 포함한다. */
   var cmpYears = {};
-  cmpYears[new Date().getFullYear()] = true;
+  var thisYearCmp = new Date().getFullYear();
+  for(var cy = thisYearCmp - 2; cy <= thisYearCmp + 4; cy++) cmpYears[cy] = true;
   cmpYears[statsYear] = true;
   state.offerings.forEach(function(o){ if(o.date) cmpYears[+o.date.slice(0,4)] = true; });
   var cmpList = Object.keys(cmpYears).map(Number).sort(function(a,b){ return b-a; }).map(function(y){
@@ -1376,11 +1378,13 @@ function renderStats(){
     attYearMap[y].sundays += 1;
     attYearMap[y].total += Object.keys(attAll.byDate[d]).length;
   });
-  if(hasAnyAtt){
-    if(!attYearMap[statsYear]) attYearMap[statsYear] = { year:statsYear, sundays:0, total:0 };
-    var thisYearNow = new Date().getFullYear();
-    if(!attYearMap[thisYearNow]) attYearMap[thisYearNow] = { year:thisYearNow, sundays:0, total:0 };
+  /* 앞뒤 해(올해 기준 -2년~+4년, 2026년이면 2024~2030년)는 기록이 없어도 0으로 표시.
+     자료가 있는 해는 범위 밖이어도 위에서 이미 포함됐다. */
+  var thisYearNow = new Date().getFullYear();
+  for(var ay = thisYearNow - 2; ay <= thisYearNow + 4; ay++){
+    if(!attYearMap[ay]) attYearMap[ay] = { year:ay, sundays:0, total:0 };
   }
+  if(!attYearMap[statsYear]) attYearMap[statsYear] = { year:statsYear, sundays:0, total:0 };
   var attYears = Object.keys(attYearMap).map(function(k){ return attYearMap[k]; })
     .sort(function(a,b){ return b.year - a.year; });
   $("attendanceYearsTitle").textContent = "해마다 출석";
@@ -1401,7 +1405,7 @@ function renderStats(){
     '<p class="sec-note" style="margin-top:12px">아직 출석 기록이 없습니다. 헌금을 기록할 때 ‘주일 출석’을 눌러 표시해 주세요.</p>' :
     (!hasAtt ? '<p class="sec-note" style="margin-top:12px">' + statsYear + '년 출석 기록은 아직 없습니다. 지난 해 기록은 위에 그대로 남아 있습니다. 해를 눌러 지난 해 출석을 볼 수 있습니다.</p>' : "");
   ["attendanceYearsTitle","attendanceYears"].forEach(function(id){
-    $(id).style.display = hasAnyAtt ? "" : "none";
+    $(id).style.display = "";
   });
   ["attendanceSundaysTitle","attendanceSundays","attendancePeopleTitle","attendancePeople","attendanceRecentTitle","attendanceRecent"]
     .forEach(function(id){ $(id).style.display = hasAtt ? "" : "none"; });
