@@ -291,13 +291,10 @@
     background:linear-gradient(135deg,#FFFDF8,#FBF0D9);box-shadow:var(--shadow)}
   .year-bar select{width:auto;min-width:190px;min-height:54px;border-radius:999px;font-size:17px;font-weight:900}
   .year-bar .print-stats-btn{min-height:56px;padding:14px 26px;font-size:17px;margin-left:auto}
-  .year-bar .year-help{flex-basis:100%;color:var(--ink-soft);font-size:14px;font-weight:700;line-height:1.55}
-  .year-quick{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+  .year-quick{display:flex;flex-wrap:wrap;gap:8px}
   .year-quick button{min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);
     background:rgba(255,253,248,.92);font:inherit;font-weight:900;color:var(--ink-soft);cursor:pointer}
   .year-quick button.is-sel{background:#2E2118;border-color:#2E2118;color:#FAF3E3}
-  .stats-print-summary{flex-basis:100%;padding:12px 16px;border-radius:16px;background:rgba(255,253,248,.82);
-    border:1px dashed rgba(138,122,100,.55);font-weight:800;line-height:1.6}
   .stats-print-bottom{display:flex;justify-content:center;margin:34px 0 8px}
   .stats-print-bottom .btn{min-width:min(100%,360px);min-height:60px;font-size:18px}
   @media(max-width:640px){.year-bar .print-stats-btn{width:100%;margin-left:0}.year-bar select{flex:1}}
@@ -334,7 +331,6 @@
   .attend-year{width:100%;display:grid;grid-template-columns:88px 1fr auto;gap:6px 14px;align-items:center;
     text-align:left;background:rgba(255,253,248,.75);border:1px solid var(--line-soft);border-radius:18px;
     padding:15px 17px;margin-top:10px;font:inherit;color:var(--ink);cursor:pointer}
-  .attend-year:hover{border-color:var(--accent)}
   .attend-year.is-sel{border-color:rgba(198,40,40,.55);background:#FDECEA}
   .attend-year .y{font-size:18px;font-weight:900;white-space:nowrap}
   .attend-year .nums{font-size:15px;font-weight:700;color:var(--ink-soft)}
@@ -644,15 +640,13 @@
   <!-- 통계 -->
   <section class="panel" id="panel-stats" role="tabpanel">
     <h2 class="sec">통계 · 인쇄</h2>
-    <p class="sec-note">통계는 올해 것이 먼저 나옵니다. 전년도 것은 아래 항목에서 연도를 고르면 보이고, 인쇄도 고른 해 통계만 나옵니다.</p>
+    <p class="sec-note">올해 통계가 먼저 나옵니다. 연도를 고르면 아래 통계가 그 해 것으로 바뀝니다.</p>
     <div class="year-bar">
-      <label for="statsYear" style="font-weight:900;font-size:17px">연도 고르기</label>
-      <select id="statsYear" aria-label="연도 고르기"></select>
-      <span class="money" id="yearTotal" style="font-size:18px"></span>
+      <span style="font-weight:900;font-size:17px">연도 고르기</span>
+      <div class="year-quick" id="statsYearQuick" aria-label="연도 고르기"></div>
+      <label for="statsYear" style="font-weight:700;color:var(--ink-soft)">다른 연도</label>
+      <select id="statsYear" aria-label="다른 연도 고르기"></select>
       <button class="btn btn-primary print-stats-btn" id="printStatsBtn" type="button">🖨 고른 해 통계 인쇄</button>
-      <span class="year-help">아래에서 올해·작년·5년 전 버튼을 누르면 그 연도 통계를 바로 볼 수 있습니다. 인쇄도 고른 연도 통계만 나옵니다. 기록이 있는 해는 5년보다 오래돼도 함께 나옵니다.</span>
-      <div class="year-quick" id="statsYearQuick" aria-label="연도 빨리 고르기"></div>
-      <div class="stats-print-summary" id="statsPrintSummary"></div>
     </div>
 
     <div class="card stats-card stats-1">
@@ -665,21 +659,21 @@
     <div class="card stats-card stats-2">
       <p class="stats-eyebrow">2번 항목 · 해마다 헌금 합계</p>
       <h3>해마다 헌금 합계</h3>
-      <p class="sec-note" style="margin-bottom:8px">해마다 얼마 모였는지 봅니다. 해를 누르면 아래 통계가 그 해 것으로 바뀝니다.</p>
+      <p class="sec-note" style="margin-bottom:8px">해마다 얼마 모였는지 목록으로 봅니다. 연도는 위에서 고릅니다.</p>
       <div id="yearCompare"></div>
     </div>
 
     <div class="card stats-card stats-3">
       <p class="stats-eyebrow">3번 항목 · 년도별 헌금현황</p>
       <h3 id="monthStatsTitle">올해 헌금현황</h3>
-      <p class="sec-note" style="margin-bottom:8px">1월부터 12월까지 달마다 얼마인지 봅니다. 위에서 해를 고르면 지난 해도 볼 수 있습니다.</p>
+      <p class="sec-note" style="margin-bottom:8px">1월부터 12월까지 달마다 얼마인지 봅니다.</p>
       <div id="monthStats"></div>
     </div>
 
     <div class="card stats-card stats-4">
       <p class="stats-eyebrow">4번 항목 · 년도별 헌금종류별 현황</p>
       <h3 id="typeStatsTitle">올해 헌금종류별 현황</h3>
-      <p class="sec-note" style="margin-bottom:8px">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다. 위에서 해를 고르면 지난 해도 볼 수 있습니다.</p>
+      <p class="sec-note" style="margin-bottom:8px">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다.</p>
       <div id="typeStats"></div>
     </div>
 
@@ -699,7 +693,7 @@
     <div class="card stats-card stats-6">
       <p class="stats-eyebrow">6번 항목 · 교인·성도 헌금 현황</p>
       <h3 id="personStatsTitle">올해 교인·성도 헌금현황</h3>
-      <p class="sec-note" style="margin-bottom:8px">위에서 해를 고르면 지난 해도 볼 수 있습니다. 이름을 누르면 그 성도님이 낸 헌금이 종류마다 나옵니다.</p>
+      <p class="sec-note" style="margin-bottom:8px">이름을 누르면 그 성도님이 낸 헌금이 종류마다 나옵니다.</p>
       <p class="sec-note" style="margin-bottom:8px">연말에는 성도마다 ‘기부금 영수증’ 버튼을 누르면 그 해 헌금을 합산해 영수증으로 인쇄할 수 있습니다.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <input type="search" id="personSearch" placeholder="이름 검색" aria-label="성도 이름 검색" style="flex:1 1 160px;min-width:140px" />
@@ -727,7 +721,7 @@
       <h4 class="stats-subhead" id="attendanceSundaysTitle">주일마다 온 분들</h4>
       <div id="attendanceSundays"></div>
       <h4 class="stats-subhead" id="attendancePeopleTitle">교인 한 사람당 52주 출석 현황</h4>
-      <p class="sec-note" style="margin-bottom:8px">한 해 52주 주일 중 몇 번 왔는지와 출석 합계를 봅니다. 위에서 해를 고르면 지난 해도 볼 수 있습니다. 성도가 많아도 이름 검색과 소그룹·구역·직분·교육부로 걸러 볼 수 있습니다.</p>
+      <p class="sec-note" style="margin-bottom:8px">한 해 52주 주일 중 몇 번 왔는지와 출석 합계를 봅니다. 성도가 많아도 이름 검색과 소그룹·구역·직분·교육부로 걸러 볼 수 있습니다.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <input type="search" id="attSearch" placeholder="이름 검색" aria-label="출석 성도 이름 검색" style="flex:1 1 160px;min-width:140px" />
         <select id="attFilterSmall" aria-label="소그룹으로 걸러 보기"></select>
@@ -1822,15 +1816,6 @@ function renderStats(){
 
   var list = yearOfferings(statsYear);
   var total = list.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
-  $("yearTotal").textContent = statsYear + "년 모두 합쳐 " + won(total);
-  var printAttDates = {};
-  attendanceList().forEach(function(a){
-    if((a.date || "").slice(0,4) === String(statsYear)) printAttDates[a.date] = true;
-  });
-  var printReceiptCount = receiptList().filter(function(r){ return +r.year === statsYear; }).length;
-  $("statsPrintSummary").textContent = "인쇄 미리보기 · " + statsYear + "년 통계만 나옵니다 · 헌금 " +
-    won(total) + " (" + list.length + "건) · 출석 기록 " + Object.keys(printAttDates).length +
-    "일 · 기부금 영수증 " + printReceiptCount + "장";
   /* 교회 전체 헌금 합산: 고른 해 · 전체 기간 · 이번 달 */
   var churchAllTotal = state.offerings.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
   var nowMonth = thisMonthStr();
@@ -1892,13 +1877,10 @@ function renderStats(){
   var maxYear = Math.max.apply(null, cmpList.map(function(r){ return r.total; }).concat([1]));
   $("yearCompare").innerHTML = cmpList.map(function(r){
     var sel = r.year === statsYear;
-    return '<div class="bar-row' + (sel ? ' is-sel' : '') + '"><span class="blabel"><button type="button" data-year="' + r.year + '" style="background:none;border:none;padding:0;font:inherit;font-weight:' + (sel ? "900" : "700") + ';color:' + (sel ? "var(--accent-deep)" : "var(--ink)") + ';text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + r.year + '년</button></span>' +
+    return '<div class="bar-row' + (sel ? ' is-sel' : '') + '"><span class="blabel" style="font-weight:' + (sel ? "900" : "700") + '">' + r.year + '년' + (sel ? ' <span class="badge">지금 보는 해</span>' : '') + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(r.total/maxYear*100) + '%"></div></div>' +
       '<span class="money">' + won(r.total) + ' <span style="color:var(--ink-soft);font-size:13px">(' + r.count + '건)</span></span></div>';
   }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>모두 합쳐</b></span><span></span><span class="money"><b>' + won(cmpList.reduce(function(s,r){ return s + r.total; }, 0)) + '</b> <span style="color:var(--ink-soft);font-size:13px">(' + cmpList.reduce(function(s,r){ return s + r.count; }, 0) + '건)</span></span></div>';
-  $("yearCompare").querySelectorAll("[data-year]").forEach(function(b){
-    b.addEventListener("click", function(){ statsYear = +b.dataset.year; renderStats(); });
-  });
 
 
   /* 월별 */
@@ -1965,19 +1947,16 @@ function renderStats(){
   $("attendanceYears").innerHTML = attYears.map(function(r){
     var sel = r.year === statsYear;
     var avg = r.sundays ? r.total / r.sundays : 0;
-    return '<button type="button" class="attend-year' + (sel ? ' is-sel' : '') + '" data-att-year="' + r.year + '">' +
+    return '<div class="attend-year' + (sel ? ' is-sel' : '') + '">' +
       '<span class="y">' + r.year + '년' + (sel ? '<span class="now">지금 보는 해</span>' : '') + '</span>' +
       '<span class="nums">출석한 주일 <b>' + r.sundays + '번</b> · 모두 합쳐 <b>' + r.total + '명</b></span>' +
-      '<span class="avg">주일 평균 ' + fmtAvg(avg) + '</span></button>';
+      '<span class="avg">주일 평균 ' + fmtAvg(avg) + '</span></div>';
   }).join("");
-  $("attendanceYears").querySelectorAll("[data-att-year]").forEach(function(b){
-    b.addEventListener("click", function(){ statsYear = +b.dataset.attYear; renderStats(); });
-  });
 
   /* 기록이 아예 없으면 안내 한 줄만, 고른 해만 비었으면 지난 해가 남아 있음을 알림 */
   $("attendanceEmpty").innerHTML = !hasAnyAtt ?
     '<p class="sec-note" style="margin-top:12px">아직 출석 기록이 없습니다. 헌금을 기록할 때 ‘주일 출석’을 눌러 표시해 주세요.</p>' :
-    (!hasAtt ? '<p class="sec-note" style="margin-top:12px">' + statsYear + '년 출석 기록은 아직 없습니다. 지난 해 기록은 위에 그대로 남아 있습니다. 해를 눌러 지난 해 출석을 볼 수 있습니다.</p>' : "");
+    (!hasAtt ? '<p class="sec-note" style="margin-top:12px">' + statsYear + '년 출석 기록은 아직 없습니다. 지난 해 기록은 그대로 남아 있습니다. 위 연도 고르기에서 지난 해를 고르면 볼 수 있습니다.</p>' : "");
   ["attendanceYearsTitle","attendanceYears"].forEach(function(id){
     $(id).style.display = "";
   });
