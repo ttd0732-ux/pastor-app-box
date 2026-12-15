@@ -326,14 +326,7 @@
   .stats-tile:first-child .t-sub{color:#C9B28A}
   .stats-subhead{font-size:17px;font-weight:800;margin:26px 0 6px}
   .stats-subhead:first-child{margin-top:6px}
-  .attend-names{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .attend-name{background:#FDECEA;color:#B71C1C;border:1px solid rgba(198,40,40,.35);border-radius:999px;
-    padding:9px 17px;font-size:15px;font-weight:800}
   .bar-row.is-sel{background:rgba(166,124,68,.1);border-radius:14px;padding-left:10px;padding-right:10px}
-  .attend-sunday{border-top:1px solid var(--line-soft);padding:14px 0}
-  .attend-sunday:first-child{border-top:0}
-  .attend-sunday-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800}
-  .attend-sunday .attend-names{margin-top:8px}
   .attend-year-note{color:var(--muted);font-size:13px;font-weight:700}
   .attend-year{width:100%;display:grid;grid-template-columns:88px 1fr auto;gap:6px 14px;align-items:center;
     text-align:left;background:rgba(255,253,248,.75);border:1px solid var(--line-soft);border-radius:18px;
@@ -866,7 +859,7 @@ var offerTypeF = "";
 var statsYear = new Date().getFullYear();
 var statsMonth = thisMonthStr();
 var personCache = [], personExpanded = false;
-var attPeopleCache = [], attExpanded = false, attSundaysExpanded = false;
+var attPeopleCache = [], attExpanded = false;
 var offerPeriod = "month";
 
 function resetStatsToThisYear(){
@@ -1843,28 +1836,6 @@ function renderStats(){
       '<span class="money">' + won(v) + ' <small style="color:var(--muted)">(' + (typeCount[t] || 0) + '건)</small></span></div>';
   }).join("");
 
-  var sundayRows = att.dates.slice().reverse();
-  var shownSundays = attSundaysExpanded ? sundayRows : sundayRows.slice(0, 8);
-  var sundayHtml = sundayRows.length ? shownSundays.map(function(dt){
-    var names = [];
-    var seenName = {};
-    attendanceList().forEach(function(a){
-      if(a.date !== dt) return;
-      var p = attendancePerson(a);
-      if(seenName[p.key]) return;
-      seenName[p.key] = true;
-      names.push(p.name);
-    });
-    return '<div class="attend-sunday"><div class="attend-sunday-head"><span>' + fmtDate(dt) +
-      '</span><span style="color:#B71C1C">' + att.byDate[dt] + '명</span></div>' +
-      '<div class="attend-names">' + names.map(function(n){
-        return '<span class="attend-name">' + esc(n) + '</span>';
-      }).join("") + '</div></div>';
-  }).join("") + (sundayRows.length > 8 ?
-      '<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="attSundaysFoldBtn">' +
-      (attSundaysExpanded ? "접기" : "펼치기 · 전체 " + sundayRows.length + "주 모두 보기") + '</button></div>' : "")
-    : '<div class="empty">이 해의 주일 출석 기록이 없습니다.</div>';
-
   body.innerHTML =
     '<div class="year-bar"><b style="font-size:17px">연도 고르기</b>' +
       '<div class="year-quick">' + quick + '</div>' +
@@ -1915,7 +1886,6 @@ function renderStats(){
           '<div class="t-value">' + att.total + '명</div>' +
           '<div class="t-sub">같은 분 같은 주일은 한 번만 셉니다</div></div>' +
       '</div>' +
-      '<h4 class="stats-subhead">주일마다 온 분들</h4>' + sundayHtml +
       '<h4 class="stats-subhead">한 사람당 52주 출석</h4>' +
       '<div class="stats-filters">' +
         '<input type="text" id="attSearch" placeholder="이름 검색" />' +
@@ -1931,19 +1901,17 @@ function renderStats(){
   body.querySelectorAll("[data-stats-year]").forEach(function(b){
     b.addEventListener("click", function(){
       statsYear = +b.dataset.statsYear;
-      personExpanded = false; attExpanded = false; attSundaysExpanded = false;
+      personExpanded = false; attExpanded = false;
       renderStats();
     });
   });
   $("statsYearSelect").addEventListener("change", function(){
     statsYear = +this.value;
-    personExpanded = false; attExpanded = false; attSundaysExpanded = false;
+    personExpanded = false; attExpanded = false;
     renderStats();
   });
   $("printStatsBtn").addEventListener("click", printStats);
   $("printStatsBtn2").addEventListener("click", printStats);
-  var sfb = $("attSundaysFoldBtn");
-  if(sfb) sfb.addEventListener("click", function(){ attSundaysExpanded = !attSundaysExpanded; renderStats(); });
   ["attSearch","attFilterSmall","attFilterDistrict","attFilterRole","attFilterEducation","attSort"].forEach(function(id){
     var el = $(id);
     if(el) el.addEventListener(id === "attSearch" ? "input" : "change", function(){ renderAttendancePeople(); });
@@ -3341,9 +3309,9 @@ function printMonth(){
 }
 /* 통계 인쇄: 화면 카드 순서대로 인쇄합니다. 누르는 버튼·고르는 칸은 뺍니다. */
 function printStats(){
-  var keepPerson = personExpanded, keepAtt = attExpanded, keepSundays = attSundaysExpanded;
+  var keepPerson = personExpanded, keepAtt = attExpanded;
   var printYear = statsYear;
-  personExpanded = true; attExpanded = true; attSundaysExpanded = true;
+  personExpanded = true; attExpanded = true;
   renderStats();
   var cards = document.querySelectorAll("#panel-stats .stats-card");
   var body = "";
@@ -3365,7 +3333,7 @@ function printStats(){
     clone.querySelectorAll("[id]").forEach(function(el){ el.removeAttribute("id"); });
     body += clone.outerHTML;
   });
-  personExpanded = keepPerson; attExpanded = keepAtt; attSundaysExpanded = keepSundays;
+  personExpanded = keepPerson; attExpanded = keepAtt;
   renderStats();
   showPrint("<h1>" + esc(churchLabel()) + " " + printYear + "년 통계</h1>" +
     '<p class="p-sub">' + fmtDate(todayStr()) + " 인쇄 · 1번부터 7번 항목</p>" +
