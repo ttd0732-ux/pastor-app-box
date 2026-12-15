@@ -16,13 +16,13 @@
 
 <style>
   :root{
-    --bg:#FAF6EC; --bg2:#F7F1E5; --paper:#FFFDF8; --ink:#2A2118; --ink-soft:#6E5F4B;
-    --muted:#8A7A64; --gold:#A67C44; --gold-deep:#8A6535; --gold-soft:#F1E4C3;
-    --line:rgba(138,122,100,.28); --line-soft:rgba(138,122,100,.16);
-    --green:#3E7C4F; --green-bg:#E4F0E4; --amber:#9A6A1B; --amber-bg:#F7ECD2;
-    --gray-bg:#ECE7DA; --red:#B23A2E; --red-bg:#F9E6E1;
-    --shadow:0 8px 30px rgba(42,33,24,.06);
-    --shadow-lift:0 18px 44px rgba(42,33,24,.12);
+    --bg:#FBFAF7; --paper:#FFFFFF; --ink:#191F28; --ink-soft:#4E5968;
+    --muted:#8B95A1; --accent:#2F5FE8; --accent-deep:#1F49C4; --accent-soft:#EEF3FE;
+    --gold:#A67C44; --line:#E5E8EB; --line-soft:#EEF0F3;
+    --green:#177245; --green-bg:#E7F4EC; --amber:#9A6A1B; --amber-bg:#FBF3DF;
+    --gray-bg:#F2F4F6; --red:#D92D20; --red-bg:#FEF0EF;
+    --shadow:0 1px 2px rgba(25,31,40,.04),0 12px 32px rgba(25,31,40,.05);
+    --shadow-lift:0 2px 4px rgba(25,31,40,.05),0 20px 44px rgba(25,31,40,.09);
     --ease:cubic-bezier(0.22,1,0.36,1);
     --serif:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif;
     --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
@@ -30,59 +30,49 @@
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
   body{margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;
-    line-height:1.65;letter-spacing:-.01em;
-    background:
-      radial-gradient(720px 420px at 88% -80px, rgba(216,192,154,.38), transparent 62%),
-      radial-gradient(560px 380px at -120px 220px, rgba(241,228,195,.55), transparent 60%),
-      linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
-    background-attachment:fixed;
+    line-height:1.65;letter-spacing:-.01em;background:var(--bg);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
   button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
-    outline:2px solid var(--gold);outline-offset:3px}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 22px 80px}
-  @media(max-width:560px){.wrap{padding:0 18px 64px}}
+    outline:2px solid var(--accent);outline-offset:3px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px 88px}
+  @media(max-width:560px){.wrap{padding:0 20px 72px}}
 
-  /* ---------- header / hero ---------- */
-  header.top{position:relative;padding:64px 0 10px;display:flex;align-items:flex-end;
-    justify-content:space-between;gap:20px;flex-wrap:wrap;overflow:visible;
+  header.top{position:relative;padding:72px 0 8px;display:flex;align-items:flex-end;
+    justify-content:space-between;gap:24px;flex-wrap:wrap;
     animation:rise .6s var(--ease) both}
-  header.top::after{content:"기록";position:absolute;right:-8px;top:6px;z-index:-1;
-    font-family:var(--serif);font-weight:500;font-size:clamp(96px,17vw,190px);line-height:1;
-    color:rgba(166,124,68,.10);letter-spacing:.02em;pointer-events:none;user-select:none}
-  .eyebrow{margin:0 0 14px;color:var(--gold);font-size:12px;font-weight:700;
-    letter-spacing:.32em;text-transform:uppercase}
+  .eyebrow{margin:0 0 16px;color:var(--gold);font-size:12px;font-weight:700;
+    letter-spacing:.34em}
   .church-name{font-family:var(--serif);font-weight:500;
-    font-size:clamp(40px,8.5vw,68px);line-height:1.16;margin:0;letter-spacing:-.02em}
-  .church-sub{margin:16px 0 0;color:var(--ink-soft);font-size:17px;line-height:1.6}
-  .church-sub b{color:var(--gold-deep);font-weight:700}
-  .top-actions{display:flex;gap:8px;padding-bottom:8px;flex-wrap:wrap}
-  .rule{height:1px;background:linear-gradient(90deg,var(--gold),rgba(166,124,68,.25) 55%,transparent);
-    margin:30px 0 0}
+    font-size:clamp(42px,8.5vw,72px);line-height:1.14;margin:0;letter-spacing:-.02em}
+  .church-sub{margin:18px 0 0;color:var(--ink-soft);font-size:17px;line-height:1.6}
+  .church-sub b{color:var(--ink);font-weight:700}
+  .top-actions{display:flex;gap:8px;padding-bottom:10px;flex-wrap:wrap}
+  .rule{height:1px;background:var(--line);margin:36px 0 0}
 
-  /* ---------- tabs : floating glass pill bar ---------- */
-  nav.tabs{position:sticky;top:12px;z-index:30;margin:18px 0 6px}
+  nav.tabs{position:sticky;top:14px;z-index:30;margin:20px 0 8px}
   .tabs-inner{display:flex;gap:4px;padding:5px;border-radius:999px;
-    background:rgba(255,253,248,.68);border:1px solid var(--line-soft);
-    backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);
-    box-shadow:0 12px 34px rgba(42,33,24,.10)}
+    background:rgba(255,255,255,.72);border:1px solid var(--line-soft);
+    backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+    box-shadow:0 12px 34px rgba(25,31,40,.08)}
   .tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
     min-height:52px;padding:10px 6px;border:0;border-radius:999px;background:transparent;
     font-size:16px;font-weight:600;color:var(--ink-soft);white-space:nowrap;
     transition:background .25s var(--ease),color .25s var(--ease),transform .15s var(--ease)}
   .tab svg{width:20px;height:20px;flex:none}
   .tab:hover{color:var(--ink)}
-  .tab[aria-selected="true"]{background:var(--ink);color:#FAF6EC;
-    box-shadow:0 8px 20px rgba(42,33,24,.28)}
+  .tab[aria-selected="true"]{background:var(--ink);color:#fff;
+    box-shadow:0 8px 20px rgba(25,31,40,.22)}
   .tab:active{transform:scale(.97)}
   @media(max-width:560px){
     nav.tabs{top:8px}
     .tab{flex-direction:column;gap:2px;font-size:13.5px;padding:8px 2px;min-height:58px}
     .tab svg{width:19px;height:19px}
+    header.top{padding-top:48px}
   }
 
-  section.panel{display:none;padding-top:14px}
+  section.panel{display:none;padding-top:16px}
   section.panel.active{display:block;animation:rise .5s var(--ease) both}
   section.panel.active>*{animation:rise .55s var(--ease) both}
   section.panel.active>*:nth-child(2){animation-delay:.06s}
@@ -95,136 +85,131 @@
     html{scroll-behavior:auto}
   }
 
-  h2.sec{font-family:var(--serif);font-weight:500;font-size:clamp(28px,5vw,36px);
-    margin:34px 0 6px;letter-spacing:-.02em;line-height:1.25}
-  .sec-note{color:var(--ink-soft);margin:0 0 20px;font-size:16px}
+  h2.sec{font-family:var(--serif);font-weight:500;font-size:clamp(30px,5vw,38px);
+    margin:40px 0 8px;letter-spacing:-.02em;line-height:1.25}
+  .sec-note{color:var(--ink-soft);margin:0 0 24px;font-size:16px}
 
-  /* ---------- buttons / chips / badges ---------- */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
     min-height:52px;padding:12px 24px;border-radius:999px;border:1px solid var(--line);
-    background:transparent;font-weight:600;font-size:16px;text-decoration:none;
+    background:#fff;font-weight:600;font-size:16px;text-decoration:none;
     transition:transform .15s var(--ease),background .25s var(--ease),
       border-color .25s var(--ease),box-shadow .25s var(--ease)}
-  .btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .btn:hover{border-color:#C7CEDA;transform:translateY(-1px)}
   .btn:active{transform:scale(.97)}
-  .btn-primary{background:var(--ink);border-color:var(--ink);color:#FAF6EC}
-  .btn-primary:hover{background:#3A2E20;border-color:#3A2E20;box-shadow:0 12px 26px rgba(42,33,24,.24)}
-  .btn-dark{background:var(--gold);border-color:var(--gold);color:#FFFDF8}
-  .btn-dark:hover{background:var(--gold-deep);border-color:var(--gold-deep);
-    box-shadow:0 12px 26px rgba(166,124,68,.32)}
-  .btn-danger{background:transparent;border-color:rgba(178,58,46,.4);color:var(--red)}
+  .btn-primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn-primary:hover{background:#2B333F;border-color:#2B333F;box-shadow:0 12px 26px rgba(25,31,40,.2)}
+  .btn-dark{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-dark:hover{background:var(--accent-deep);border-color:var(--accent-deep);
+    box-shadow:0 12px 26px rgba(47,95,232,.28)}
+  .btn-danger{background:#fff;border-color:rgba(217,45,32,.35);color:var(--red)}
   .btn-danger:hover{border-color:var(--red);background:var(--red-bg)}
-  .btn-sm{min-height:44px;padding:9px 18px;font-size:14.5px;background:rgba(255,253,248,.7)}
-  .btn-edit{background:var(--gold-soft);border:1.5px solid var(--gold);color:#6E5518;
-    font-weight:800;font-size:16px;min-height:52px;padding:11px 20px;border-radius:999px}
-  .btn-edit:hover{background:#EAD9AE;border-color:var(--gold-deep)}
+  .btn-sm{min-height:44px;padding:9px 18px;font-size:14.5px}
+  .btn-edit{background:var(--accent-soft);border:1px solid #C9D9FA;color:var(--accent-deep);
+    font-weight:700;font-size:16px;min-height:52px;padding:11px 20px;border-radius:999px}
+  .btn-edit:hover{background:#DFEAFC;border-color:#A9C2F5}
   .offer-row .btn-edit{flex:none;min-height:48px;padding:9px 18px}
   .btn-block{width:100%}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);
-    background:transparent;font-size:15px;font-weight:600;color:var(--ink-soft);
+    background:#fff;font-size:15px;font-weight:600;color:var(--ink-soft);
     transition:all .2s var(--ease)}
-  .chip:hover{border-color:var(--gold);color:var(--ink)}
+  .chip:hover{border-color:#C7CEDA;color:var(--ink)}
   .chip:active{transform:scale(.96)}
-  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#FAF6EC}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
   .badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
-  .badge-role{background:var(--gold-soft);color:#7A5E1E}
+  .badge-role{background:var(--accent-soft);color:var(--accent-deep)}
   .badge-출석{background:var(--green-bg);color:var(--green)}
   .badge-새가족{background:var(--amber-bg);color:var(--amber)}
-  .badge-장기결석{background:#F3E3D3;color:#96502A}
-  .badge-전출{background:var(--gray-bg);color:#7A7261}
-  .badge-type{background:#F3EDDC;color:var(--ink-soft)}
+  .badge-장기결석{background:#FBEFE3;color:#96502A}
+  .badge-전출{background:var(--gray-bg);color:#7A828D}
+  .badge-type{background:var(--gray-bg);color:var(--ink-soft)}
 
-  /* ---------- cards / bento stats ---------- */
   .card{background:var(--paper);border:1px solid var(--line-soft);border-radius:24px;
-    padding:26px;box-shadow:var(--shadow);
+    padding:28px;box-shadow:var(--shadow);
     transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
   .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
-  .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:26px}
+  .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:28px}
   @media(min-width:760px){.stat-grid{grid-template-columns:1.6fr 1fr 1fr 1fr}}
   .stat{background:var(--paper);border:1px solid var(--line-soft);border-radius:24px;
-    padding:24px;box-shadow:var(--shadow);
+    padding:26px;box-shadow:var(--shadow);
     transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
   .stat:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
-  .stat:first-child{background:linear-gradient(150deg,#33281B,#241B11);border-color:#33281B;color:#FAF6EC}
-  .stat:first-child .label{color:#D8C09A}
-  .stat:first-child .value small{color:#CBB894}
+  .stat:first-child{background:#14213D;border-color:#14213D;color:#fff}
+  .stat:first-child .label{color:#A9C2F5}
+  .stat:first-child .value small{color:#C9D9FA}
   .stat .label{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.14em}
-  .stat .value{font-family:var(--serif);font-weight:500;font-size:clamp(32px,5vw,42px);
-    margin-top:8px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .value{font-family:var(--serif);font-weight:500;font-size:clamp(32px,5vw,44px);
+    margin-top:10px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .stat .value small{font-size:16px;color:var(--muted);font-family:var(--sans);font-weight:600}
   .cta-row{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
   @media(min-width:640px){.cta-row{grid-template-columns:1fr 1fr}}
   .cta{min-height:62px;font-size:17.5px}
   .home-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
   @media(min-width:860px){.home-grid{grid-template-columns:1fr 1fr}}
-  .card h3{font-family:var(--serif);font-weight:500;font-size:23px;margin:0 0 14px;letter-spacing:-.01em}
-  .empty{color:var(--ink-soft);text-align:center;padding:34px 12px;font-size:15.5px;line-height:1.7}
+  .card h3{font-family:var(--serif);font-weight:500;font-size:23px;margin:0 0 16px;letter-spacing:-.01em}
+  .empty{color:var(--ink-soft);text-align:center;padding:36px 12px;font-size:15.5px;line-height:1.7}
   .empty .big{font-family:var(--serif);font-size:22px;color:var(--ink);display:block;margin-bottom:8px}
 
   .row-item{display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:13px 2px;border-bottom:1px solid var(--line-soft)}
+    padding:14px 2px;border-bottom:1px solid var(--line-soft)}
   .row-item:last-child{border-bottom:0}
   .row-item .who{font-weight:700}
   .row-item .sub{color:var(--muted);font-size:14px}
   .money{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 
-  /* ---------- toolbar / forms ---------- */
-  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 14px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 16px}
   .toolbar .grow{flex:1;min-width:180px}
   input[type="text"],input[type="tel"],input[type="date"],input[type="month"],
-  input[type="number"],select,textarea{
+  input[type="number"],input[type="password"],select,textarea{
     width:100%;min-height:54px;padding:13px 16px;border:1px solid var(--line);
-    border-radius:14px;background:#FFFDF8;font-size:16px;
+    border-radius:14px;background:#fff;font-size:16px;
     transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);
-    box-shadow:0 0 0 4px rgba(166,124,68,.16)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 4px rgba(47,95,232,.14)}
   textarea{min-height:80px;resize:vertical}
   .search-wrap{position:relative}
   .search-wrap svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);
     width:19px;height:19px;color:var(--muted);pointer-events:none}
   .search-wrap input{padding-left:46px;border-radius:999px}
-  .count-line{color:var(--ink-soft);font-size:15px;margin:16px 2px 12px}
+  .count-line{color:var(--ink-soft);font-size:15px;margin:18px 2px 14px}
   .count-line b{color:var(--ink)}
 
   .member-grid{display:grid;grid-template-columns:1fr;gap:14px}
   @media(min-width:820px){.member-grid{grid-template-columns:1fr 1fr}}
   .member{background:var(--paper);border:1px solid var(--line-soft);border-radius:24px;
-    padding:24px;box-shadow:var(--shadow);
+    padding:26px;box-shadow:var(--shadow);
     transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
   .member:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
   .member-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .member-name{font-family:var(--serif);font-size:25px;font-weight:500;letter-spacing:-.01em}
-  .member-name-btn{background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:left;text-decoration:underline;text-decoration-color:var(--gold-soft);text-underline-offset:5px}
-  .member.is-out .member-name{color:#9A917E}
-  .member-meta{margin-top:14px;display:grid;gap:6px;font-size:15px;color:var(--ink-soft)}
+  .member-name{font-family:var(--serif);font-size:26px;font-weight:500;letter-spacing:-.01em}
+  .member-name-btn{background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:left;text-decoration:underline;text-decoration-color:#C9D9FA;text-underline-offset:5px}
+  .member.is-out .member-name{color:#9AA3AE}
+  .member-meta{margin-top:16px;display:grid;gap:6px;font-size:15px;color:var(--ink-soft)}
   .member-meta b{color:var(--ink);font-weight:600}
-  .member-meta a{color:var(--gold-deep);font-weight:700;text-decoration:none}
-  .member-actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .member-meta a{color:var(--accent-deep);font-weight:700;text-decoration:none}
+  .member-actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
   .member-actions .btn{flex:1;min-width:104px}
 
-  /* ---------- offering ---------- */
-  .month-bar{display:flex;align-items:center;gap:12px;margin:20px 0 8px}
+  .month-bar{display:flex;align-items:center;gap:12px;margin:24px 0 8px}
   .month-bar .m-title{font-family:var(--serif);font-size:clamp(26px,5vw,32px);
     font-weight:500;flex:1;text-align:center;letter-spacing:-.01em}
   .month-nav{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid var(--line);
-    background:rgba(255,253,248,.8);font-size:22px;font-weight:600;
-    transition:all .2s var(--ease)}
-  .month-nav:hover{border-color:var(--gold);transform:translateY(-1px)}
+    background:#fff;font-size:22px;font-weight:600;transition:all .2s var(--ease)}
+  .month-nav:hover{border-color:#C7CEDA;transform:translateY(-1px)}
   .month-nav:active{transform:scale(.94)}
-  .month-total{text-align:center;padding:14px 0 6px}
+  .month-total{text-align:center;padding:16px 0 6px}
   .month-total .label{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.18em}
   .month-total .value{font-family:var(--serif);font-weight:500;
-    font-size:clamp(42px,9vw,58px);line-height:1.2;letter-spacing:-.02em;
+    font-size:clamp(44px,9vw,60px);line-height:1.2;letter-spacing:-.02em;
     font-variant-numeric:tabular-nums}
-  .type-summary{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 6px}
-  .type-pill{background:rgba(255,253,248,.85);border:1px solid var(--line-soft);
+  .type-summary{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 6px}
+  .type-pill{background:#fff;border:1px solid var(--line-soft);
     border-radius:999px;padding:8px 16px;font-size:14.5px}
-  .type-pill b{font-variant-numeric:tabular-nums;color:var(--gold-deep)}
-  .day-head{font-weight:700;color:var(--muted);margin:26px 2px 10px;font-size:14px;letter-spacing:.1em}
+  .type-pill b{font-variant-numeric:tabular-nums;color:var(--accent-deep)}
+  .day-head{font-weight:700;color:var(--muted);margin:28px 2px 10px;font-size:14px;letter-spacing:.1em}
   .offer-list{background:var(--paper);border:1px solid var(--line-soft);border-radius:24px;
-    padding:8px 22px;box-shadow:var(--shadow)}
-  .offer-row{display:flex;align-items:center;gap:10px;padding:15px 0;
+    padding:8px 24px;box-shadow:var(--shadow)}
+  .offer-row{display:flex;align-items:center;gap:10px;padding:16px 0;
     border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
   .offer-row:last-child{border-bottom:0}
   .offer-main{flex:1;min-width:0}
@@ -232,96 +217,92 @@
   .offer-main .memo{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
   .offer-amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:16.5px}
   .icon-btn{min-width:48px;height:48px;padding:0 14px;flex:none;border-radius:999px;
-    border:1px solid var(--line);background:transparent;font-size:14.5px;font-weight:700;
+    border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:700;
     color:var(--ink-soft);transition:all .2s var(--ease)}
-  .icon-btn:hover{border-color:var(--gold);color:var(--ink)}
-  .icon-btn.danger{color:var(--red);border-color:rgba(178,58,46,.4)}
+  .icon-btn:hover{border-color:#C7CEDA;color:var(--ink)}
+  .icon-btn.danger{color:var(--red);border-color:rgba(217,45,32,.35)}
   .icon-btn.danger:hover{background:var(--red-bg);border-color:var(--red)}
 
-  /* ---------- stats ---------- */
-  .bar-row{display:grid;grid-template-columns:88px 1fr auto;gap:14px;align-items:center;padding:9px 0}
-  .bar-track{height:12px;background:#F0E7D2;border-radius:999px;overflow:hidden}
-  .bar-fill{height:100%;background:linear-gradient(90deg,#D8C09A,var(--gold));
+  .bar-row{display:grid;grid-template-columns:88px 1fr auto;gap:14px;align-items:center;padding:10px 0}
+  .bar-track{height:10px;background:var(--gray-bg);border-radius:999px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--accent);
     border-radius:999px;min-width:2px;transition:width .7s var(--ease)}
   .bar-row .blabel{font-weight:600;font-size:15px}
   table.plain{width:100%;border-collapse:collapse;font-size:15.5px}
-  table.plain th,table.plain td{padding:12px 8px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
+  table.plain th,table.plain td{padding:13px 8px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
   table.plain th{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.1em}
   table.plain td.num,table.plain th.num{text-align:right;font-variant-numeric:tabular-nums}
   table.plain .btn{white-space:nowrap}
-  .year-bar{display:flex;align-items:center;gap:12px;margin:18px 0 6px;flex-wrap:wrap}
+  .year-bar{display:flex;align-items:center;gap:12px;margin:20px 0 6px;flex-wrap:wrap}
   .year-bar select{width:auto;min-width:160px;border-radius:999px}
 
-  /* ---------- modal ---------- */
-  .overlay{position:fixed;inset:0;background:rgba(42,33,24,.46);z-index:60;
+  .overlay{position:fixed;inset:0;background:rgba(25,31,40,.44);z-index:60;
     display:none;align-items:flex-end;justify-content:center;
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   .overlay.open{display:flex}
-  .sheet{background:linear-gradient(180deg,#FCF8EE,var(--bg));width:100%;max-width:640px;
+  .sheet{background:#fff;width:100%;max-width:640px;
     max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;
-    padding:32px 26px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    animation:up .45s var(--ease) both;box-shadow:0 -18px 50px rgba(42,33,24,.22)}
+    padding:34px 28px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    animation:up .45s var(--ease) both;box-shadow:0 -18px 50px rgba(25,31,40,.2)}
   @media(min-width:700px){.overlay{align-items:center;padding:24px}
     .sheet{border-radius:28px;max-height:90dvh}}
   @keyframes up{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
-  .sheet h3{font-family:var(--serif);font-weight:500;font-size:29px;margin:0 0 6px;letter-spacing:-.01em}
-  .sheet .sheet-note{color:var(--ink-soft);margin:0 0 22px;font-size:15.5px}
-  .field{margin-bottom:17px}
+  .sheet h3{font-family:var(--serif);font-weight:500;font-size:30px;margin:0 0 6px;letter-spacing:-.01em}
+  .sheet .sheet-note{color:var(--ink-soft);margin:0 0 24px;font-size:15.5px}
+  .field{margin-bottom:18px}
   .field label{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
   .field label .req{color:var(--red)}
   .field .hint{color:var(--muted);font-size:13.5px;margin-top:6px}
   .date-pair{display:grid;grid-template-columns:minmax(0,1fr) 158px;gap:8px}
   @media(max-width:480px){.date-pair{grid-template-columns:minmax(0,1fr) 140px}}
-  .date-err{color:#B3261E;font-size:14px;font-weight:700;margin-top:6px;line-height:1.5}
+  .date-err{color:var(--red);font-size:14px;font-weight:700;margin-top:6px;line-height:1.5}
   .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:480px){.field-row{grid-template-columns:1fr}}
-  .sheet-actions{display:flex;gap:10px;margin-top:26px}
+  .sheet-actions{display:flex;gap:10px;margin-top:28px}
   .sheet-actions .btn{flex:1;min-height:58px;font-size:17px}
   .quick-amt{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-  .amt-preview{margin-top:8px;color:var(--gold-deep);font-weight:700;font-size:15px;min-height:22px}
-  .guide-step{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line-soft)}
+  .amt-preview{margin-top:8px;color:var(--accent-deep);font-weight:700;font-size:15px;min-height:22px}
+  .guide-step{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line-soft)}
   .guide-step:last-of-type{border-bottom:0}
   .guide-num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);
-    color:#FAF6EC;font-family:var(--serif);font-weight:500;display:flex;
+    color:#fff;font-family:var(--serif);font-weight:500;display:flex;
     align-items:center;justify-content:center;font-size:17px}
   .guide-step b{display:block;font-size:16.5px;margin-bottom:3px}
   .guide-step p{margin:0;color:var(--ink-soft);font-size:15px}
-  .warn-box{background:var(--amber-bg);border:1px solid #E8D5A8;border-radius:18px;
+  .warn-box{background:var(--amber-bg);border:1px solid #EED9A4;border-radius:18px;
     padding:16px 18px;font-size:15px;margin-top:18px;line-height:1.65}
 
-  .privacy-box{background:#EEF4EA;border:1.5px solid #B9CFA8;border-radius:18px;
-    padding:16px 18px;font-size:15.5px;line-height:1.7;margin:0 0 18px}
+  .privacy-box{background:var(--accent-soft);border:1px solid #D3E0FB;border-radius:20px;
+    padding:18px 20px;font-size:15.5px;line-height:1.7;margin:0 0 18px;color:var(--ink-soft)}
+  .privacy-box b{color:var(--ink)}
   .privacy-box b.privacy-title{display:block;font-size:16.5px;margin-bottom:4px}
   .sheet .privacy-box{margin-top:14px}
 
-  /* ---------- toast ---------- */
   #toast{position:fixed;left:50%;bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    transform:translate(-50%,16px);background:var(--ink);color:#FAF6EC;padding:14px 26px;
+    transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:14px 26px;
     border-radius:999px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;
     transition:opacity .3s var(--ease),transform .3s var(--ease);z-index:90;
-    max-width:92vw;text-align:center;box-shadow:0 16px 40px rgba(42,33,24,.3)}
+    max-width:92vw;text-align:center;box-shadow:0 16px 40px rgba(25,31,40,.28)}
   #toast.show{opacity:1;transform:translate(-50%,0)}
 
-  /* ---------- print preview ---------- */
-  #printOverlay{position:fixed;inset:0;background:rgba(42,33,24,.55);z-index:70;
+  #printOverlay{position:fixed;inset:0;background:rgba(25,31,40,.52);z-index:70;
     display:none;overflow:auto;padding:18px 12px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #printOverlay.open{display:block}
   .print-bar{max-width:820px;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap}
   .print-bar .btn{flex:1;min-width:150px;background:var(--paper)}
-  .print-hint{max-width:820px;margin:0 auto 12px;color:#FAF6EC;font-size:14px;text-align:center}
+  .print-hint{max-width:820px;margin:0 auto 12px;color:#fff;font-size:14px;text-align:center}
   #printSheet{background:#fff;color:#111;max-width:820px;margin:0 auto;padding:44px 40px;
     border-radius:8px;font-size:14px}
   #printSheet h1{font-family:var(--serif);text-align:center;font-size:26px;margin:0 0 4px}
   #printSheet .p-sub{text-align:center;color:#555;margin:0 0 22px}
   #printSheet table{width:100%;border-collapse:collapse}
   #printSheet th,#printSheet td{border:1px solid #bbb;padding:7px 9px;text-align:left}
-  #printSheet th{background:#F3EDDC}
+  #printSheet th{background:#F2F4F6}
   #printSheet td.num,#printSheet th.num{text-align:right;font-variant-numeric:tabular-nums}
   #printSheet .p-total{margin-top:16px;text-align:right;font-size:16px;font-weight:700}
   #printSheet .cert-body{font-size:16px;line-height:2;margin:26px 0}
   #printSheet .cert-sign{text-align:right;margin-top:44px;font-size:16px;line-height:2.1}
   @media(max-width:560px){#printSheet{padding:28px 18px}
-    header.top{padding-top:44px}
     .card{padding:22px}}
   @media print{
     body{background:#fff;padding:0}
@@ -331,25 +312,35 @@
     #printSheet{box-shadow:none;max-width:none;padding:10px}
   }
 
-  .birthday-alert{background:linear-gradient(135deg,#FFF3D6,#FBE7EF);border:1.5px solid #E3B341;border-radius:20px;padding:18px 20px;margin:0 0 16px}
-  .birthday-alert h3{margin:0 0 8px;font-size:20px}
+  .birthday-alert{background:#fff;border:1px solid var(--line-soft);border-radius:24px;
+    padding:24px 26px;margin:0 0 16px;box-shadow:var(--shadow)}
+  .birthday-alert h3{font-family:var(--serif);font-weight:500;margin:0 0 10px;font-size:23px}
   .birthday-today{font-size:21px;font-weight:800;line-height:1.6}
   .birthday-soon{margin-top:8px;font-size:16px;line-height:1.8}
-  .birthday-month-list{display:grid;gap:8px;margin-top:10px}
-  .birthday-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.72);border:1px solid rgba(227,179,65,.45);border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.5}
-  .birthday-row .birthday-date{font-weight:800;white-space:nowrap}
+  .birthday-month-list{display:grid;gap:8px;margin-top:12px}
+  .birthday-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--bg);border:1px solid var(--line-soft);border-radius:16px;
+    padding:12px 16px;font-size:17px;line-height:1.5}
+  .birthday-row .birthday-date{font-weight:800;white-space:nowrap;color:var(--accent-deep)}
   .birthday-row .birthday-who{font-weight:700}
   .birthday-row .birthday-age{color:var(--ink-soft);font-size:15px}
-  .birthday-row.is-today{background:#C2410C;border-color:#C2410C;color:#fff;box-shadow:0 8px 20px rgba(194,65,12,.28)}
-  .birthday-row.is-today .birthday-age{color:#FFE7D6}
-  .birthday-row.is-past{opacity:.62}
-  .birthday-today-badge{background:#fff;color:#C2410C;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800;white-space:nowrap}
+  .birthday-row.is-today{background:var(--accent);border-color:var(--accent);color:#fff;
+    box-shadow:0 10px 24px rgba(47,95,232,.3)}
+  .birthday-row.is-today .birthday-date{color:#fff}
+  .birthday-row.is-today .birthday-age{color:#D3E0FB}
+  .birthday-row.is-past{opacity:.55}
+  .birthday-today-badge{background:#fff;color:var(--accent-deep);border-radius:999px;
+    padding:2px 10px;font-size:14px;font-weight:800;white-space:nowrap}
   .birthday-none{font-size:16px;line-height:1.7;color:var(--ink-soft)}
-  .birthday-next{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(160,120,40,.45);font-size:14.5px;line-height:1.7;color:var(--ink-soft)}
+  .birthday-next{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);
+    font-size:14.5px;line-height:1.7;color:var(--ink-soft)}
   .birthday-next b{color:var(--ink)}
-  .badge-birthday{background:#C2410C;color:#fff}
-  .family-link{background:none;border:0;padding:0;font:inherit;font-weight:800;color:#7a5a26;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-  .member.is-highlight{outline:3px solid #E3B341;outline-offset:2px;box-shadow:0 14px 36px rgba(194,145,12,.35)}
+  .badge-birthday{background:var(--accent);color:#fff}
+  .family-link{background:none;border:0;padding:0;font:inherit;font-weight:800;
+    color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .member.is-highlight{outline:3px solid var(--accent);outline-offset:2px;
+    box-shadow:0 14px 36px rgba(47,95,232,.25)}
+
 </style>
 </head>
 <body>
@@ -386,7 +377,7 @@
 
   <!-- 홈 -->
   <section class="panel active" id="panel-home" role="tabpanel">
-    <div class="privacy-box" role="note"><b class="privacy-title">🔒 자료는 비밀번호를 아는 사람만 봅니다</b>자료는 서버에 저장되고, <b>우리 교회 이름과 비밀번호</b>를 아는 사람만 볼 수 있습니다. 비밀번호를 다른 사람에게 알려 주지 마세요. 다른 교회는 자기 교회 자료만 봅니다.</div>
+    <div class="privacy-box" role="note"><b class="privacy-title">자료는 비밀번호를 아는 사람만 봅니다</b>자료는 서버에 저장되고, <b>우리 교회 이름과 비밀번호</b>를 아는 사람만 볼 수 있습니다. 비밀번호를 다른 사람에게 알려 주지 마세요. 다른 교회는 자기 교회 자료만 봅니다.</div>
     <div class="birthday-alert" id="birthdayAlert" hidden></div>
         <div class="stat-grid" id="homeStats"></div>
     <div class="cta-row">
@@ -754,9 +745,9 @@ function isLunar(m){ return !!(m && m.birthType === "음력"); }
 function lunarTag(m){ return isLunar(m) ? ' <span class="birthday-age">(음력)</span>' : ""; }
 function birthdayLabel(info){
   if(!info) return "";
-  if(info.days===0) return "🎂 오늘 생일";
-  if(info.days===1) return "🎂 내일 생일";
-  if(info.days<=7) return "🎂 " + info.days + "일 뒤 생일";
+  if(info.days===0) return "오늘 생일";
+  if(info.days===1) return "내일 생일";
+  if(info.days<=7) return "" + info.days + "일 뒤 생일";
   return "";
 }
 
@@ -795,7 +786,7 @@ function renderHome(){
   var nextMonthYear = curMonth === 12 ? now.getFullYear() + 1 : now.getFullYear();
   var alertBox = $("birthdayAlert");
   alertBox.hidden = false;
-  alertBox.innerHTML = '<h3>🎂 ' + curMonth + '월 생일' +
+  alertBox.innerHTML = '<h3>' + curMonth + '월 생일' +
     (thisMonthB.length ? ' (' + thisMonthB.length + '명)' : '') + '</h3>' +
     (thisMonthB.length
       ? '<div class="birthday-month-list">' + thisMonthB.map(function(x){
@@ -805,7 +796,7 @@ function renderHome(){
             '<span class="birthday-date">' + curMonth + '월 ' + x.info.birth.day + '일' + (isLunar(x.m) ? ' (음력)' : '') + '</span>' +
             '<span class="birthday-who">' + esc(x.m.name) + (x.m.role ? ' ' + esc(x.m.role) : '') + '</span>' +
             ageText(x, now.getFullYear()) +
-            (isToday ? '<span class="birthday-today-badge">🎂 오늘 생일</span>' : '') +
+            (isToday ? '<span class="birthday-today-badge">오늘 생일</span>' : '') +
             (isPast ? '<span class="birthday-age">지남</span>' : '') +
             '</div>';
         }).join('') + '</div>'
@@ -949,7 +940,7 @@ function renderMembers(){
       '<div class="member-actions">' +
       '<button type="button" class="btn btn-edit" data-offerings-member="' + m.id + '">헌금 내역</button>' +
       '<button type="button" class="btn btn-edit" data-visits-member="' + m.id + '">심방기록</button>' +
-      '<button type="button" class="btn btn-edit" data-edit-member="' + m.id + '">✎ 수정하기</button>' +
+      '<button type="button" class="btn btn-edit" data-edit-member="' + m.id + '">수정하기</button>' +
       '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-del-member="' + m.id + '">삭제</button>' +
       '</div></article>';
   }).join("");
@@ -1051,7 +1042,7 @@ function renderOfferings(){
       '<span class="badge badge-type">' + esc(o.type) + '</span>' +
       (o.memo ? '<div class="memo">' + esc(o.memo) + '</div>' : '') +
       '</div><span class="offer-amt">' + won(o.amount) + '</span>' +
-      '<button type="button" class="btn btn-edit" data-edit-offer="' + o.id + '">✎ 수정</button>' +
+      '<button type="button" class="btn btn-edit" data-edit-offer="' + o.id + '">수정</button>' +
       '<button type="button" class="btn btn-danger" style="flex:none;min-height:48px;padding:9px 14px" data-del-offer="' + o.id + '">삭제</button></div>';
   });
   html += "</div>";
@@ -1106,7 +1097,7 @@ function renderStats(){
     return '<div class="bar-row"><span class="blabel">' + esc(t) + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/mMax*100) + '%"></div></div>' +
       '<span class="money">' + won(v) + '</span></div>';
-  }).join("") + '<div class="bar-row" style="border-top:1px solid #E5DCC8;padding-top:8px;margin-top:4px"><span class="blabel"><b>합계</b></span><span></span><span class="money"><b>' + won(mTotal) + '</b></span></div>'
+  }).join("") + '<div class="bar-row" style="border-top:1px solid #E5E8EB;padding-top:8px;margin-top:4px"><span class="blabel"><b>합계</b></span><span></span><span class="money"><b>' + won(mTotal) + '</b></span></div>'
   : '<div class="empty">이 달의 헌금 기록이 없습니다.</div>';
 
   /* 올해 종류별 */
@@ -1119,7 +1110,7 @@ function renderStats(){
     return '<div class="bar-row"><span class="blabel">' + esc(t) + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/maxType*100) + '%"></div></div>' +
       '<span class="money">' + won(v) + '</span></div>';
-  }).join("") + '<div class="bar-row" style="border-top:2px solid #C9A86A;padding-top:10px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 총합계</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>'
+  }).join("") + '<div class="bar-row" style="border-top:2px solid #C7CEDA;padding-top:10px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 총합계</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>'
   : '<div class="empty">이 해의 헌금 기록이 없습니다.</div>';
 
   /* 전체 기간 종류별 총합산 */
@@ -1132,7 +1123,7 @@ function renderStats(){
     return '<div class="bar-row"><span class="blabel">' + esc(t) + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/maxAll*100) + '%"></div></div>' +
       '<span class="money">' + won(v) + '</span></div>';
-  }).join("") + '<div class="bar-row" style="border-top:2px solid #C9A86A;padding-top:10px;margin-top:6px;font-size:18px"><span class="blabel"><b>전체 총합계</b></span><span></span><span class="money"><b>' + won(allTotal) + '</b></span></div>'
+  }).join("") + '<div class="bar-row" style="border-top:2px solid #C7CEDA;padding-top:10px;margin-top:6px;font-size:18px"><span class="blabel"><b>전체 총합계</b></span><span></span><span class="money"><b>' + won(allTotal) + '</b></span></div>'
   : '<div class="empty">아직 헌금 기록이 없습니다.</div>';
 
   /* 월별 */
@@ -1199,11 +1190,11 @@ function openPersonOfferings(p, y){
         (o.memo ? '<div class="memo">' + esc(o.memo) + '</div>' : '') +
         '</div><span class="offer-amt">' + won(o.amount) + '</span></div>';
     }).join("") : '<div class="empty" style="padding:10px 4px">내역 없음</div>';
-    return '<div style="border:1px solid #E5DCC8;border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#FFFDF8">' +
+    return '<div style="border:1px solid #E5E8EB;border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#FFFFFF">' +
       '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">' +
       '<b style="font-size:18px">' + esc(t) + ' 내역</b>' +
       '<span style="color:var(--ink-soft);font-size:14px">' + rows.length + '건</span>' +
-      '<b style="font-size:18px;color:#8A6D2F">' + esc(t) + ' 합계 ' + won(sub) + '</b></div>' +
+      '<b style="font-size:18px;color:#2F5FE8">' + esc(t) + ' 합계 ' + won(sub) + '</b></div>' +
       '<div class="offer-list" style="margin-top:8px">' + body + '</div></div>';
   }).join("");
   var yearOpts = yearList.map(function(yy){
@@ -1211,13 +1202,13 @@ function openPersonOfferings(p, y){
   }).join("");
   openSheet('<h3>' + esc(p.name) + (p.role ? ' ' + esc(p.role) : '') + '님 헌금 내역</h3>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 4px">' +
-    '<label style="font-weight:800">해 고르기 <select id="personYear" style="font:inherit;font-weight:800;padding:8px 10px;border:1px solid #D8CBA8;border-radius:10px;background:#fff">' + yearOpts + '</select></label>' +
+    '<label style="font-weight:800">해 고르기 <select id="personYear" style="font:inherit;font-weight:800;padding:8px 10px;border:1px solid #D6DBE3;border-radius:10px;background:#fff">' + yearOpts + '</select></label>' +
     '<span style="color:var(--ink-soft)">' + y + '년 · ' + list.length + '건</span></div>' +
-    '<div style="text-align:center;background:#F5EDD8;border:2px solid #C9A86A;border-radius:16px;padding:16px;margin:10px 0 16px">' +
-    '<div style="font-weight:800;color:#8A6D2F">' + y + '년 한 해 동안 낸 헌금 총합계</div>' +
+    '<div style="text-align:center;background:#F2F5FB;border:2px solid #C7CEDA;border-radius:16px;padding:16px;margin:10px 0 16px">' +
+    '<div style="font-weight:800;color:#2F5FE8">' + y + '년 한 해 동안 낸 헌금 총합계</div>' +
     '<div style="font-size:34px;font-weight:900;line-height:1.25">' + won(total) + '</div></div>' +
     sections +
-    '<div style="text-align:center;background:#2B2620;color:#FAF6EC;border-radius:16px;padding:16px;margin-top:4px">' +
+    '<div style="text-align:center;background:#191F28;color:#FAF6EC;border-radius:16px;padding:16px;margin-top:4px">' +
     '<div style="font-weight:800">' + esc(p.name) + '님 ' + y + '년 헌금 총합계</div>' +
     '<div style="font-size:30px;font-weight:900;line-height:1.3">' + won(total) + '</div></div>' +
     '<div class="sheet-actions"><button type="button" class="btn btn-primary" id="personClose">닫기</button></div>');
@@ -1358,7 +1349,7 @@ function openVisits(m, editing){
       (x.prayer ? '<div style="margin-top:6px">기도제목: ' + esc(x.prayer) + '</div>' : '') +
       (x.next ? '<div style="margin-top:6px">다음 심방 예정: <b>' + fmtDate(x.next) + '</b></div>' : '') +
       '<div class="member-actions" style="margin-top:10px">' +
-      '<button type="button" class="btn btn-edit" data-edit-visit="' + x.id + '">✎ 수정</button>' +
+      '<button type="button" class="btn btn-edit" data-edit-visit="' + x.id + '">수정</button>' +
       '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-del-visit="' + x.id + '">삭제</button>' +
       '</div></div>';
   }).join("") : '<p class="sheet-note">아직 심방기록이 없습니다. 아래에서 첫 기록을 적어 주세요.</p>';
@@ -1514,7 +1505,7 @@ function openGuide(){
   openSheet(
     '<h3>처음 쓰시는 분께</h3>' +
     '<p class="sheet-note">다섯 단계만 알면 됩니다. 교회 이름과 비밀번호로 들어가면 목사님과 사모님이 같은 자료를 함께 봅니다.</p>' +
-    '<div class="privacy-box"><b class="privacy-title">🔒 자료 보안 안내</b>자료는 서버에 저장되며 <b>교회 이름과 비밀번호를 아는 사람만</b> 볼 수 있습니다. 다른 교회는 자기 교회 자료만 봅니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요.</div>' +
+    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 서버에 저장되며 <b>교회 이름과 비밀번호를 아는 사람만</b> 볼 수 있습니다. 다른 교회는 자기 교회 자료만 봅니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요.</div>' +
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘설정 · 백업’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
     guideStep(2, "성도 등록하기",
@@ -1524,7 +1515,7 @@ function openGuide(){
     guideStep(4, "백업 파일 내려받기 (중요)",
       "자료는 서버에 저장되며 비밀번호를 아는 사람만 볼 수 있습니다. 비밀번호를 잊으면 가입 때 받은 복구 코드로 새 비밀번호를 받을 수 있습니다. 복구 코드까지 잊으면 자료를 찾을 수 없으니, 비밀번호와 복구 코드를 카톡 ‘나에게 보내기’에 보관해 주세요. ‘설정 · 백업’에서 백업 파일도 가끔 내려받아 보관해 주세요. 백업 파일과 복사한 백업 내용은 교적·헌금 자료가 그대로 들어 있으니, 본인이 보관하는 곳에만 두세요. 다른 사람에게 보내지 마세요.") +
     guideStep(5, "잘못 적었을 때 고치기",
-      "교적 카드 아래 ‘✎ 수정하기’ 버튼, 헌금 기록 오른쪽 ‘✎ 수정’ 버튼을 누르면 적어 둔 내용이 그대로 나와 고칠 수 있습니다. 고친 뒤 ‘저장하기’를 누르면 합계에도 바로 반영됩니다.") +
+      "교적 카드 아래 ‘수정하기’ 버튼, 헌금 기록 오른쪽 ‘수정’ 버튼을 누르면 적어 둔 내용이 그대로 나와 고칠 수 있습니다. 고친 뒤 ‘저장하기’를 누르면 합계에도 바로 반영됩니다.") +
     '<div class="warn-box">다른 교회에도 이 앱 주소를 알려 주셔도 됩니다. 각 교회는 자기 교회 이름과 비밀번호로 가입해 쓰며, 서로의 자료는 섞이지 않고 다른 사람에게 보이지 않습니다.</div>' +
     '<div class="privacy-box"><b class="privacy-title">이 앱은 계속 보완하고 유지합니다</b>불편한 점이나 더 필요한 기능이 있으면 앱 문의로 알려 주세요. 확인하고 고쳐서 계속 쓸 수 있게 하겠습니다.<br><b>앱 문의) shs목사 · ttd0732@hanmail.net</b></div>' +
     '<div class="sheet-actions"><button type="button" class="btn btn-primary" id="guideOk">알겠습니다, 시작하기</button></div>');
@@ -1543,7 +1534,7 @@ function openSettings(){
   openSheet(
     '<h3>설정 · 백업</h3>' +
     '<p class="sheet-note">교회 이름을 정하고, 자료를 파일로 보관할 수 있습니다.</p>' +
-    '<div class="privacy-box"><b class="privacy-title">🔒 자료 보안 안내</b>자료는 서버에 저장되며 <b>교회 이름과 비밀번호를 아는 사람만</b> 볼 수 있습니다. 다른 교회는 자기 교회 자료만 봅니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요.</div>' +
+    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 서버에 저장되며 <b>교회 이름과 비밀번호를 아는 사람만</b> 볼 수 있습니다. 다른 교회는 자기 교회 자료만 봅니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요.</div>' +
     '<div class="field"><label for="sChurch">교회 이름</label>' +
       '<input type="text" id="sChurch" value="' + esc(state.churchName) + '" placeholder="예: 살아나는교회" autocomplete="off" />' +
       '<div class="hint">화면 맨 위와 인쇄물에 이 이름이 나옵니다.</div></div>' +
@@ -1830,7 +1821,7 @@ function showIssued(ov, title, name, pw, recovery, onDone){
     '<div style="background:#fff;border-radius:24px;box-shadow:0 18px 50px rgba(90,64,20,.18);max-width:460px;width:100%;padding:32px 28px">' +
     '<p style="color:#A67C44;font-weight:800;letter-spacing:.08em;font-size:13px;margin:0 0 6px">목회수첩 · 교적 · 헌금 · 심방 기록</p>' +
     '<h2 style="font-family:serif;font-size:27px;margin:0 0 10px">' + esc(title) + '</h2>' +
-    '<p style="line-height:1.7;color:#5b4a33;margin:0 0 16px">아래 비밀번호와 복구 코드를 <b>꼭 보관</b>해 주세요.<br>비밀번호를 잊으면 복구 코드로 새 비밀번호를 받을 수 있습니다. <b>복구 코드까지 잊으면 자료를 찾을 수 없습니다.</b></p>' +
+    '<p style="line-height:1.7;color:#6B7684;margin:0 0 16px">아래 비밀번호와 복구 코드를 <b>꼭 보관</b>해 주세요.<br>비밀번호를 잊으면 복구 코드로 새 비밀번호를 받을 수 있습니다. <b>복구 코드까지 잊으면 자료를 찾을 수 없습니다.</b></p>' +
     '<div style="background:#FAF6EC;border:1.5px solid #e3d3ae;border-radius:16px;padding:16px 18px;margin-bottom:12px">' +
     '<p style="margin:0 0 4px;color:#7a5a26;font-weight:700;font-size:14px">교회 이름</p>' +
     '<p style="margin:0 0 12px;font-size:20px;font-weight:800">' + esc(name) + '</p>' +
@@ -1840,7 +1831,7 @@ function showIssued(ov, title, name, pw, recovery, onDone){
     '<p style="margin:0;font-size:24px;font-weight:900;letter-spacing:.06em">' + esc(recovery) + '</p>' +
     '</div>' +
     '<button id="issuedCopy" type="button" style="' + LOGIN_SUB_BTN + '">전부 복사하기</button>' +
-    '<p style="line-height:1.7;color:#5b4a33;font-size:15px;margin:2px 0 16px">복사한 뒤 <b>카카오톡 ‘나에게 보내기’</b>에 붙여넣어 보관하시면 잊어버리지 않습니다. 사모님과 함께 보실 때는 교회 이름과 비밀번호만 알려 주세요.</p>' +
+    '<p style="line-height:1.7;color:#6B7684;font-size:15px;margin:2px 0 16px">복사한 뒤 <b>카카오톡 ‘나에게 보내기’</b>에 붙여넣어 보관하시면 잊어버리지 않습니다. 사모님과 함께 보실 때는 교회 이름과 비밀번호만 알려 주세요.</p>' +
     '<button id="issuedGo" type="button" style="' + LOGIN_MAIN_BTN + '">보관했습니다 · 시작하기</button>' +
     '</div>';
   $("issuedCopy").addEventListener("click", function(){
@@ -1858,7 +1849,7 @@ function showLogin(){
     '<div style="background:#fff;border-radius:24px;box-shadow:0 18px 50px rgba(90,64,20,.18);max-width:440px;width:100%;padding:32px 28px">' +
     '<p style="color:#A67C44;font-weight:800;letter-spacing:.08em;font-size:13px;margin:0 0 6px">교적 · 헌금 · 심방 기록</p>' +
     '<h2 style="font-family:serif;font-size:30px;margin:0 0 8px">목회수첩</h2>' +
-    '<p style="line-height:1.7;color:#5b4a33;margin:0 0 18px">교회 이름과 비밀번호를 누르면 들어갑니다.<br>같은 교회 이름·비밀번호로 들어가면 목사님과 사모님이 <b>같은 자료</b>를 함께 봅니다.</p>' +
+    '<p style="line-height:1.7;color:#6B7684;margin:0 0 18px">교회 이름과 비밀번호를 누르면 들어갑니다.<br>같은 교회 이름·비밀번호로 들어가면 목사님과 사모님이 <b>같은 자료</b>를 함께 봅니다.</p>' +
 
     '<div id="loginBox">' +
     '<label style="' + LOGIN_LABEL + '">교회 이름</label>' +
@@ -1872,7 +1863,7 @@ function showLogin(){
     '</div>' +
 
     '<div id="signupBox" style="display:none">' +
-    '<p style="line-height:1.7;color:#5b4a33;margin:0 0 14px"><b>교회 이름만 적으시면 비밀번호를 만들어 드립니다.</b><br>가입이 끝나면 비밀번호와 복구 코드를 보여 드리니 꼭 보관해 주세요.</p>' +
+    '<p style="line-height:1.7;color:#6B7684;margin:0 0 14px"><b>교회 이름만 적으시면 비밀번호를 만들어 드립니다.</b><br>가입이 끝나면 비밀번호와 복구 코드를 보여 드리니 꼭 보관해 주세요.</p>' +
     '<label style="' + LOGIN_LABEL + '">교회 이름</label>' +
     '<input id="signupName" type="text" placeholder="예: 살아나는교회" style="' + LOGIN_INPUT + '" />' +
     '<label style="display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 12px;cursor:pointer"><input id="signupManual" type="checkbox" style="width:20px;height:20px" /> 비밀번호를 직접 정할게요</label>' +
@@ -1886,7 +1877,7 @@ function showLogin(){
     '</div>' +
 
     '<div id="recoverBox" style="display:none">' +
-    '<p style="line-height:1.7;color:#5b4a33;margin:0 0 14px">가입할 때 받은 <b>복구 코드</b>를 적으시면 새 비밀번호를 만들어 드립니다.<br>복구 코드까지 잊으셨으면 자료를 찾을 수 없습니다.</p>' +
+    '<p style="line-height:1.7;color:#6B7684;margin:0 0 14px">가입할 때 받은 <b>복구 코드</b>를 적으시면 새 비밀번호를 만들어 드립니다.<br>복구 코드까지 잊으셨으면 자료를 찾을 수 없습니다.</p>' +
     '<label style="' + LOGIN_LABEL + '">교회 이름</label>' +
     '<input id="recoverName" type="text" placeholder="예: 살아나는교회" style="' + LOGIN_INPUT + '" />' +
     '<label style="' + LOGIN_LABEL + '">복구 코드</label>' +
@@ -1896,7 +1887,7 @@ function showLogin(){
     '<div style="text-align:center"><button id="backToLogin2" type="button" style="' + LOGIN_LINK + '">들어가기로 돌아가기</button></div>' +
     '</div>' +
 
-    '<p style="line-height:1.7;color:#5b4a33;font-size:14.5px;margin:16px 0 0">🔒 자료는 비밀번호를 아는 사람만 볼 수 있습니다. 비밀번호를 다른 사람에게 알려 주지 마세요.</p>' +
+    '<p style="line-height:1.7;color:#6B7684;font-size:14.5px;margin:16px 0 0">자료는 비밀번호를 아는 사람만 볼 수 있습니다. 비밀번호를 다른 사람에게 알려 주지 마세요.</p>' +
     '</div>';
   document.body.appendChild(ov);
 
@@ -2001,6 +1992,6 @@ $("printMonthBtn").addEventListener("click", printMonth);
 renderAll();
 initSync();
 </script>
-<div style="text-align:center;padding:28px 20px 44px"><a href="https://pastor-app-box.vercel.app/" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#2B2620;color:#FAF6EC;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 24px rgba(43,38,32,.25)">← Pastor 앱 box로 돌아가기</a></div>
+<div style="text-align:center;padding:28px 20px 44px"><a href="https://pastor-app-box.vercel.app/" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#191F28;color:#FAF6EC;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 24px rgba(43,38,32,.25)">← Pastor 앱 box로 돌아가기</a></div>
 </body>
 </html>
