@@ -617,9 +617,9 @@
     </div>
 
     <div class="card stats-card stats-2">
-      <p class="stats-eyebrow">2번 항목 · 해마다 헌금 합계</p>
+      <p class="stats-eyebrow">2번 항목</p>
       <h3>해마다 헌금 합계</h3>
-      <p class="sec-note" style="margin-bottom:8px">해마다 얼마인지 봅니다. 해를 누르면 아래 숫자가 그 해 것으로 바뀝니다.</p>
+      <p class="sec-note" style="margin-bottom:8px">해를 누르면 아래 숫자가 그 해 것으로 바뀝니다.</p>
       <div id="yearCompare"></div>
     </div>
 
@@ -1666,12 +1666,12 @@ function renderStats(){
   }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 모두 합쳐</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>' +
     (total ? '' : '<div class="empty" style="padding:18px 4px">이 해의 헌금 기록이 없습니다.</div>');
 
-  /* 연도별 비교: 앞뒤 해(올해 기준 -2년~+4년, 2026년이면 2024~2030년)를 기록이 없어도 0원으로 표시.
-     자료가 있는 해는 범위 밖이어도 포함한다. */
+  /* 연도별 비교: 올해와 다음 해, 기록이 있는 해만 깔끔히 표시한다.
+     기록 없는 지난 해(2024·2025년 등)는 빼서 지저분하지 않게 한다. */
   var cmpYears = {};
   var thisYearCmp = new Date().getFullYear();
-  for(var cy = thisYearCmp - 2; cy <= thisYearCmp + 4; cy++) cmpYears[cy] = true;
-  cmpYears[statsYear] = true;
+  cmpYears[thisYearCmp] = true;
+  cmpYears[thisYearCmp + 1] = true;
   state.offerings.forEach(function(o){ if(o.date) cmpYears[+o.date.slice(0,4)] = true; });
   var cmpList = Object.keys(cmpYears).map(Number).sort(function(a,b){ return b-a; }).map(function(y){
     var rows = yearOfferings(y);
@@ -1738,13 +1738,11 @@ function renderStats(){
     attYearMap[y].sundays += 1;
     attYearMap[y].total += Object.keys(attAll.byDate[d]).length;
   });
-  /* 앞뒤 해(올해 기준 -2년~+4년, 2026년이면 2024~2030년)는 기록이 없어도 0으로 표시.
-     자료가 있는 해는 범위 밖이어도 위에서 이미 포함됐다. */
+  /* 올해와 다음 해, 기록이 있는 해만 표시한다. 기록 없는 지난 해는 뺀다. */
   var thisYearNow = new Date().getFullYear();
-  for(var ay = thisYearNow - 2; ay <= thisYearNow + 4; ay++){
+  [thisYearNow, thisYearNow + 1].forEach(function(ay){
     if(!attYearMap[ay]) attYearMap[ay] = { year:ay, sundays:0, total:0 };
-  }
-  if(!attYearMap[statsYear]) attYearMap[statsYear] = { year:statsYear, sundays:0, total:0 };
+  });
   var attYears = Object.keys(attYearMap).map(function(k){ return attYearMap[k]; })
     .sort(function(a,b){ return b.year - a.year; });
   $("attendanceYearsTitle").textContent = "해마다 출석";
