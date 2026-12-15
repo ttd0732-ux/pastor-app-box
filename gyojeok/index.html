@@ -632,8 +632,8 @@
 
     <div class="card stats-card stats-4">
       <p class="stats-eyebrow">4번 항목 · 년도별 헌금종류별 현황</p>
-      <h3 id="typeStatsTitle">년도별 헌금종류별 현황</h3>
-      <p class="sec-note" style="margin-bottom:8px">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다.</p>
+      <h3 id="typeStatsTitle">올해 헌금종류별 현황</h3>
+      <p class="sec-note" style="margin-bottom:8px">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다. 위에서 해를 고르면 지난 해도 볼 수 있습니다.</p>
       <div id="typeStats"></div>
     </div>
 
@@ -1654,7 +1654,7 @@ function renderStats(){
     (mTotal ? '' : '<div class="empty" style="padding:18px 4px">이 달의 헌금 기록이 없습니다.</div>');
 
   /* 올해 종류별 */
-  $("typeStatsTitle").textContent = "년도별 헌금종류별 현황";
+  $("typeStatsTitle").textContent = statsYear + "년 헌금종류별 현황";
   var byType = {};
   list.forEach(function(o){ byType[o.type] = (byType[o.type] || 0) + (+o.amount || 0); });
   var maxType = Math.max.apply(null, OFFER_TYPES.map(function(t){ return byType[t] || 0; }).concat([1]));
