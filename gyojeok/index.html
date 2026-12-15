@@ -535,6 +535,9 @@
       <button class="tab" role="tab" data-tab="members" aria-selected="false" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 15.2c2.6.2 4.6 1.7 5.3 4.8"/></svg>
         교적</button>
+      <button class="tab" role="tab" data-tab="visits" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/></svg>
+        심방</button>
       <button class="tab" role="tab" data-tab="offerings" aria-selected="false" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2V7z"/><path d="M4 7V6a2 2 0 0 1 2-2h11"/><circle cx="16.5" cy="13.5" r="1.3" fill="currentColor" stroke="none"/></svg>
         이주의 헌금</button>
@@ -605,6 +608,21 @@
     </div>
     <p class="count-line" id="memberCount"></p>
     <div id="memberList"></div>
+  </section>
+
+  <!-- 심방 -->
+  <section class="panel" id="panel-visits" role="tabpanel">
+    <h2 class="sec">심방</h2>
+    <p class="sec-note">성도별로 심방 날짜·종류·내용·기도제목·다음 심방 예정일을 모아 봅니다.</p>
+    <div class="toolbar">
+      <div class="grow search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input type="text" id="visitSearch" placeholder="성도 이름으로 찾기" aria-label="심방 성도 검색" />
+      </div>
+    </div>
+    <div id="visitSummary"></div>
+    <p class="count-line" id="visitCount"></p>
+    <div id="visitList"></div>
   </section>
 
   <!-- 이주의 헌금 -->
@@ -910,7 +928,7 @@ function switchTab(tab){
   curTab = tab;
   var tabs = document.querySelectorAll(".tab");
   tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.tab === tab ? "true" : "false"); });
-  ["home","members","offerings","attendance-stats","offering-stats","receipts"].forEach(function(k){
+  ["home","members","visits","offerings","attendance-stats","offering-stats","receipts"].forEach(function(k){
     $("panel-" + k).classList.toggle("active", k === tab);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2378,6 +2396,83 @@ function openMemberForm(m){
 
 
 /* ================= 심방기록 ================= */
+function renderVisits(){
+  var listEl = $("visitList"), countEl = $("visitCount"), summaryEl = $("visitSummary");
+  if(!listEl || !countEl || !summaryEl) return;
+  var q = ($("visitSearch") ? $("visitSearch").value : "").trim().toLowerCase();
+  var members = sortedMembers(state.members).filter(function(m){
+    if(!q) return true;
+    return [m.name, m.role, m.group, m.status].join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+  var allVisits = [];
+  state.members.forEach(function(m){
+    (Array.isArray(m.visits) ? m.visits : []).forEach(function(x){ allVisits.push({ member:m, visit:x }); });
+  });
+  var upcoming = allVisits.filter(function(r){ return r.visit.next && r.visit.next >= todayStr(); })
+    .sort(function(a,b){ return a.visit.next.localeCompare(b.visit.next); });
+  summaryEl.innerHTML = '<div class="stat-grid" style="margin-top:6px">' +
+    '<div class="stat"><div class="label">전체 심방기록</div><div class="value">' + allVisits.length + '<small>회</small></div></div>' +
+    '<div class="stat"><div class="label">다음 심방 예정</div><div class="value">' + upcoming.length + '<small>건</small></div>' +
+    (upcoming.length ? '<div style="margin-top:8px;font-weight:700">' + esc(upcoming[0].member.name) + ' · ' + fmtDate(upcoming[0].visit.next) + '</div>' : '') +
+    '</div></div>';
+  countEl.innerHTML = q
+    ? "전체 <b>" + state.members.length + "명</b> 중 <b>" + members.length + "명</b>을 보고 있습니다."
+    : "전체 <b>" + state.members.length + "명</b>의 심방기록을 보고 있습니다.";
+  if(!state.members.length){
+    listEl.innerHTML = '<div class="card empty"><span class="big">아직 등록된 성도가 없습니다</span>교적에서 성도를 먼저 등록해 주세요.</div>';
+    return;
+  }
+  if(!members.length){
+    listEl.innerHTML = '<div class="card empty">찾는 성도가 없습니다. 검색어를 바꿔 보세요.</div>';
+    return;
+  }
+  listEl.innerHTML = members.map(function(m){
+    var list = sortedVisits(m);
+    var records = list.length ? list.map(function(x){
+      return '<div class="card" style="margin:12px 0 0;padding:16px 18px">' +
+        '<div><b>' + fmtDate(x.date) + '</b> · ' + esc(x.type || "기타") + '</div>' +
+        (x.content ? '<div style="margin-top:8px;white-space:pre-wrap"><b>내용</b><br>' + esc(x.content) + '</div>' : '') +
+        (x.prayer ? '<div style="margin-top:8px;white-space:pre-wrap"><b>기도제목</b><br>' + esc(x.prayer) + '</div>' : '') +
+        (x.next ? '<div style="margin-top:8px">다음 심방 예정일: <b>' + fmtDate(x.next) + '</b></div>' : '') +
+        '<div class="member-actions" style="margin-top:12px">' +
+        '<button type="button" class="btn btn-edit" data-visit-edit-member="' + m.id + '" data-visit-edit="' + x.id + '">수정</button>' +
+        '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-visit-del-member="' + m.id + '" data-visit-del="' + x.id + '">삭제</button>' +
+        '</div></div>';
+    }).join("") : '<p class="sec-note" style="margin:12px 0 0">아직 심방기록이 없습니다.</p>';
+    return '<article class="card" style="margin-bottom:16px">' +
+      '<div class="member-head"><span class="member-name">' + esc(m.name) + '</span>' +
+      '<span class="badge badge-role">' + esc(m.role) + '</span>' +
+      '<span class="badge badge-type">심방 ' + list.length + '회</span></div>' +
+      records +
+      '<div class="member-actions" style="margin-top:14px">' +
+      '<button type="button" class="btn btn-primary" data-visit-new-member="' + m.id + '">＋ 새 심방기록 적기</button>' +
+      '</div></article>';
+  }).join("");
+  listEl.querySelectorAll("[data-visit-new-member]").forEach(function(b){
+    b.addEventListener("click", function(){ openVisits(memberById(b.dataset.visitNewMember)); });
+  });
+  listEl.querySelectorAll("[data-visit-edit]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var m = memberById(b.dataset.visitEditMember);
+      if(m) openVisits(m, (m.visits || []).filter(function(x){ return x.id === b.dataset.visitEdit; })[0]);
+    });
+  });
+  listEl.querySelectorAll("[data-visit-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var m = memberById(b.dataset.visitDelMember);
+      if(!m) return;
+      var x = (m.visits || []).filter(function(y){ return y.id === b.dataset.visitDel; })[0];
+      if(!x) return;
+      confirmModal("심방기록을 삭제할까요?",
+        m.name + " 성도 " + fmtDate(x.date) + " " + x.type + " 기록을 지웁니다.", "삭제하기", function(){
+          m.visits = m.visits.filter(function(y){ return y.id !== x.id; });
+          save(); renderAll(); toast("심방기록을 삭제했습니다.");
+        });
+    });
+  });
+}
+$("visitSearch").addEventListener("input", renderVisits);
+
 function sortedVisits(m){
   return (Array.isArray(m.visits) ? m.visits : []).slice().sort(function(a,b){
     return (b.date||"").localeCompare(a.date||"");
@@ -2573,7 +2668,7 @@ function openGuide(){
     guideStep(2, "성도 등록하기",
       "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 홈에 생일이 나타납니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 교육부(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 전체·소그룹별·구역별·직분별·교육부별·상태별로 나눠 볼 수 있고 항목마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
-      "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 교적 탭에서 성도 이름을 누르면 그 성도의 심방기록이 열려 적을 수 있고 기록이 쌓입니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
+      "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
       "자료는 기기에서 비밀번호로 암호화한 뒤 서버에 저장되며, 서버에는 암호문만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 잊으면 가입 때 받은 복구 코드로 새 비밀번호를 받을 수 있습니다. 복구 코드까지 잊으면 자료를 찾을 수 없으니, 비밀번호와 복구 코드를 카톡 ‘나에게 보내기’에 보관해 주세요. 예전에 가입한 교회는 ‘설정 · 백업’의 ‘복구 코드 연결하기’를 한 번 눌러 복구 코드를 연결해 주세요. ‘설정 · 백업’에서 백업 파일도 가끔 내려받아 보관해 주세요. 백업 파일과 복사한 백업 내용은 교적·헌금 자료가 그대로 들어 있으니, 본인이 보관하는 곳에만 두세요. 다른 사람에게 보내지 마세요.") +
     guideStep(5, "잘못 적었을 때 고치기",
@@ -4346,7 +4441,7 @@ function renderHeader(){
   document.title = state.churchName.trim() ? churchLabel() + " 목회수첩" : "목회수첩";
 }
 function renderAll(){
-  renderHeader(); renderHome(); renderMembers(); renderOfferings(); renderSplitScreens();
+  renderHeader(); renderHome(); renderMembers(); renderVisits(); renderOfferings(); renderSplitScreens();
 }
 $("guideBtn").addEventListener("click", openGuide);
 $("settingsBtn").addEventListener("click", openSettings);
