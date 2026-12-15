@@ -169,12 +169,14 @@
     margin-top:12px;line-height:1.12;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .stat .value small{font-size:16px;color:var(--muted);font-family:var(--sans);font-weight:700}
   /* 홈 금액 카드: 금액과 '원'이 한 줄로 나오게 크기와 배열을 맞춥니다. */
-  #homeStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
-  #homeStats .stat{min-width:0;padding:20px 18px;display:flex;flex-direction:column}
-  #homeStats .stat:first-child{grid-column:span 2}
-  #homeStats .stat:last-child{grid-column:span 2}
-  #homeStats .stat .label{font-size:14px;letter-spacing:.02em;line-height:1.4;word-break:keep-all}
-  #homeStats .stat .value{font-size:clamp(18px,5.6vw,36px);line-height:1.15;letter-spacing:-.04em;white-space:nowrap;margin-top:10px}
+  /* 홈 6개 항목을 3개, 2개, 1개 순서로 배열합니다. 마지막 1개는 이주에 심방할 성도입니다. */
+  #homeStats{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:stretch}
+  #homeStats .stat{grid-column:span 2;min-width:0;padding:18px 12px;display:flex;flex-direction:column}
+  #homeStats .stat:nth-child(4),#homeStats .stat:nth-child(5){grid-column:span 3}
+  #homeStats .stat:last-child{grid-column:1/-1;padding:20px 18px}
+  #homeStats .stat .label{font-size:13.5px;letter-spacing:0;line-height:1.4;word-break:keep-all}
+  #homeStats .stat .value{font-size:clamp(15px,4.3vw,36px);line-height:1.15;letter-spacing:-.05em;white-space:nowrap;margin-top:10px}
+  #homeStats .stat:nth-child(4) .value,#homeStats .stat:nth-child(5) .value,#homeStats .stat:last-child .value{font-size:clamp(24px,7vw,36px)}
   #homeStats .stat .value small{font-size:15px;white-space:nowrap}
   @media(min-width:760px){
     #homeStats{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -1240,11 +1242,6 @@ function renderHome(){
     if(date >= weekStart && date <= weekEnd) weekVisits.push({ name:p.name, next:date, time:p.time || "", place:p.place || "", content:p.content || "" });
   });
   weekVisits.sort(function(a,b){ return (a.next + " " + (a.time||"")).localeCompare(b.next + " " + (b.time||"")); });
-  /* 이주의 헌금 옆에 몇 월 몇 주차인지 표시합니다. 주가 바뀌면 오늘 날짜에서 자동으로 다시 계산됩니다. */
-  var weekStartParts = weekStart.split("-");
-  var monthFirstWeekStart = weekStartStr(weekStartParts[0] + "-" + weekStartParts[1] + "-01").split("-");
-  var weekNo = Math.round((new Date(+weekStartParts[0], +weekStartParts[1]-1, +weekStartParts[2]) - new Date(+monthFirstWeekStart[0], +monthFirstWeekStart[1]-1, +monthFirstWeekStart[2])) / 604800000) + 1;
-  var weekMonthLabel = (+weekStartParts[1]) + "월 " + weekNo + "주차";
   var visitNames = weekVisits.length
     ? '<ol class="home-visit-list">' + weekVisits.map(function(v, i){
         var bits = [fmtDate(v.next)];
@@ -1259,7 +1256,7 @@ function renderHome(){
   $("homeStats").innerHTML =
     statCard(year + "년 헌금 총금액", won(yearSum)) +
     statCard((now.getMonth()+1) + "월의 헌금", won(monthSum)) +
-    '<div class="stat"><div class="label">이주의 헌금 <span style="font-size:15px;letter-spacing:0;color:var(--ink);white-space:nowrap">' + esc(weekMonthLabel) + '</span></div><div class="value">' + won(weekSum) + '</div></div>' +
+    statCard("이주의 헌금", won(weekSum)) +
     statCard("이주의 출석교인", weekAttendanceCount + "<small> 명</small>") +
     statCard("이주의 새가족 등록", weekNewFamily + "<small> 명</small>") +
     statCard("이주에 심방할 성도", weekVisits.length + "<small> 명</small>" + visitNames);
