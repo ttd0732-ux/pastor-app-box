@@ -409,6 +409,16 @@
   #printSheet .p-group h2{font-family:var(--serif);font-size:21px;margin:0 0 10px;
     padding-bottom:7px;border-bottom:2px solid #8A7A64}
   #printSheet .p-group h2 span{font-family:var(--sans);font-size:14px;font-weight:800;color:#555}
+  #printSheet .print-stats .stats-card{margin:0 0 26px;padding:22px 22px 8px;border:2px solid #8A7A64;
+    border-top:10px solid #A67C44;border-radius:14px;background:#fff;break-inside:avoid-page}
+  #printSheet .print-stats .stats-7{border-top-color:#C62828}
+  #printSheet .print-stats .stats-card h3{font-size:24px;margin:0 0 6px}
+  #printSheet .print-stats .stats-eyebrow{font-size:14px;padding:7px 16px;margin-bottom:10px}
+  #printSheet .print-stats .stats-tile{padding:16px}
+  #printSheet .print-stats .stats-tile .t-value{font-size:30px}
+  #printSheet .print-stats table.plain th,#printSheet .print-stats table.plain td{border:none;
+    border-bottom:1px solid #ccc;padding:9px 7px}
+  #printSheet .print-stats .bar-row{padding:7px 0}
   #printSheet .cert-body{font-size:16px;line-height:2;margin:26px 0}
   #printSheet .cert-sign{text-align:right;margin-top:44px;font-size:16px;line-height:2.1}
   #printSheet .rcpt-no{text-align:right;color:#555;margin:0 0 6px}
@@ -441,6 +451,9 @@
     #printSheet .p-total{font-size:13pt!important}
     #printSheet .p-group{margin-top:20px!important}
     #printSheet .p-group h2{font-size:16pt!important;break-after:avoid;page-break-after:avoid}
+    #printSheet .print-stats .stats-card{break-inside:auto;padding:16px 16px 4px;margin-bottom:18px}
+    #printSheet .print-stats .stats-card h3{font-size:17pt!important}
+    #printSheet .print-stats .stats-tile .t-value{font-size:20pt!important}
   }
   .birthday-alert{background:var(--paper);border:1px solid var(--line-soft);border-radius:26px;
     padding:26px 28px;margin:0 0 16px;box-shadow:var(--shadow)}
@@ -623,6 +636,7 @@
       <label for="statsYear" style="font-weight:700">몇 년 것을 볼까요?</label>
       <select id="statsYear"></select>
       <span class="money" id="yearTotal" style="font-size:18px"></span>
+      <button class="btn" id="printStatsBtn" type="button">🖨 통계 인쇄</button>
     </div>
 
     <div class="card stats-card stats-1">
@@ -633,7 +647,7 @@
     </div>
 
     <div class="card stats-card stats-2">
-      <p class="stats-eyebrow">2번 항목</p>
+      <p class="stats-eyebrow">2번 항목 · 해마다 헌금 합계</p>
       <h3>해마다 헌금 합계</h3>
       <p class="sec-note" style="margin-bottom:8px">해를 누르면 아래 숫자가 그 해 것으로 바뀝니다.</p>
       <div id="yearCompare"></div>
@@ -2094,15 +2108,17 @@ function renderPersonList(){
   people.sort(function(a,b){
     if(sort === "name") return a.name.localeCompare(b.name,"ko");
     if(sort === "count") return b.count - a.count || b.total - a.total;
-    return b.total - a.total;
+    return b.total - a.total || a.name.localeCompare(b.name,"ko");
   });
+  var peopleTotal = people.reduce(function(sum,p){ return sum + p.total; }, 0);
+  var peopleCount = people.reduce(function(sum,p){ return sum + p.count; }, 0);
   var LIMIT = 20;
   var shown = personExpanded ? people : people.slice(0, LIMIT);
   var foldBtn = people.length > LIMIT ?
     '<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="personFoldBtn">' +
     (personExpanded ? "접기" : "펼치기 · 전체 " + people.length + "명 모두 보기") + '</button></div>' : "";
   $("personStats").innerHTML =
-    '<p class="sec-note" style="margin-bottom:8px">' + statsYear + '년 헌금 기록이 있는 분 ' + people.length + '명' +
+    '<p class="sec-note" style="margin-bottom:8px">' + statsYear + '년 헌금 기록이 있는 분 ' + people.length + '명 · 모두 합쳐 <b>' + won(peopleTotal) + '</b> (' + peopleCount + '회)' +
     (people.length > shown.length ? " 중 " + shown.length + "명만 먼저 보입니다." : "") + '</p>' +
     (shown.length ?
     '<table class="plain"><thead><tr><th>이름</th><th class="num">횟수</th>' +
@@ -2122,8 +2138,11 @@ function renderPersonList(){
         '<td class="num">' + p.count + '회</td>' +
         '<td class="num"><b>' + won(p.total) + '</b></td>' +
         '<td class="num"><button type="button" class="btn btn-sm" data-person="' + idx + '">내역 보기</button> ' +
-        '<button type="button" class="btn btn-sm" data-cert="' + idx + '">기부금 영수증</button></td></tr>';
-    }).join("") + '</tbody></table>' + foldBtn
+        (p.name === "무명" && !p.memberId ? '' : '<button type="button" class="btn btn-sm" data-cert="' + idx + '">기부금 영수증</button>') + '</td></tr>';
+    }).join("") +
+    '<tr style="border-top:2px solid var(--line)"><td><b>합계 · ' + people.length + '명</b></td>' +
+    '<td class="num"><b>' + peopleCount + '회</b></td><td class="num"><b>' + won(peopleTotal) + '</b></td><td></td></tr>' +
+    '</tbody></table>' + foldBtn
     : '<div class="empty">' + (personCache.length ? "조건에 맞는 분이 없습니다." : "이 해의 헌금 기록이 없습니다.") + '</div>');
   $("personStats").querySelectorAll("[data-person]").forEach(function(b){
     b.addEventListener("click", function(){ openPersonOfferings(personCache[+b.dataset.person], statsYear); });
@@ -2185,9 +2204,16 @@ function openPersonOfferings(p, y){
 }
 function personTotals(y){
   var map = {};
+  /* 이름만 적어 기록한 헌금도 교적에 같은 이름이 한 분만 있으면 그 성도님 것으로 합칩니다. */
+  var memberIdByName = {};
+  state.members.forEach(function(m){
+    if(!m.name) return;
+    memberIdByName[m.name] = memberIdByName[m.name] ? null : m.id;
+  });
   yearOfferings(y).forEach(function(o){
-    var key = o.memberId || ("name:" + (o.name || "무명"));
-    if(!map[key]) map[key] = { key:key, memberId:o.memberId || null, name:offeringName(o), role:"", total:0, count:0, byType:{} };
+    var memberId = o.memberId || (o.name ? memberIdByName[o.name] : null) || null;
+    var key = memberId || ("name:" + (o.name || "무명"));
+    if(!map[key]) map[key] = { key:key, memberId:memberId, name:offeringName(o), role:"", total:0, count:0, byType:{} };
     map[key].total += (+o.amount || 0);
     map[key].count += 1;
     map[key].byType[o.type] = (map[key].byType[o.type] || 0) + (+o.amount || 0);
@@ -3480,6 +3506,38 @@ function printMonth(){
     (summary ? '<p style="margin-top:14px">' + summary + "</p>" : "") +
     '<p class="p-total">합계 ' + won(total) + "</p>");
 }
+/* 통계 인쇄: 화면의 1번~8번 항목을 순서·제목·숫자 그대로 복사해 인쇄합니다.
+   누르는 버튼·고르는 칸만 빼고, 해마다 합계처럼 버튼 안에 든 숫자는 글자로 바꿔 남깁니다. */
+function printStats(){
+  var keepPerson = personExpanded, keepAtt = attExpanded, keepSundays = attSundaysExpanded;
+  personExpanded = true; attExpanded = true; attSundaysExpanded = true;
+  renderStats();
+  var cards = document.querySelectorAll("#panel-stats .stats-card");
+  var body = "";
+  cards.forEach(function(card){
+    var clone = card.cloneNode(true);
+    clone.querySelectorAll("input, select, textarea, label").forEach(function(el){ el.remove(); });
+    clone.querySelectorAll("button").forEach(function(b){
+      var t = (b.textContent || "").trim();
+      if(/^(펼치기|접기|내역 보기|기부금 영수증|수정하기|영수증 다시 보기)/.test(t)){ b.remove(); return; }
+      var span = document.createElement("span");
+      span.className = b.className;
+      span.innerHTML = b.innerHTML;
+      b.replaceWith(span);
+    });
+    clone.querySelectorAll("th, td").forEach(function(cell){
+      if(!(cell.textContent || "").trim()) cell.remove();
+    });
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach(function(el){ el.removeAttribute("id"); });
+    body += clone.outerHTML;
+  });
+  personExpanded = keepPerson; attExpanded = keepAtt; attSundaysExpanded = keepSundays;
+  renderStats();
+  showPrint("<h1>" + esc(churchLabel()) + " 통계</h1>" +
+    '<p class="p-sub">' + statsYear + "년 기준 · " + fmtDate(todayStr()) + " 인쇄 · 1번부터 8번 항목</p>" +
+    '<div class="print-stats">' + body + "</div>");
+}
 function openDonationReceipt(person, year, idx){
   var member = person.memberId ? memberById(person.memberId) : null;
   var info = state.churchInfo || {};
@@ -4275,6 +4333,7 @@ $("addMemberBtn").addEventListener("click", function(){ openMemberForm(null); })
 $("addOfferingBtn").addEventListener("click", function(){ openOfferingForm(null); });
 $("printMembersBtn").addEventListener("click", printMembers);
 $("printMonthBtn").addEventListener("click", printMonth);
+$("printStatsBtn").addEventListener("click", printStats);
 
 renderAll();
 initSync();
