@@ -156,6 +156,7 @@
   .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
   .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:30px}
   @media(min-width:760px){.stat-grid{grid-template-columns:1.7fr 1fr 1fr 1.25fr}}
+  @media(min-width:760px){#homeStats{grid-template-columns:repeat(3,1fr)}}
   .stat{background:var(--paper);border:1px solid var(--line-soft);border-radius:26px;
     padding:28px;box-shadow:var(--shadow);
     transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
@@ -1156,12 +1157,33 @@ function renderHome(){
     if(date.slice(0,7) === tm) monthSum += amount;
     if(date.slice(0,4) === year) yearSum += amount;
   });
-  var newFam = state.members.filter(function(m){ return m.status === "새가족"; }).length;
+  var weekAttendance = {};
+  attendanceList().forEach(function(a){
+    var date = a.date || "";
+    if(date >= weekStart && date <= weekEnd) weekAttendance[attendancePerson(a).key] = true;
+  });
+  var weekAttendanceCount = Object.keys(weekAttendance).length;
+  var weekNewFamily = state.members.filter(function(m){
+    var joined = String(m.joined || "");
+    return m.status === "새가족" && joined >= weekStart && joined <= weekEnd;
+  }).length;
+  var weekVisits = [];
+  state.members.forEach(function(m){
+    (Array.isArray(m.visits) ? m.visits : []).forEach(function(v){
+      var next = String(v.next || "");
+      if(next >= weekStart && next <= weekEnd) weekVisits.push({ name:m.name, next:next });
+    });
+  });
+  weekVisits.sort(function(a,b){ return a.next.localeCompare(b.next); });
+  var visitNames = weekVisits.map(function(v){ return esc(v.name); }).join(" · ");
   $("homeStats").innerHTML =
-    statCard("이주의 헌금 금액", won(weekSum)) +
-    statCard((now.getMonth()+1) + "월 헌금금액", won(monthSum)) +
-    statCard(year + "년 총금액", won(yearSum)) +
-    statCard("새가족", newFam + "<small> 명</small>");
+    statCard(year + "년 헌금 총금액", won(yearSum)) +
+    statCard((now.getMonth()+1) + "월의 헌금", won(monthSum)) +
+    statCard("이주의 헌금", won(weekSum)) +
+    statCard("이주의 출석교인", weekAttendanceCount + "<small> 명</small>") +
+    statCard("이주의 새가족", weekNewFamily + "<small> 명</small>") +
+    statCard("이주의 심방할 곳", weekVisits.length + "<small> 곳</small>" +
+      (visitNames ? '<div style="font-family:var(--sans);font-size:16px;font-weight:700;line-height:1.5;margin-top:8px">' + visitNames + '</div>' : ""));
 }
 function statCard(label, value){
   return '<div class="stat"><div class="label">' + esc(label) + '</div>' +
