@@ -1618,7 +1618,7 @@ function openOfferingForm(o){
 function openGuide(){
   openSheet(
     '<h3>처음 쓰시는 분께</h3>' +
-    '<p class="sheet-note">다섯 단계만 알면 됩니다. 교회 이름과 비밀번호로 들어가면 목사님과 사모님이 같은 자료를 함께 봅니다.</p>' +
+    '<p class="sheet-note">다섯 단계만 알면 됩니다. 앱을 열 때마다 교회 이름과 비밀번호를 눌러 들어가면 목사님과 사모님이 같은 자료를 함께 봅니다. 비밀번호는 기기에 저장하지 않습니다.</p>' +
     '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 서버에 저장되며 <b>교회 이름과 비밀번호를 아는 사람만</b> 볼 수 있습니다. 다른 교회는 자기 교회 자료만 봅니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요.</div>' +
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘설정 · 백업’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
@@ -1847,7 +1847,16 @@ var SUPABASE_URL = "https://lviottmxolbcsggqxmbk.supabase.co";
 var SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx2aW90dG14b2xiY3NnZ3F4bWJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjUzNjMsImV4cCI6MjExMjkwMTM2M30.dbSqlVT69KhSuFgimIbJ_fDivP0bOuNSYeqN7IbITwU";
 var SESSION_KEY = "gyojeok-session-v1";
 var session = null;
-try{ session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }catch(e){}
+var rememberedName = "";
+try{
+  var savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if(savedSession && savedSession.name) rememberedName = savedSession.name;
+}catch(e){}
+/* 비밀번호는 기기에 저장하지 않습니다. 예전에 저장된 비밀번호가 있으면 지우고 교회 이름만 남깁니다. */
+try{
+  if(rememberedName) localStorage.setItem(SESSION_KEY, JSON.stringify({ name: rememberedName }));
+  else localStorage.removeItem(SESSION_KEY);
+}catch(e){}
 var syncTimer = null, syncBusy = false, syncPending = false;
 
 function rpc(fn, body){
@@ -1889,12 +1898,16 @@ function queueSync(){
 }
 function setSession(name, pw){
   session = { name: name, pw: pw };
-  try{ localStorage.setItem(SESSION_KEY, JSON.stringify(session)); }catch(e){}
+  rememberedName = name;
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify({ name: name })); }catch(e){}
   updateLogoutBtn();
 }
 function clearSession(){
   session = null;
-  try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+  try{
+    if(rememberedName) localStorage.setItem(SESSION_KEY, JSON.stringify({ name: rememberedName }));
+    else localStorage.removeItem(SESSION_KEY);
+  }catch(e){}
   updateLogoutBtn();
 }
 function updateLogoutBtn(){
@@ -1965,13 +1978,13 @@ function showLogin(){
     '<div style="background:#FFFDF8;border:1px solid rgba(138,122,100,.22);border-radius:30px;box-shadow:0 24px 60px rgba(84,62,28,.20);max-width:440px;width:100%;padding:32px 28px">' +
     '<p style="color:#A67C44;font-weight:800;letter-spacing:.08em;font-size:13px;margin:0 0 6px">교적 · 헌금 · 심방 기록</p>' +
     '<h2 style="font-family:"Noto Serif KR",serif;font-size:38px;font-weight:500;letter-spacing:-.02em;margin:0 0 8px">목회수첩</h2>' +
-    '<p style="line-height:1.7;color:#6B7684;margin:0 0 18px">교회 이름과 비밀번호를 누르면 들어갑니다.<br>같은 교회 이름·비밀번호로 들어가면 목사님과 사모님이 <b>같은 자료</b>를 함께 봅니다.</p>' +
+    '<p style="line-height:1.7;color:#6B7684;margin:0 0 18px">앱을 열 때마다 <b>비밀번호를 눌러야</b> 들어갑니다.<br>같은 교회 이름·비밀번호로 들어가면 목사님과 사모님이 <b>같은 자료</b>를 함께 봅니다.</p>' +
 
     '<div id="loginBox">' +
     '<label style="' + LOGIN_LABEL + '">교회 이름</label>' +
-    '<input id="loginName" type="text" placeholder="예: 살아나는교회" style="' + LOGIN_INPUT + '" />' +
+    '<input id="loginName" type="text" autocomplete="off" placeholder="예: 살아나는교회" style="' + LOGIN_INPUT + '" />' +
     '<label style="' + LOGIN_LABEL + '">비밀번호</label>' +
-    '<input id="loginPw" type="password" placeholder="비밀번호" style="' + LOGIN_INPUT + '" />' +
+    '<input id="loginPw" type="password" autocomplete="off" placeholder="비밀번호" style="' + LOGIN_INPUT + '" />' +
     '<p id="loginMsg" style="color:#B3261E;min-height:24px;line-height:1.6;margin:4px 0 10px"></p>' +
     '<button id="loginGo" type="button" style="' + LOGIN_MAIN_BTN + '">들어가기</button>' +
     '<button id="toSignup" type="button" style="' + LOGIN_SUB_BTN + '">처음이에요 · 가입하기</button>' +
@@ -2003,9 +2016,19 @@ function showLogin(){
     '<div style="text-align:center"><button id="backToLogin2" type="button" style="' + LOGIN_LINK + '">들어가기로 돌아가기</button></div>' +
     '</div>' +
 
-    '<p style="line-height:1.7;color:#6B7684;font-size:14.5px;margin:16px 0 0">자료는 비밀번호를 아는 사람만 볼 수 있습니다. 비밀번호를 다른 사람에게 알려 주지 마세요.</p>' +
+    '<p style="line-height:1.7;color:#6B7684;font-size:14.5px;margin:16px 0 0">자료는 비밀번호를 아는 사람만 볼 수 있습니다. 비밀번호는 이 기기에 저장하지 않으니, 앱을 열 때마다 눌러 주세요. 비밀번호를 다른 사람에게 알려 주지 마세요.</p>' +
     '</div>';
   document.body.appendChild(ov);
+  if(rememberedName){
+    $("loginName").value = rememberedName;
+    $("signupName").value = rememberedName;
+    $("recoverName").value = rememberedName;
+    $("loginPw").focus();
+  } else {
+    $("loginName").focus();
+  }
+  $("loginPw").addEventListener("keydown", function(e){ if(e.key === "Enter") $("loginGo").click(); });
+  $("loginName").addEventListener("keydown", function(e){ if(e.key === "Enter") $("loginPw").focus(); });
 
   function showBox(id){
     ["loginBox","signupBox","recoverBox"].forEach(function(b){ $(b).style.display = (b === id) ? "" : "none"; });
@@ -2078,14 +2101,8 @@ function initSync(){
     actions.appendChild(b);
   }
   updateLogoutBtn();
-  if(session && session.name && session.pw){
-    rpc("gyojeok_login", { p_name: session.name, p_pw: session.pw }).then(function(res){
-      if(res && res.ok){ applyServerData(res.data, res.name || session.name); }
-      else { clearSession(); showLogin(); }
-    }).catch(function(){ toast("인터넷이 안 되어 이 기기 자료로 보여 드립니다."); });
-  } else {
-    showLogin();
-  }
+  /* 열 때마다 비밀번호를 묻습니다. 비밀번호가 맞아야 자료가 보입니다. */
+  showLogin();
 }
 
 /* ================= 시작 ================= */
