@@ -2171,10 +2171,12 @@ function openSettings(){
       '<div class="hint">화면 맨 위와 인쇄물에 이 이름이 나옵니다.</div></div>' +
     '<h3 style="margin-top:26px;font-size:21px">기부금 영수증에 나올 교회 정보</h3>' +
     '<p class="sheet-note">연말 기부금 영수증을 끊을 때 자동으로 들어갑니다. 한 번만 적어 두세요.</p>' +
-    '<div class="field"><label for="sBizNo">사업자등록번호 (고유번호)</label>' +
+    '<div class="field"><label for="sBizNo">교회등록번호 (납세번호 · 고유번호)</label>' +
       '<input type="text" id="sBizNo" value="' + esc((state.churchInfo||{}).bizNo || "") + '" placeholder="교회 사업자등록번호 또는 고유번호" autocomplete="off" /></div>' +
     '<div class="field"><label for="sChurchAddr">교회 주소 (소재지)</label>' +
       '<input type="text" id="sChurchAddr" value="' + esc((state.churchInfo||{}).address || "") + '" placeholder="교회 주소" autocomplete="off" /></div>' +
+    '<div class="field"><label for="sChurchPhone">교회 전화</label>' +
+      '<input type="text" id="sChurchPhone" value="' + esc((state.churchInfo||{}).phone || "") + '" placeholder="교회 전화번호" autocomplete="off" /></div>' +
     '<div class="field"><label for="sPastor">담임목사 이름</label>' +
       '<input type="text" id="sPastor" value="' + esc((state.churchInfo||{}).pastor || "") + '" placeholder="담임목사 이름" autocomplete="off" /></div>' +
     '<button type="button" class="btn btn-primary btn-block" id="sSaveChurch">교회 정보 저장하기</button>' +
@@ -2196,7 +2198,7 @@ function openSettings(){
 
   $("sSaveChurch").addEventListener("click", function(){
     state.churchName = $("sChurch").value.trim();
-    state.churchInfo = { bizNo: $("sBizNo").value.trim(), address: $("sChurchAddr").value.trim(), pastor: $("sPastor").value.trim() };
+    state.churchInfo = { bizNo: $("sBizNo").value.trim(), address: $("sChurchAddr").value.trim(), phone: $("sChurchPhone").value.trim(), pastor: $("sPastor").value.trim() };
     save(); renderHeader();
     toast("교회 정보를 저장했습니다.");
   });
@@ -2415,6 +2417,7 @@ function receiptFormSnapshot(person, year, addr){
     church: churchLabel(),
     bizNo: info.bizNo || "",
     churchAddr: info.address || "",
+    churchPhone: info.phone || "",
     pastor: info.pastor || "",
     byType: byType
   };
@@ -2431,40 +2434,40 @@ function buildReceiptHtml(record, rrn){
   var year = +record.year;
   var byType = form.byType || {};
   var types = OFFER_TYPES.filter(function(t){ return byType[t]; });
+  var period = year + ".1.1. ~ " + year + ".12.31.";
   var rows = types.length ? types.map(function(t){
-    return "<tr><td>41</td><td>" + (t === "헌물" ? "현물" : "금전") + "</td><td>" +
-      year + ".1.1. ~ " + year + ".12.31.</td><td>" + esc(t) + '</td><td class="num">' + won(byType[t]) + "</td></tr>";
+    return "<tr><td>종교단체기부금</td><td>41</td><td>" + period + "</td><td>" + esc(t) + '</td><td class="num">' + won(byType[t]) + "</td></tr>";
   }).join("") :
-    "<tr><td>41</td><td>금전</td><td>" + year + ".1.1. ~ " + year + ".12.31.</td><td>헌금 합계</td>" +
+    "<tr><td>종교단체기부금</td><td>41</td><td>" + period + "</td><td>헌금 합계</td>" +
     '<td class="num">' + won(record.amount) + "</td></tr>";
   var church = form.church || churchLabel();
   var pastor = form.pastor != null ? form.pastor : (info.pastor || "");
-  return '<p class="rcpt-no">일련번호 ' + esc(record.serial || "") + "</p>" +
+  var bizNo = form.bizNo != null ? form.bizNo : (info.bizNo || "");
+  var churchAddr = form.churchAddr != null ? form.churchAddr : (info.address || "");
+  var churchPhone = form.churchPhone != null ? form.churchPhone : (info.phone || "");
+  var issued = fmtDate(record.issuedAt || todayStr());
+  return '<p class="rcpt-no">일련번호 : 제 ' + esc(record.serial || "") + " 호</p>" +
     "<h1>기부금 영수증</h1>" +
-    '<p class="rcpt-sec">① 헌금을 낸 분 (기부자)</p>' +
+    '<p class="rcpt-sec">1. 기부자</p>' +
     '<table class="rcpt-table"><tbody>' +
-    '<tr><td style="width:22%"><b>성명(법인명)</b></td><td>' + esc(record.name || "무명") + "</td>" +
-    '<td style="width:24%"><b>주민등록번호(사업자등록번호)</b></td><td>' + esc(rrn || "") + "</td></tr>" +
-    '<tr><td><b>주소</b></td><td colspan="3">' + esc(form.addr || "") + "</td></tr>" +
+    '<tr><td style="width:18%"><b>성 명</b></td><td style="width:32%">' + esc(record.name || "무명") + "</td>" +
+    '<td style="width:26%"><b>주민등록번호 (사업자등록번호)</b></td><td>' + esc(rrn || "") + "</td></tr>" +
+    '<tr><td><b>주 소</b></td><td colspan="3">' + esc(form.addr || "") + "</td></tr>" +
     "</tbody></table>" +
-    '<p class="rcpt-sec">② 헌금을 받은 교회 (기부금 단체)</p>' +
+    '<p class="rcpt-sec">2. 기부금 단체</p>' +
     '<table class="rcpt-table"><tbody>' +
-    '<tr><td style="width:22%"><b>단체명(교회 이름)</b></td><td>' + esc(church) + "</td>" +
-    '<td style="width:24%"><b>사업자등록번호(고유번호)</b></td><td>' + esc(form.bizNo != null ? form.bizNo : (info.bizNo || "")) + "</td></tr>" +
-    "<tr><td><b>소재지</b></td><td>" + esc(form.churchAddr != null ? form.churchAddr : (info.address || "")) + "</td>" +
-    "<td><b>근거법령</b></td><td>법인세법 시행령 제39조제1항제1호마목 (코드 405)</td></tr>" +
+    '<tr><td style="width:18%"><b>교 회 명</b></td><td style="width:32%">' + esc(church) + "</td>" +
+    '<td style="width:26%"><b>교회등록번호 (납세번호)</b></td><td>' + esc(bizNo ? "제 " + bizNo + " 호" : "") + "</td></tr>" +
+    '<tr><td><b>소 재 지</b></td><td colspan="3">' + esc(churchAddr) + (churchPhone ? " ☏ " + esc(churchPhone) : "") + "</td></tr>" +
     "</tbody></table>" +
-    '<p class="rcpt-note" style="margin-top:10px">③ 기부금 모집처(언론기관 등) : 해당 없음 — 교회에 직접 낸 헌금입니다.</p>' +
-    '<p class="rcpt-sec">④ 헌금 내역 (기부내용)</p>' +
-    '<table><thead><tr><th>코드</th><th>구분</th><th>연월일</th><th>내용</th><th class="num">금액</th></tr></thead><tbody>' + rows +
-    '<tr><td colspan="4"><b>합계</b></td><td class="num"><b>' + won(record.amount) + "</b></td></tr></tbody></table>" +
-    '<p class="p-total">금액 : 금 ' + wonKorean(record.amount) + "원정 (" + won(record.amount) + ")</p>" +
-    '<p class="rcpt-note">「소득세법」 제34조, 「조세특례제한법」 제58조·제76조·제88조의4 및 「법인세법」 제24조에 따른 기부금을 위와 같이 기부하였음을 증명하여 주시기 바랍니다.<br>' +
-    "신청인 : " + esc(record.name || "무명") + " (서명 또는 인)</p>" +
-    '<p class="rcpt-note">위와 같이 기부금을 기부받았음을 증명합니다.</p>' +
-    '<div class="cert-sign">' + fmtDate(record.issuedAt || todayStr()) + "<br>" +
-    "헌금을 받은 교회 : " + esc(church) +
-    (pastor ? " 담임목사 " + esc(pastor) : " 담임목사") + " ________________ (인)</div>";
+    '<p class="rcpt-sec">3. 기부 내용</p>' +
+    '<table><thead><tr><th>유 형</th><th>코 드</th><th>년 월 일</th><th>헌 금 내 역</th><th class="num">금 액</th></tr></thead><tbody>' + rows +
+    '<tr><td colspan="3"></td><td><b>합 계</b></td><td class="num"><b>' + won(record.amount) + "</b></td></tr></tbody></table>" +
+    '<p class="rcpt-note">소득세법 제34조, 조세특례제한법 제73조 및 동법 제88조의 4의 규정에 의한 기부금을 위와 같이 기부하였음을 증명하여 주시기를 바랍니다.</p>' +
+    '<div class="cert-sign">' + issued + "<br>신청인 " + esc(record.name || "무명") + " (인)</div>" +
+    '<p class="rcpt-note">위와 같이 기부금을 기부하였음을 증명합니다.</p>' +
+    '<div class="cert-sign">' + issued + "<br>" + esc(church) + " [직인]<br>" +
+    "담임교역자 " + esc(pastor) + (pastor && !/목사$/.test(pastor) ? "목사" : "") + " (인)</div>";
 }
 function openSavedReceipt(id){
   var record = receiptList().filter(function(r){ return r.id === id; })[0];
