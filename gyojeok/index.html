@@ -655,7 +655,7 @@
     <p class="sec-note">성도별로 심방 날짜·종류·내용·기도제목·다음 심방 예정일을 모아 봅니다.</p>
     <div class="card" style="margin-bottom:18px">
       <h3 style="margin-top:0">이주에 심방할 성도</h3>
-      <p class="sec-note">심방할 성도와 날짜·시간·장소·내용을 잡아 두면 홈의 ‘이주에 심방할 성도’에도 나옵니다.</p>
+      <p class="sec-note">심방할 성도와 날짜·시간·장소·내용을 잡아 두면 연도·월·몇 주차(일~일)로 기록되고 홈의 ‘이주에 심방할 성도’에도 나옵니다. 주가 바뀌면 자동으로 바뀝니다.</p>
       <button class="btn btn-primary" id="addVisitPlanBtn" type="button" style="min-height:58px;font-size:18px">＋ 이주에 심방할 성도 잡기</button>
       <div id="visitPlanList" style="margin-top:14px"></div>
     </div>
@@ -1226,7 +1226,8 @@ function renderHome(){
     statCard("이주의 출석교인", weekAttendanceCount + "<small> 명</small>") +
     statCard("이주의 새가족", weekNewFamily + "<small> 명</small>") +
     statCard("이주에 심방할 성도", weekVisits.length + "<small> 명</small>" +
-      (visitNames ? '<div style="font-family:var(--sans);font-size:16px;font-weight:700;line-height:1.5;margin-top:8px">' + visitNames + '</div>' : ""));
+      '<div style="font-family:var(--sans);font-size:16px;font-weight:800;line-height:1.5;margin-top:8px">' + esc(visitWeekLabel(todayStr())) + '</div>' +
+      (visitNames ? '<div style="font-family:var(--sans);font-size:16px;font-weight:700;line-height:1.5;margin-top:4px">' + visitNames + '</div>' : ""));
 }
 function statCard(label, value){
   return '<div class="stat"><div class="label">' + esc(label) + '</div>' +
@@ -2602,6 +2603,19 @@ function openMemberForm(m){
 /* ================= 심방기록 ================= */
 
 function visitPlanList(){ if(!Array.isArray(state.visitPlans)) state.visitPlans = []; return state.visitPlans; }
+/* 심방 날짜를 연도·월·몇 주차(일~일)로 표시합니다. 주가 바뀌면 날짜에서 자동으로 다시 계산됩니다. */
+function visitWeekLabel(dateStr){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ""))) return "";
+  var start = weekStartStr(dateStr);          /* 그 주 일요일 */
+  var end = addDaysStr(start, 7);             /* 다음 일요일 */
+  var p = start.split("-");
+  var firstStart = weekStartStr(p[0] + "-" + p[1] + "-01").split("-");
+  var weekNo = Math.floor((new Date(+p[0], +p[1]-1, +p[2]) - new Date(+firstStart[0], +firstStart[1]-1, +firstStart[2])) / 604800000) + 1;
+  var endLabel = end.slice(0,4) !== p[0]
+    ? (+end.slice(0,4)) + "년 " + fmtDateShort(end) + " (일)"
+    : fmtDateShort(end) + " (일)";
+  return (+p[0]) + "년 " + (+p[1]) + "월 " + weekNo + "주차 (" + fmtDateShort(start) + " (일) ~ " + endLabel + ")";
+}
 function renderVisitPlans(){
   var el = $("visitPlanList");
   if(!el) return;
@@ -2613,11 +2627,17 @@ function renderVisitPlans(){
     el.innerHTML = '<p class="sec-note" style="margin:0">아직 잡은 심방이 없습니다. 위 버튼을 눌러 이주에 심방할 성도를 잡아 주세요.</p>';
     return;
   }
+  var lastWeekLabel = "";
   el.innerHTML = plans.map(function(p){
     var thisWeek = p.date >= weekStart && p.date <= weekEnd;
-    return '<div class="card" style="margin:12px 0 0;padding:16px 18px' + (thisWeek ? ';border:2px solid #B42318' : '') + '">' +
+    var weekLabel = visitWeekLabel(p.date);
+    var weekHead = weekLabel !== lastWeekLabel
+      ? '<div style="margin:18px 0 2px;font-size:19px;font-weight:900">' + esc(weekLabel) + '</div>' : "";
+    lastWeekLabel = weekLabel;
+    return weekHead + '<div class="card" style="margin:12px 0 0;padding:16px 18px' + (thisWeek ? ';border:2px solid #B42318' : '') + '">' +
       '<div style="font-size:19px"><b>' + esc(p.name || "") + '</b>' + (thisWeek ? ' <span class="badge badge-type">이주에 심방할 성도</span>' : '') + '</div>' +
-      '<div style="margin-top:8px"><b>날짜·시간</b> ' + fmtDate(p.date) + (p.time ? ' ' + esc(p.time) : '') + '</div>' +
+      '<div style="margin-top:8px"><b>주차</b> ' + esc(weekLabel) + '</div>' +
+      '<div style="margin-top:6px"><b>날짜·시간</b> ' + fmtDate(p.date) + (p.time ? ' ' + esc(p.time) : '') + '</div>' +
       (p.place ? '<div style="margin-top:6px"><b>장소</b> ' + esc(p.place) + '</div>' : '') +
       (p.content ? '<div style="margin-top:6px;white-space:pre-wrap"><b>내용</b><br>' + esc(p.content) + '</div>' : '') +
       '<div class="member-actions" style="margin-top:12px">' +
@@ -2649,18 +2669,27 @@ function openVisitPlanForm(editing){
   }).join("");
   openSheet(
     '<h3>' + (editing ? "이주에 심방할 성도 고치기" : "이주에 심방할 성도 잡기") + '</h3>' +
-    '<p class="sheet-note">심방할 성도와 날짜·시간·장소·내용을 적어 주세요. 홈에도 나옵니다.</p>' +
+    '<p class="sheet-note">심방할 성도와 날짜·시간·장소·내용을 적어 주세요. 날짜를 고르면 연도·월·몇 주차(일~일)가 자동으로 나오고 홈에도 나옵니다.</p>' +
     '<form id="visitPlanForm">' +
     '<div class="field"><label for="vpMember">심방할 성도</label><select id="vpMember">' + memberOpts + '</select></div>' +
     '<div class="field"><label for="vpName">이름 직접 적기 (교적에서 안 골랐을 때)</label>' +
       '<input type="text" id="vpName" value="' + esc(p.memberId ? "" : (p.name || "")) + '" placeholder="예: 김영심" autocomplete="off" /></div>' +
     dateFieldHtml("vpDate", "심방 날짜", p.date, false, true) +
+    '<div class="hint" id="vpWeekLabel" style="font-size:17px;font-weight:900;margin:-6px 0 14px">' + esc(visitWeekLabel(p.date)) + '</div>' +
     '<div class="field"><label for="vpTime">몇 시</label><input type="time" id="vpTime" value="' + esc(p.time || "") + '" /></div>' +
     '<div class="field"><label for="vpPlace">장소</label><input type="text" id="vpPlace" value="' + esc(p.place || "") + '" placeholder="예: 가정, 교회, 병원" autocomplete="off" /></div>' +
     '<div class="field"><label for="vpContent">내용</label><textarea id="vpContent" placeholder="심방 내용, 기도제목 등">' + esc(p.content || "") + '</textarea></div>' +
     '<div class="sheet-actions"><button type="button" class="btn" id="vpClose">닫기</button>' +
     '<button type="button" class="btn btn-primary" id="vpSave">' + (editing ? "저장하기" : "잡기") + '</button></div></form>');
   bindDatePair("vpDate", false);
+  function updateVpWeekLabel(){
+    var r = parseDateInput($("vpDateText").value, false);
+    $("vpWeekLabel").textContent = (r.value && r.value.length === 10)
+      ? visitWeekLabel(r.value)
+      : "날짜를 고르면 연도·월·몇 주차(일~일)가 나옵니다.";
+  }
+  $("vpDateText").addEventListener("input", updateVpWeekLabel);
+  $("vpDate").addEventListener("change", updateVpWeekLabel);
   $("vpClose").addEventListener("click", closeSheet);
   $("vpSave").addEventListener("click", function(){
     try{
@@ -2669,7 +2698,7 @@ function openVisitPlanForm(editing){
       var member = memberById($("vpMember").value);
       var name = member ? member.name : $("vpName").value.trim();
       if(!name){ toast("심방할 성도를 골라 주세요."); return; }
-      var data = { memberId: member ? member.id : "", name:name, date:date, time:$("vpTime").value,
+      var data = { memberId: member ? member.id : "", name:name, date:date, weekLabel:visitWeekLabel(date), time:$("vpTime").value,
         place:$("vpPlace").value.trim(), content:$("vpContent").value.trim() };
       if(editing){ Object.assign(editing, data); toast("심방 일정을 저장했습니다."); }
       else { data.id = uid(); visitPlanList().push(data); toast(name + " 심방을 잡았습니다."); }
