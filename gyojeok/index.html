@@ -653,6 +653,12 @@
   <section class="panel" id="panel-visits" role="tabpanel">
     <h2 class="sec">심방</h2>
     <p class="sec-note">성도별로 심방 날짜·종류·내용·기도제목·다음 심방 예정일을 모아 봅니다.</p>
+    <div class="card" style="margin-bottom:18px">
+      <h3 style="margin-top:0">이주의 심방할 교인</h3>
+      <p class="sec-note">심방할 교인과 날짜·시간·장소·내용을 잡아 두면 홈의 ‘이주의 심방할 곳’에도 나옵니다.</p>
+      <button class="btn btn-primary" id="addVisitPlanBtn" type="button" style="min-height:58px;font-size:18px">＋ 이주의 심방 잡기</button>
+      <div id="visitPlanList" style="margin-top:14px"></div>
+    </div>
     <div class="toolbar">
       <div class="grow search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -786,7 +792,7 @@ function allOfferTypes(byType){
 var VISIT_TYPES = ["대심방","가정심방","병원심방","전화심방","상담","기타"];
 
 function emptyState(){
-  return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], receipts:[], ledger:[], seenGuide:false };
+  return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], receipts:[], ledger:[], visitPlans:[], seenGuide:false };
 }
 function normalizeState(d, name){
   if(!d || typeof d !== "object") d = {};
@@ -798,6 +804,7 @@ function normalizeState(d, name){
     attendance: Array.isArray(d.attendance) ? d.attendance : [],
     receipts: Array.isArray(d.receipts) ? d.receipts : [],
     ledger: Array.isArray(d.ledger) ? d.ledger : [],
+    visitPlans: Array.isArray(d.visitPlans) ? d.visitPlans : [],
     seenGuide: !!d.seenGuide
   };
 }
@@ -1201,8 +1208,17 @@ function renderHome(){
       if(next >= weekStart && next <= weekEnd) weekVisits.push({ name:m.name, next:next });
     });
   });
-  weekVisits.sort(function(a,b){ return a.next.localeCompare(b.next); });
-  var visitNames = weekVisits.map(function(v){ return esc(v.name); }).join(" · ");
+  visitPlanList().forEach(function(p){
+    var date = String(p.date || "");
+    if(date >= weekStart && date <= weekEnd) weekVisits.push({ name:p.name, next:date, time:p.time || "", place:p.place || "", content:p.content || "" });
+  });
+  weekVisits.sort(function(a,b){ return (a.next + " " + (a.time||"")).localeCompare(b.next + " " + (b.time||"")); });
+  var visitNames = weekVisits.map(function(v){
+    var bits = [esc(v.name), fmtDate(v.next)];
+    if(v.time) bits.push(esc(v.time));
+    if(v.place) bits.push(esc(v.place));
+    return bits.join(" · ");
+  }).join("<br>");
   $("homeStats").innerHTML =
     statCard(year + "년 헌금 총금액", won(yearSum)) +
     statCard((now.getMonth()+1) + "월의 헌금", won(monthSum)) +
@@ -2584,9 +2600,87 @@ function openMemberForm(m){
 
 
 /* ================= 심방기록 ================= */
+
+function visitPlanList(){ if(!Array.isArray(state.visitPlans)) state.visitPlans = []; return state.visitPlans; }
+function renderVisitPlans(){
+  var el = $("visitPlanList");
+  if(!el) return;
+  var weekStart = weekStartStr(todayStr()), weekEnd = addDaysStr(weekStart, 6);
+  var plans = visitPlanList().slice().sort(function(a,b){
+    return (String(a.date||"") + " " + String(a.time||"")).localeCompare(String(b.date||"") + " " + String(b.time||""));
+  });
+  if(!plans.length){
+    el.innerHTML = '<p class="sec-note" style="margin:0">아직 잡은 심방이 없습니다. 위 버튼을 눌러 이주의 심방할 교인을 잡아 주세요.</p>';
+    return;
+  }
+  el.innerHTML = plans.map(function(p){
+    var thisWeek = p.date >= weekStart && p.date <= weekEnd;
+    return '<div class="card" style="margin:12px 0 0;padding:16px 18px' + (thisWeek ? ';border:2px solid #B42318' : '') + '">' +
+      '<div style="font-size:19px"><b>' + esc(p.name || "") + '</b>' + (thisWeek ? ' <span class="badge badge-type">이주의 심방</span>' : '') + '</div>' +
+      '<div style="margin-top:8px"><b>날짜·시간</b> ' + fmtDate(p.date) + (p.time ? ' ' + esc(p.time) : '') + '</div>' +
+      (p.place ? '<div style="margin-top:6px"><b>장소</b> ' + esc(p.place) + '</div>' : '') +
+      (p.content ? '<div style="margin-top:6px;white-space:pre-wrap"><b>내용</b><br>' + esc(p.content) + '</div>' : '') +
+      '<div class="member-actions" style="margin-top:12px">' +
+      '<button type="button" class="btn btn-edit" data-visit-plan-edit="' + p.id + '">수정</button>' +
+      '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-visit-plan-del="' + p.id + '">삭제</button>' +
+      '</div></div>';
+  }).join("");
+  el.querySelectorAll("[data-visit-plan-edit]").forEach(function(b){
+    b.addEventListener("click", function(){
+      openVisitPlanForm(visitPlanList().filter(function(x){ return x.id === b.dataset.visitPlanEdit; })[0]);
+    });
+  });
+  el.querySelectorAll("[data-visit-plan-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = visitPlanList().filter(function(x){ return x.id === b.dataset.visitPlanDel; })[0];
+      if(!p) return;
+      confirmModal("심방 일정을 삭제할까요?", p.name + " · " + fmtDate(p.date) + (p.time ? " " + p.time : "") + " 일정을 지웁니다.", "삭제하기", function(){
+        state.visitPlans = visitPlanList().filter(function(x){ return x.id !== p.id; });
+        save(); renderAll(); toast("심방 일정을 삭제했습니다.");
+      });
+    });
+  });
+}
+function openVisitPlanForm(editing){
+  var p = editing || { memberId:"", name:"", date:todayStr(), time:"", place:"", content:"" };
+  var members = sortedMembers(state.members);
+  var memberOpts = '<option value="">— 교적에서 고르기 —</option>' + members.map(function(m){
+    return '<option value="' + m.id + '"' + (p.memberId === m.id ? " selected" : "") + '>' + esc(m.name) + ' (' + esc(m.role) + ')</option>';
+  }).join("");
+  openSheet(
+    '<h3>' + (editing ? "이주의 심방 고치기" : "이주의 심방 잡기") + '</h3>' +
+    '<p class="sheet-note">심방할 교인과 날짜·시간·장소·내용을 적어 주세요. 홈에도 나옵니다.</p>' +
+    '<form id="visitPlanForm">' +
+    '<div class="field"><label for="vpMember">심방할 교인</label><select id="vpMember">' + memberOpts + '</select></div>' +
+    '<div class="field"><label for="vpName">이름 직접 적기 (교적에서 안 골랐을 때)</label>' +
+      '<input type="text" id="vpName" value="' + esc(p.memberId ? "" : (p.name || "")) + '" placeholder="예: 김영심" autocomplete="off" /></div>' +
+    dateFieldHtml("vpDate", "심방 날짜", p.date, false, true) +
+    '<div class="field"><label for="vpTime">몇 시</label><input type="time" id="vpTime" value="' + esc(p.time || "") + '" /></div>' +
+    '<div class="field"><label for="vpPlace">장소</label><input type="text" id="vpPlace" value="' + esc(p.place || "") + '" placeholder="예: 가정, 교회, 병원" autocomplete="off" /></div>' +
+    '<div class="field"><label for="vpContent">내용</label><textarea id="vpContent" placeholder="심방 내용, 기도제목 등">' + esc(p.content || "") + '</textarea></div>' +
+    '<div class="sheet-actions"><button type="button" class="btn" id="vpClose">닫기</button>' +
+    '<button type="button" class="btn btn-primary" id="vpSave">' + (editing ? "저장하기" : "잡기") + '</button></div></form>');
+  bindDatePair("vpDate", false);
+  $("vpClose").addEventListener("click", closeSheet);
+  $("vpSave").addEventListener("click", function(){
+    try{
+      var date = getDateValue("vpDate", false, "심방 날짜"); if(date === null) return;
+      if(!date){ toast("심방 날짜를 적어 주세요."); return; }
+      var member = memberById($("vpMember").value);
+      var name = member ? member.name : $("vpName").value.trim();
+      if(!name){ toast("심방할 교인을 골라 주세요."); return; }
+      var data = { memberId: member ? member.id : "", name:name, date:date, time:$("vpTime").value,
+        place:$("vpPlace").value.trim(), content:$("vpContent").value.trim() };
+      if(editing){ Object.assign(editing, data); toast("심방 일정을 저장했습니다."); }
+      else { data.id = uid(); visitPlanList().push(data); toast(name + " 심방을 잡았습니다."); }
+      save(); closeSheet(); renderAll();
+    }catch(err){ toast("잡지 못했습니다: " + err.message); }
+  });
+}
 function renderVisits(){
   var listEl = $("visitList"), countEl = $("visitCount"), summaryEl = $("visitSummary");
   if(!listEl || !countEl || !summaryEl) return;
+  renderVisitPlans();
   var q = ($("visitSearch") ? $("visitSearch").value : "").trim().toLowerCase();
   var members = sortedMembers(state.members).filter(function(m){
     if(!q) return true;
@@ -2660,6 +2754,7 @@ function renderVisits(){
   });
 }
 $("visitSearch").addEventListener("input", renderVisits);
+$("addVisitPlanBtn").addEventListener("click", function(){ openVisitPlanForm(); });
 
 function sortedVisits(m){
   return (Array.isArray(m.visits) ? m.visits : []).slice().sort(function(a,b){
@@ -2957,7 +3052,7 @@ function openSettings(){
       "교적 " + state.members.length + "명과 헌금 " + state.offerings.length +
       "건이 이 기기에서 사라집니다. 되돌릴 수 없습니다.",
       "모두 지우기", function(){
-        state.members = []; state.offerings = []; state.attendance = []; state.receipts = []; state.ledger = [];
+        state.members = []; state.offerings = []; state.attendance = []; state.receipts = []; state.ledger = []; state.visitPlans = [];
         save(); renderAll(); toast("모든 자료를 지웠습니다.");
       });
   });
@@ -2965,7 +3060,7 @@ function openSettings(){
 function backupText(){
   return JSON.stringify({
     app: "목회수첩", version: 1, exportedAt: new Date().toISOString(),
-    churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || [], receipts: state.receipts || [], ledger: state.ledger || []
+    churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || [], receipts: state.receipts || [], ledger: state.ledger || [], visitPlans: state.visitPlans || []
   }, null, 2);
 }
 function exportBackup(){
@@ -3039,6 +3134,7 @@ function applyBackup(d){
       state.attendance = Array.isArray(d.attendance) ? d.attendance : [];
       state.receipts = Array.isArray(d.receipts) ? d.receipts : [];
       state.ledger = Array.isArray(d.ledger) ? d.ledger : [];
+      state.visitPlans = Array.isArray(d.visitPlans) ? d.visitPlans : [];
       syncBlocked = false;
       save(); renderAll();
       toast("백업을 불러왔습니다.");
