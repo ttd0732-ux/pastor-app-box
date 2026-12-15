@@ -352,6 +352,10 @@
   #printSheet .p-total{margin-top:16px;text-align:right;font-size:16px;font-weight:700}
   #printSheet .cert-body{font-size:16px;line-height:2;margin:26px 0}
   #printSheet .cert-sign{text-align:right;margin-top:44px;font-size:16px;line-height:2.1}
+  #printSheet .rcpt-no{text-align:right;color:#555;margin:0 0 6px}
+  #printSheet .rcpt-sec{font-weight:800;margin:20px 0 6px;font-size:15px}
+  #printSheet .rcpt-table td{height:26px}
+  #printSheet .rcpt-note{margin-top:18px;font-size:13px;line-height:1.9;color:#333}
   @media(max-width:560px){#printSheet{padding:28px 18px}
     .card{padding:23px}}
   @media print{
@@ -569,7 +573,7 @@
       <p class="stats-eyebrow">6 · 성도마다 합계</p>
       <h3 id="personStatsTitle">성도마다 한 해 합계</h3>
       <p class="sec-note" style="margin-bottom:8px">이름을 누르면 그 성도님이 낸 헌금이 종류마다 나옵니다.</p>
-      <p class="sec-note" style="margin-bottom:8px">연말에 성도님께 드릴 헌금 확인서를 여기서 인쇄할 수 있습니다.</p>
+      <p class="sec-note" style="margin-bottom:8px">연말에는 성도마다 ‘기부금 영수증’ 버튼을 누르면 그 해 헌금을 합산해 영수증으로 인쇄할 수 있습니다.</p>
       <div id="personStats"></div>
     </div>
 
@@ -624,6 +628,7 @@ function load(){
       var d = JSON.parse(raw);
       return {
         churchName: d.churchName || "",
+        churchInfo: (d.churchInfo && typeof d.churchInfo === "object") ? d.churchInfo : {},
         members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; }),
         offerings: Array.isArray(d.offerings) ? d.offerings : [],
         attendance: Array.isArray(d.attendance) ? d.attendance : [],
@@ -631,7 +636,7 @@ function load(){
       };
     }
   }catch(e){}
-  return { churchName:"", members:[], offerings:[], attendance:[], seenGuide:false };
+  return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], seenGuide:false };
 }
 function save(){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
@@ -1445,14 +1450,14 @@ function renderStats(){
         '<td class="num">' + p.count + '회</td>' +
         '<td class="num"><b>' + won(p.total) + '</b></td>' +
         '<td class="num"><button type="button" class="btn btn-sm" data-person="' + idx + '">내역 보기</button> ' +
-        '<button type="button" class="btn btn-sm" data-cert="' + idx + '">확인서 인쇄</button></td></tr>';
+        '<button type="button" class="btn btn-sm" data-cert="' + idx + '">기부금 영수증</button></td></tr>';
     }).join("") + '</tbody></table>'
     : '<div class="empty">이 해의 헌금 기록이 없습니다.</div>';
   $("personStats").querySelectorAll("[data-person]").forEach(function(b){
     b.addEventListener("click", function(){ openPersonOfferings(people[+b.dataset.person], statsYear); });
   });
   $("personStats").querySelectorAll("[data-cert]").forEach(function(b){
-    b.addEventListener("click", function(){ printCertificate(people[+b.dataset.cert], statsYear); });
+    b.addEventListener("click", function(){ openDonationReceipt(people[+b.dataset.cert], statsYear, +b.dataset.cert); });
   });
 }
 function openMemberOfferings(m){
@@ -1842,7 +1847,15 @@ function openSettings(){
     '<div class="field"><label for="sChurch">교회 이름</label>' +
       '<input type="text" id="sChurch" value="' + esc(state.churchName) + '" placeholder="예: 살아나는교회" autocomplete="off" />' +
       '<div class="hint">화면 맨 위와 인쇄물에 이 이름이 나옵니다.</div></div>' +
-    '<button type="button" class="btn btn-primary btn-block" id="sSaveChurch">교회 이름 저장하기</button>' +
+    '<h3 style="margin-top:26px;font-size:21px">기부금 영수증에 나올 교회 정보</h3>' +
+    '<p class="sheet-note">연말 기부금 영수증을 끊을 때 자동으로 들어갑니다. 한 번만 적어 두세요.</p>' +
+    '<div class="field"><label for="sBizNo">사업자등록번호 (고유번호)</label>' +
+      '<input type="text" id="sBizNo" value="' + esc((state.churchInfo||{}).bizNo || "") + '" placeholder="교회 사업자등록번호 또는 고유번호" autocomplete="off" /></div>' +
+    '<div class="field"><label for="sChurchAddr">교회 주소 (소재지)</label>' +
+      '<input type="text" id="sChurchAddr" value="' + esc((state.churchInfo||{}).address || "") + '" placeholder="교회 주소" autocomplete="off" /></div>' +
+    '<div class="field"><label for="sPastor">담임목사 이름</label>' +
+      '<input type="text" id="sPastor" value="' + esc((state.churchInfo||{}).pastor || "") + '" placeholder="담임목사 이름" autocomplete="off" /></div>' +
+    '<button type="button" class="btn btn-primary btn-block" id="sSaveChurch">교회 정보 저장하기</button>' +
     '<h3 style="margin-top:30px;font-size:21px">백업</h3>' +
     '<p class="sheet-note">지금까지의 교적 ' + state.members.length + '명, 헌금 ' + state.offerings.length +
       '건을 파일 하나로 내려받습니다. 다른 기기에서 불러오면 그대로 이어서 쓸 수 있습니다.</p>' +
@@ -1861,8 +1874,9 @@ function openSettings(){
 
   $("sSaveChurch").addEventListener("click", function(){
     state.churchName = $("sChurch").value.trim();
+    state.churchInfo = { bizNo: $("sBizNo").value.trim(), address: $("sChurchAddr").value.trim(), pastor: $("sPastor").value.trim() };
     save(); renderHeader();
-    toast(state.churchName ? "교회 이름을 ‘" + state.churchName + "’로 저장했습니다." : "교회 이름을 비웠습니다.");
+    toast("교회 정보를 저장했습니다.");
   });
   $("sExport").addEventListener("click", exportBackup);
   $("sCopyBackup").addEventListener("click", openCopyBackup);
@@ -1883,7 +1897,7 @@ function openSettings(){
 function backupText(){
   return JSON.stringify({
     app: "목회수첩", version: 1, exportedAt: new Date().toISOString(),
-    churchName: state.churchName, members: state.members, offerings: state.offerings, attendance: state.attendance || []
+    churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || []
   }, null, 2);
 }
 function exportBackup(){
@@ -1951,6 +1965,7 @@ function applyBackup(d){
     "건)로 바꿉니다.",
     "불러오기", function(){
       state.churchName = d.churchName || "";
+      state.churchInfo = (d.churchInfo && typeof d.churchInfo === "object") ? d.churchInfo : {};
       state.members = d.members.map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; });
       state.offerings = d.offerings;
       state.attendance = Array.isArray(d.attendance) ? d.attendance : [];
@@ -2013,22 +2028,64 @@ function printMonth(){
     (summary ? '<p style="margin-top:14px">' + summary + "</p>" : "") +
     '<p class="p-total">합계 ' + won(total) + "</p>");
 }
-function printCertificate(person, year){
+function openDonationReceipt(person, year, idx){
+  var member = person.memberId ? memberById(person.memberId) : null;
+  var info = state.churchInfo || {};
+  openSheet('<h3>기부금 영수증 끊기</h3>' +
+    '<p class="sheet-note"><b>' + esc(person.name) + '</b>님 ' + year + '년 헌금 모두 합쳐 <b>' + won(person.total) + '</b> (' + person.count + '건)입니다. 아래를 확인하고 인쇄해 주세요.</p>' +
+    '<div class="field"><label for="rcptRrn">기부자 주민등록번호</label>' +
+      '<input type="text" id="rcptRrn" placeholder="비워 두면 인쇄한 뒤 손으로 적습니다" autocomplete="off" />' +
+      '<div class="hint">주민등록번호는 저장하지 않습니다. 이 화면에서 인쇄에만 쓰입니다.</div></div>' +
+    '<div class="field"><label for="rcptAddr">기부자 주소</label>' +
+      '<input type="text" id="rcptAddr" value="' + esc(member ? (member.address || "") : "") + '" placeholder="기부자 주소" autocomplete="off" /></div>' +
+    ((!info.bizNo || !info.address) ?
+      '<div class="warn-box">교회 사업자등록번호·주소가 비어 있습니다. ‘설정 · 백업’에서 한 번 적어 두면 영수증에 자동으로 들어갑니다. 지금은 비워 둔 채 인쇄해 손으로 적어도 됩니다.</div>' : '') +
+    '<div class="privacy-box"><b class="privacy-title">알아 두세요</b>홈택스 전자기부금영수증으로 이미 발급한 분은 종이 영수증을 또 끊으면 안 됩니다. 종이로 발급하면 기부자별 발급명세를 5년간 보관해야 합니다.</div>' +
+    '<div class="sheet-actions"><button type="button" class="btn" id="rcptCancel">닫기</button>' +
+    '<button type="button" class="btn btn-primary" id="rcptPrint">영수증 인쇄 보기</button></div>');
+  $("rcptCancel").addEventListener("click", closeSheet);
+  $("rcptPrint").addEventListener("click", function(){
+    var rrn = $("rcptRrn").value.trim(), addr = $("rcptAddr").value.trim();
+    closeSheet();
+    printDonationReceipt(person, year, idx, rrn, addr);
+  });
+}
+function printDonationReceipt(person, year, idx, rrn, addr){
+  var info = state.churchInfo || {};
   var rows = OFFER_TYPES.filter(function(t){ return person.byType[t]; }).map(function(t){
-    return "<tr><td>" + esc(t) + '</td><td class="num">' + won(person.byType[t]) + "</td></tr>";
+    return "<tr><td>41</td><td>" + (t === "헌물" ? "현물" : "금전") + "</td><td>" +
+      year + ".1.1. ~ " + year + ".12.31.</td><td>" + esc(t) + '</td><td class="num">' + won(person.byType[t]) + "</td></tr>";
   }).join("");
-  showPrint("<h1>헌금 확인서</h1>" +
-    '<p class="p-sub">' + esc(churchLabel()) + "</p>" +
-    '<div class="cert-body">' +
-    "성명 : <b>" + esc(person.name) + "</b>" + (person.role ? " (" + esc(person.role) + ")" : "") + "<br>" +
-    "기간 : " + year + "년 1월 1일 ~ " + year + "년 12월 31일<br>" +
-    "금액 : <b>" + won(person.total) + "</b> (금 " + wonKorean(person.total) + "원정)<br><br>" +
-    "위 금액을 " + esc(churchLabel()) + "에 헌금으로 받았음을 확인합니다." +
-    "</div>" +
-    "<table><thead><tr><th>헌금 종류</th><th class=\"num\">금액</th></tr></thead><tbody>" + rows +
-    '<tr><td><b>합계</b></td><td class="num"><b>' + won(person.total) + "</b></td></tr></tbody></table>" +
+  var serial = year + "-" + String((idx || 0) + 1).padStart(3, "0");
+  showPrint('<p class="rcpt-no">일련번호 ' + serial + "</p>" +
+    "<h1>기부금 영수증</h1>" +
+    '<p class="rcpt-sec">① 기부자</p>' +
+    '<table class="rcpt-table"><tbody>' +
+    '<tr><td style="width:22%"><b>성명</b></td><td>' + esc(person.name) + "</td>" +
+    '<td style="width:24%"><b>주민등록번호</b></td><td>' + esc(rrn) + "</td></tr>" +
+    '<tr><td><b>주소</b></td><td colspan="3">' + esc(addr) + "</td></tr>" +
+    "</tbody></table>" +
+    '<p class="rcpt-sec">② 기부금 단체</p>' +
+    '<table class="rcpt-table"><tbody>' +
+    '<tr><td style="width:22%"><b>단체명</b></td><td>' + esc(churchLabel()) + "</td>" +
+    '<td style="width:24%"><b>사업자등록번호(고유번호)</b></td><td>' + esc(info.bizNo || "") + "</td></tr>" +
+    "<tr><td><b>소재지</b></td><td>" + esc(info.address || "") + "</td>" +
+    "<td><b>근거법령</b></td><td>법인세법 시행령 제39조제1항제1호마목</td></tr>" +
+    "</tbody></table>" +
+    '<p class="rcpt-sec">③ 기부금 모집처(언론기관 등)</p>' +
+    '<table class="rcpt-table"><tbody><tr><td style="width:22%"><b>단체명</b></td><td></td>' +
+    '<td style="width:24%"><b>사업자등록번호</b></td><td></td></tr>' +
+    '<tr><td><b>소재지</b></td><td colspan="3"></td></tr></tbody></table>' +
+    '<p class="rcpt-sec">④ 기부내용</p>' +
+    '<table><thead><tr><th>코드</th><th>구분</th><th>연월일</th><th>내용</th><th class="num">금액</th></tr></thead><tbody>' + rows +
+    '<tr><td colspan="4"><b>합계</b></td><td class="num"><b>' + won(person.total) + "</b></td></tr></tbody></table>" +
+    '<p class="p-total">금액 : 금 ' + wonKorean(person.total) + "원정 (" + won(person.total) + ")</p>" +
+    '<p class="rcpt-note">「소득세법」 제34조 등에 따른 기부금을 위와 같이 기부하였음을 증명하여 주시기 바랍니다.<br>' +
+    "신청인 : " + esc(person.name) + " (서명 또는 인)</p>" +
+    '<p class="rcpt-note">위와 같이 기부금을 기부받았음을 증명합니다.</p>' +
     '<div class="cert-sign">' + fmtDate(todayStr()) + "<br>" +
-    esc(churchLabel()) + " 담임목사 ________________ (인)</div>");
+    "기부금 수령인 : " + esc(churchLabel()) +
+    (info.pastor ? " 담임목사 " + esc(info.pastor) : " 담임목사") + " ________________ (인)</div>");
 }
 
 
@@ -2061,6 +2118,7 @@ function applyServerData(d, name){
   if(d && typeof d === "object"){
     state = {
       churchName: d.churchName || name || "",
+      churchInfo: (d.churchInfo && typeof d.churchInfo === "object") ? d.churchInfo : {},
       members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; }),
       offerings: Array.isArray(d.offerings) ? d.offerings : [],
       attendance: Array.isArray(d.attendance) ? d.attendance : [],
