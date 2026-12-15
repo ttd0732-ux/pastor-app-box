@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14532D"/>
+      <stop offset="1" stop-color="#052E16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FBBF24" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="300" fill="url(#bg)"/>
+  <rect x="14" y="14" width="692" height="272" rx="18" fill="none" stroke="#D8C09A" stroke-opacity="0.45" stroke-width="1.5"/>
+  <g>
+    <circle cx="86" cy="96" r="52" fill="url(#glow)"/>
+    <rect x="72" y="128" width="28" height="96" rx="5" fill="#FFF7E0"/>
+    <rect x="72" y="128" width="28" height="14" rx="5" fill="#F3E2B8"/>
+    <path d="M86 92 C76 106 76 120 86 126 C96 120 96 106 86 92 Z" fill="#F59E0B"/>
+    <path d="M86 104 C81 112 81 119 86 122 C91 119 91 112 86 104 Z" fill="#FDE68A"/>
+    <rect x="56" y="224" width="60" height="7" rx="3.5" fill="#D8C09A" opacity="0.8"/>
+    <circle cx="140" cy="140" r="36" fill="url(#glow)"/>
+    <rect x="130" y="162" width="20" height="62" rx="4" fill="#FFF7E0" opacity="0.92"/>
+    <path d="M140 134 C133 144 133 154 140 159 C147 154 147 144 140 134 Z" fill="#F59E0B"/>
+    <rect x="118" y="224" width="44" height="7" rx="3.5" fill="#D8C09A" opacity="0.65"/>
+  </g>
+  <g>
+    <circle cx="634" cy="96" r="52" fill="url(#glow)"/>
+    <rect x="620" y="128" width="28" height="96" rx="5" fill="#FFF7E0"/>
+    <rect x="620" y="128" width="28" height="14" rx="5" fill="#F3E2B8"/>
+    <path d="M634 92 C624 106 624 120 634 126 C644 120 644 106 634 92 Z" fill="#F59E0B"/>
+    <path d="M634 104 C629 112 629 119 634 122 C639 119 639 112 634 104 Z" fill="#FDE68A"/>
+    <rect x="604" y="224" width="60" height="7" rx="3.5" fill="#D8C09A" opacity="0.8"/>
+    <circle cx="580" cy="140" r="36" fill="url(#glow)"/>
+    <rect x="570" y="162" width="20" height="62" rx="4" fill="#FFF7E0" opacity="0.92"/>
+    <path d="M580 134 C573 144 573 154 580 159 C587 154 587 144 580 134 Z" fill="#F59E0B"/>
+    <rect x="558" y="224" width="44" height="7" rx="3.5" fill="#D8C09A" opacity="0.65"/>
+  </g>
+  <text x="360" y="138" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="66" font-weight="800" fill="#FFFFFF">대림절 묵상</text>
+  <rect x="326" y="158" width="68" height="3" rx="1.5" fill="#D8C09A"/>
+  <text x="360" y="204" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="28" font-weight="700" fill="#FDE68A">27일 · 매일 성경 속 한 사람</text>
+  <text x="360" y="242" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="22" fill="#BBF7D0">소망 · 평안 · 기쁨 · 사랑</text>
+</svg>
