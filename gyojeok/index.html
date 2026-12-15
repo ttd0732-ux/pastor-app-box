@@ -2091,24 +2091,21 @@ function printDonationReceipt(person, year, idx, rrn, addr){
   var serial = year + "-" + String((idx || 0) + 1).padStart(3, "0");
   showPrint('<p class="rcpt-no">일련번호 ' + serial + "</p>" +
     "<h1>기부금 영수증</h1>" +
-    '<p class="rcpt-sec">① 기부자</p>' +
+    '<p class="rcpt-sec">① 헌금을 낸 분 (기부자)</p>' +
     '<table class="rcpt-table"><tbody>' +
     '<tr><td style="width:22%"><b>성명</b></td><td>' + esc(person.name) + "</td>" +
     '<td style="width:24%"><b>주민등록번호</b></td><td>' + esc(rrn) + "</td></tr>" +
     '<tr><td><b>주소</b></td><td colspan="3">' + esc(addr) + "</td></tr>" +
     "</tbody></table>" +
-    '<p class="rcpt-sec">② 기부금 단체</p>' +
+    '<p class="rcpt-sec">② 헌금을 받은 교회 (기부금 단체)</p>' +
     '<table class="rcpt-table"><tbody>' +
-    '<tr><td style="width:22%"><b>단체명</b></td><td>' + esc(churchLabel()) + "</td>" +
+    '<tr><td style="width:22%"><b>교회 이름</b></td><td>' + esc(churchLabel()) + "</td>" +
     '<td style="width:24%"><b>사업자등록번호(고유번호)</b></td><td>' + esc(info.bizNo || "") + "</td></tr>" +
     "<tr><td><b>소재지</b></td><td>" + esc(info.address || "") + "</td>" +
     "<td><b>근거법령</b></td><td>법인세법 시행령 제39조제1항제1호마목</td></tr>" +
     "</tbody></table>" +
-    '<p class="rcpt-sec">③ 기부금 모집처(언론기관 등)</p>' +
-    '<table class="rcpt-table"><tbody><tr><td style="width:22%"><b>단체명</b></td><td></td>' +
-    '<td style="width:24%"><b>사업자등록번호</b></td><td></td></tr>' +
-    '<tr><td><b>소재지</b></td><td colspan="3"></td></tr></tbody></table>' +
-    '<p class="rcpt-sec">④ 기부내용</p>' +
+    '<p class="rcpt-note" style="margin-top:10px">③ 기부금 모집처(언론기관 등) : 해당 없음 — 교회에 직접 낸 헌금입니다.</p>' +
+    '<p class="rcpt-sec">④ 헌금 내역 (기부내용)</p>' +
     '<table><thead><tr><th>코드</th><th>구분</th><th>연월일</th><th>내용</th><th class="num">금액</th></tr></thead><tbody>' + rows +
     '<tr><td colspan="4"><b>합계</b></td><td class="num"><b>' + won(person.total) + "</b></td></tr></tbody></table>" +
     '<p class="p-total">금액 : 금 ' + wonKorean(person.total) + "원정 (" + won(person.total) + ")</p>" +
@@ -2116,7 +2113,7 @@ function printDonationReceipt(person, year, idx, rrn, addr){
     "신청인 : " + esc(person.name) + " (서명 또는 인)</p>" +
     '<p class="rcpt-note">위와 같이 기부금을 기부받았음을 증명합니다.</p>' +
     '<div class="cert-sign">' + fmtDate(todayStr()) + "<br>" +
-    "기부금 수령인 : " + esc(churchLabel()) +
+    "헌금을 받은 교회 : " + esc(churchLabel()) +
     (info.pastor ? " 담임목사 " + esc(info.pastor) : " 담임목사") + " ________________ (인)</div>");
 }
 
