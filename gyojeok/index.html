@@ -7,6 +7,16 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
+<script>
+/* 옛 화면 방지: 주소에 최신 표시가 없으면 한 번만 새로 받아옵니다. */
+(function(){try{
+  if(location.protocol!=="https:"&&location.protocol!=="http:")return;
+  var v="20261216-0328";
+  if(location.search.indexOf("v="+v)===-1){
+    location.replace(location.pathname+"?v="+v+location.hash);
+  }
+}catch(e){}})();
+</script>
 <link rel="icon" href="data:," />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -670,11 +680,16 @@
     .card{padding:24px 20px}
   }
 
-  /* 성도 카드 버튼: 네 버튼 크기를 맞추고 글씨가 한 줄로 나오게 */
-  .member>.member-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:8px;align-items:stretch}
+  /* 성도 카드 버튼: 카드 맨 아래에 가지런히, 글씨는 절대로 한 줄 */
+  .member{display:flex;flex-direction:column;height:100%}
+  .member-actions .btn{white-space:nowrap!important;word-break:keep-all!important;
+    overflow-wrap:normal!important}
+  .member>.member-actions{margin-top:auto;padding-top:22px;width:100%;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
   .member>.member-actions .btn{width:100%;min-width:0;min-height:56px;height:56px;
-    padding:10px 6px;font-size:16px;line-height:1.2;white-space:nowrap;word-break:keep-all}
+    padding:10px 4px;font-size:16px;line-height:1.2;letter-spacing:-.03em;
+    border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+    text-align:center;flex:none}
   @media(max-width:560px){
     .member>.member-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
     .member>.member-actions .btn{font-size:16.5px}
@@ -1611,7 +1626,7 @@ function memberCardHtml(m){
       '</div>' +
       (meta ? '<div class="member-meta">' + meta + '</div>' : '') +
       '<div class="member-actions">' +
-      '<button type="button" class="btn btn-edit" data-offerings-member="' + m.id + '">헌금 내역</button>' +
+      '<button type="button" class="btn btn-edit" data-offerings-member="' + m.id + '">헌금&nbsp;내역</button>' +
       '<button type="button" class="btn btn-edit" data-visits-member="' + m.id + '">심방기록</button>' +
       '<button type="button" class="btn btn-edit" data-edit-member="' + m.id + '">수정하기</button>' +
       '<button type="button" class="btn btn-danger" data-del-member="' + m.id + '">삭제</button>' +
