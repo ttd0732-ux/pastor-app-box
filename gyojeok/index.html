@@ -198,9 +198,24 @@
     padding:16px 0;border-top:1px dashed var(--line-soft);font-size:clamp(26px,6.5vw,32px);line-height:1.65;font-weight:700}
   .home-visit-list .no{font-weight:900;color:var(--accent,#A67C44);font-size:28px}
   /* 이주에 심방할 성도: 이름·날짜·시간·장소·내용을 크게 잘 알아보게 */
-  .visit-plan-line{font-size:clamp(26px,6.5vw,32px);line-height:1.65;font-weight:700;
-    white-space:pre-wrap;word-break:keep-all}
+  .visit-plan-line{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;
+    align-items:start;font-size:clamp(24px,6vw,30px);line-height:1.55;font-weight:700;
+    word-break:keep-all}
   .visit-plan-line strong{font-weight:900;color:var(--accent-deep)}
+  .home-visit-list li.visit-plan-line{display:grid}
+  .visit-plan-line .vp-no{font-weight:900;color:var(--accent-deep);white-space:nowrap}
+  .visit-plan-line .vp-body{display:grid;gap:3px;min-width:0}
+  .visit-plan-line .vp-row{display:block;min-width:0;overflow-wrap:anywhere}
+  .visit-plan-line .vp-name{font-size:clamp(27px,6.5vw,32px);line-height:1.4}
+  .visit-plan-line .vp-meta{display:flex;flex-wrap:wrap;gap:2px 26px}
+  .visit-plan-line .vp-content{margin-top:8px;padding:10px 16px;border-radius:16px;
+    background:rgba(166,124,68,.10);white-space:pre-wrap}
+  .visit-year-bar{display:flex;align-items:center;justify-content:space-between;
+    gap:14px;flex-wrap:wrap;margin:26px 0 4px}
+  .visit-year-bar h3{font-family:var(--serif);font-weight:500;font-size:30px;margin:0}
+  .visit-year-bar label{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:900}
+  .visit-year-bar select{width:auto;min-width:158px;min-height:56px;border-radius:999px;
+    font-size:18px;font-weight:900;text-align:center}
   .home-visit-list .who{font-weight:800}
   .home-visit-list .what{margin-top:2px;font-weight:600;white-space:pre-wrap;word-break:keep-all}
   .home-visit-empty{margin-top:10px;font-family:var(--sans);font-size:20px;font-weight:700;color:var(--muted)}
@@ -741,6 +756,12 @@
       <button class="btn btn-primary" id="addVisitPlanBtn" type="button" style="min-height:58px;font-size:18px">＋ 이주에 심방할 성도 잡기</button>
       <div id="visitPlanList" style="margin-top:14px"></div>
     </div>
+    <div class="visit-year-bar">
+      <h3>전체 심방 기록</h3>
+      <label for="visitYear">연도
+        <select id="visitYear" aria-label="전체 심방 기록 연도 고르기"></select>
+      </label>
+    </div>
     <div class="toolbar">
       <div class="grow search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -952,13 +973,17 @@ function fmtDateShort(s){
   var p = s.split("-"); if(p.length !== 3) return s;
   return (+p[1]) + "월 " + (+p[2]) + "일";
 }
-/* 이주에 심방할 성도를 한 줄로 정리합니다. 예: 1. 이름: 신경식 · 날짜: 2026년 12월 16일 (수) · 시간: 04:54 · 장소: 병원 · 내용: 기도 */
+/* 이주에 심방할 성도를 줄 맞춰 정리합니다. 내용이 따로 튀어나오지 않게 이름·날짜·시간·장소·내용을 차례로 정렬합니다. */
 function visitPlanLine(v, i){
-  var bits = ["<strong>이름:</strong> " + esc(v.name || ""), "<strong>날짜:</strong> " + esc(fmtDate(v.next || v.date || ""))];
-  if(v.time) bits.push("<strong>시간:</strong> " + esc(v.time));
-  if(v.place) bits.push("<strong>장소:</strong> " + esc(v.place));
-  if(v.content) bits.push("<strong>내용:</strong> " + esc(v.content));
-  return "<strong>" + (i + 1) + ".</strong> " + bits.join(" · ");
+  var meta = [];
+  if(v.time) meta.push("<span><strong>시간:</strong> " + esc(v.time) + "</span>");
+  if(v.place) meta.push("<span><strong>장소:</strong> " + esc(v.place) + "</span>");
+  return '<span class="vp-no">' + (i + 1) + '.</span><span class="vp-body">' +
+    '<span class="vp-row vp-name"><strong>이름:</strong> ' + esc(v.name || "") + '</span>' +
+    '<span class="vp-row"><strong>날짜:</strong> ' + esc(fmtDate(v.next || v.date || "")) + '</span>' +
+    (meta.length ? '<span class="vp-row vp-meta">' + meta.join("") + '</span>' : '') +
+    (v.content ? '<span class="vp-row vp-content"><strong>내용:</strong> ' + esc(v.content) + '</span>' : '') +
+    '</span>';
 }
 function churchLabel(){ return state.churchName.trim() || "목회수첩"; }
 function memberById(id){
@@ -2753,10 +2778,32 @@ function openVisitPlanForm(editing){
     }catch(err){ toast("잡지 못했습니다: " + err.message); }
   });
 }
+var visitYearSel = String(new Date().getFullYear());
 function renderVisits(){
   var listEl = $("visitList"), countEl = $("visitCount"), summaryEl = $("visitSummary");
   if(!listEl || !countEl || !summaryEl) return;
   renderVisitPlans();
+  /* 전체 심방 기록 연도 고르기: 2026년부터 2035년까지, 올해가 먼저 나옵니다. */
+  var curYear = new Date().getFullYear();
+  var years = [];
+  for(var yy = 2026; yy <= 2035; yy++) years.push(yy);
+  if(years.indexOf(curYear) === -1) years.push(curYear);
+  state.members.forEach(function(m){
+    (Array.isArray(m.visits) ? m.visits : []).forEach(function(x){
+      var ry = parseInt(String(x.date || "").slice(0, 4), 10);
+      if(ry && years.indexOf(ry) === -1) years.push(ry);
+    });
+  });
+  years.sort(function(a, b){ return a - b; });
+  if(years.indexOf(parseInt(visitYearSel, 10)) === -1) visitYearSel = String(curYear);
+  var yearEl = $("visitYear");
+  if(yearEl){
+    yearEl.innerHTML = years.map(function(y){
+      return '<option value="' + y + '"' + (String(y) === visitYearSel ? " selected" : "") + '>' + y + '년</option>';
+    }).join("");
+    visitYearSel = yearEl.value;
+  }
+  var visitYear = visitYearSel;
   var q = ($("visitSearch") ? $("visitSearch").value : "").trim().toLowerCase();
   var members = sortedMembers(state.members).filter(function(m){
     if(!q) return true;
@@ -2766,16 +2813,17 @@ function renderVisits(){
   state.members.forEach(function(m){
     (Array.isArray(m.visits) ? m.visits : []).forEach(function(x){ allVisits.push({ member:m, visit:x }); });
   });
+  var yearVisits = allVisits.filter(function(r){ return String(r.visit.date || "").slice(0, 4) === visitYear; });
   var upcoming = allVisits.filter(function(r){ return r.visit.next && r.visit.next >= todayStr(); })
     .sort(function(a,b){ return a.visit.next.localeCompare(b.visit.next); });
   summaryEl.innerHTML = '<div class="stat-grid" style="margin-top:6px">' +
-    '<div class="stat"><div class="label">전체 심방기록</div><div class="value">' + allVisits.length + '<small>회</small></div></div>' +
+    '<div class="stat"><div class="label">' + visitYear + '년 심방기록</div><div class="value">' + yearVisits.length + '<small>회</small></div></div>' +
     '<div class="stat"><div class="label">다음 심방 예정</div><div class="value">' + upcoming.length + '<small>건</small></div>' +
     (upcoming.length ? '<div style="margin-top:8px;font-weight:700">' + esc(upcoming[0].member.name) + ' · ' + fmtDate(upcoming[0].visit.next) + '</div>' : '') +
     '</div></div>';
-  countEl.innerHTML = q
-    ? "전체 <b>" + state.members.length + "명</b> 중 <b>" + members.length + "명</b>을 보고 있습니다."
-    : "전체 <b>" + state.members.length + "명</b>의 심방기록을 보고 있습니다.";
+  countEl.innerHTML = "<b>" + visitYear + "년</b> 심방 기록 <b>" + yearVisits.length + "회</b>를 보고 있습니다." +
+    (q ? " 전체 <b>" + state.members.length + "명</b> 중 <b>" + members.length + "명</b>에서 찾았습니다."
+       : " 연도를 고르면 그 해 기록만 나옵니다.");
   if(!state.members.length){
     listEl.innerHTML = '<div class="card empty"><span class="big">아직 등록된 성도가 없습니다</span>교적에서 성도를 먼저 등록해 주세요.</div>';
     return;
@@ -2784,8 +2832,15 @@ function renderVisits(){
     listEl.innerHTML = '<div class="card empty">찾는 성도가 없습니다. 검색어를 바꿔 보세요.</div>';
     return;
   }
-  listEl.innerHTML = members.map(function(m){
-    var list = sortedVisits(m);
+  var displayMembers = members.filter(function(m){
+    return q || sortedVisits(m).some(function(x){ return String(x.date || "").slice(0, 4) === visitYear; });
+  });
+  if(!displayMembers.length){
+    listEl.innerHTML = '<div class="card empty"><span class="big">' + visitYear + '년 심방 기록이 없습니다</span>연도를 바꾸거나 성도 이름을 검색해 새 심방기록을 적어 주세요.</div>';
+    return;
+  }
+  listEl.innerHTML = displayMembers.map(function(m){
+    var list = sortedVisits(m).filter(function(x){ return String(x.date || "").slice(0, 4) === visitYear; });
     var records = list.length ? list.map(function(x){
       return '<div class="card" style="margin:12px 0 0;padding:16px 18px">' +
         '<div><b>' + fmtDate(x.date) + '</b> · ' + esc(x.type || "기타") + '</div>' +
@@ -2796,11 +2851,11 @@ function renderVisits(){
         '<button type="button" class="btn btn-edit" data-visit-edit-member="' + m.id + '" data-visit-edit="' + x.id + '">수정</button>' +
         '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-visit-del-member="' + m.id + '" data-visit-del="' + x.id + '">삭제</button>' +
         '</div></div>';
-    }).join("") : '<p class="sec-note" style="margin:12px 0 0">아직 심방기록이 없습니다.</p>';
+    }).join("") : '<p class="sec-note" style="margin:12px 0 0">' + visitYear + '년 심방기록이 없습니다.</p>';
     return '<article class="card" style="margin-bottom:16px">' +
       '<div class="member-head"><span class="member-name">' + esc(m.name) + '</span>' +
       '<span class="badge badge-role">' + esc(m.role) + '</span>' +
-      '<span class="badge badge-type">심방 ' + list.length + '회</span></div>' +
+      '<span class="badge badge-type">' + visitYear + '년 심방 ' + list.length + '회</span></div>' +
       records +
       '<div class="member-actions" style="margin-top:14px">' +
       '<button type="button" class="btn btn-primary" data-visit-new-member="' + m.id + '">＋ 새 심방기록 적기</button>' +
@@ -2830,6 +2885,7 @@ function renderVisits(){
   });
 }
 $("visitSearch").addEventListener("input", renderVisits);
+$("visitYear").addEventListener("change", function(){ visitYearSel = this.value; renderVisits(); });
 $("addVisitPlanBtn").addEventListener("click", function(){ openVisitPlanForm(); });
 
 function sortedVisits(m){
