@@ -143,7 +143,7 @@
   .badge-장기결석{background:#F6E7D8;color:#8A5522}
   .badge-전출{background:var(--gray-bg);color:#7A6F5C}
   .badge-type{background:var(--gray-bg);color:var(--ink-soft)}
-  .badge-attend{background:var(--green);color:#F2F7EE}
+  .badge-attend{background:#C62828;color:#fff;border:1px solid #B71C1C}
   .card{background:var(--paper);border:1px solid var(--line-soft);border-radius:26px;
     padding:30px;box-shadow:var(--shadow);
     transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
@@ -193,15 +193,16 @@
   .count-line b{color:var(--ink)}
   .attend-toggle{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
     min-height:64px;padding:14px 20px;border-radius:20px;cursor:pointer;
-    border:1.5px solid var(--line);background:rgba(255,253,248,.9);
-    font-size:17px;font-weight:800;color:var(--ink-soft);
+    border:2px solid #C62828;background:#FFF1F0;
+    font-size:17px;font-weight:900;color:#B71C1C;
     transition:all .25s var(--ease)}
   .attend-toggle .box{flex:none;width:30px;height:30px;border-radius:10px;
-    border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+    border:2px solid #C62828;display:flex;align-items:center;justify-content:center;
     font-size:19px;line-height:1;color:transparent;background:#fff;transition:all .2s var(--ease)}
-  .attend-toggle small{display:block;font-weight:600;font-size:13.5px;color:var(--muted)}
-  .attend-toggle[aria-checked="true"]{background:var(--green-bg);border-color:var(--green);color:var(--green)}
-  .attend-toggle[aria-checked="true"] .box{background:var(--green);border-color:var(--green);color:#fff}
+  .attend-toggle small{display:block;font-weight:700;font-size:13.5px;color:#C62828}
+  .attend-toggle[aria-checked="true"]{background:#C62828;border-color:#B71C1C;color:#fff;box-shadow:0 8px 22px rgba(198,40,40,.28)}
+  .attend-toggle[aria-checked="true"] .box{background:#fff;border-color:#fff;color:#C62828}
+  .attend-toggle[aria-checked="true"] small{color:#FFCDD2}
   .attend-toggle:active{transform:scale(.985)}
   .member-grid{display:grid;grid-template-columns:1fr;gap:14px}
   @media(min-width:820px){.member-grid{grid-template-columns:1fr 1fr}}
@@ -279,7 +280,7 @@
   .stats-subhead{font-size:17px;font-weight:800;margin:26px 0 6px}
   .stats-subhead:first-child{margin-top:6px}
   .attend-names{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .attend-name{background:var(--green-bg);color:var(--green);border-radius:999px;
+  .attend-name{background:#FDECEA;color:#B71C1C;border:1px solid rgba(198,40,40,.35);border-radius:999px;
     padding:9px 17px;font-size:15px;font-weight:800}
   .bar-row.is-sel{background:rgba(166,124,68,.1);border-radius:14px;padding-left:10px;padding-right:10px}
   .attend-sunday{border-top:1px solid var(--line-soft);padding:14px 0}
