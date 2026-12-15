@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <link rel="icon" href="data:," />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -4542,12 +4545,53 @@ function idbOp(mode, fn){
   });
 }
 var DEVICE_BACKUP_KEY = "gyojeok-device-backup-v1";
+var DEVICE_COOKIE_KEY = "gyojeok_device_v1";
+function saveDeviceCookie(payload){
+  try{
+    /* 쿠키에는 꼭 필요한 값만 둡니다. 감싼 열쇠는 서버 자료에서 다시 받습니다. */
+    var slim = { name: payload.name, authSecret: payload.authSecret, dekRaw: payload.dekRaw,
+                 wrapPw: payload.wrapPw || null, wrapRec: payload.wrapRec || null,
+                 legacyAuth: !!payload.legacyAuth };
+    var v = encodeURIComponent(b64encode(new TextEncoder().encode(JSON.stringify(slim))));
+    if(v.length > 3800){
+      slim.wrapPw = null; slim.wrapRec = null;
+      v = encodeURIComponent(b64encode(new TextEncoder().encode(JSON.stringify(slim))));
+    }
+    document.cookie = DEVICE_COOKIE_KEY + "=" + v + "; Path=/; Max-Age=31536000; SameSite=Lax" +
+      (location.protocol === "https:" ? "; Secure" : "");
+    return document.cookie.indexOf(DEVICE_COOKIE_KEY + "=") !== -1;
+  }catch(e){ return false; }
+}
+function readDeviceCookie(){
+  try{
+    var parts = document.cookie ? document.cookie.split(";") : [];
+    for(var i = 0; i < parts.length; i++){
+      var part = parts[i].trim();
+      if(part.indexOf(DEVICE_COOKIE_KEY + "=") === 0){
+        var cred = JSON.parse(new TextDecoder().decode(
+          b64decode(decodeURIComponent(part.slice(DEVICE_COOKIE_KEY.length + 1)))));
+        return (cred && cred.name && cred.authSecret && cred.dekRaw) ? cred : null;
+      }
+    }
+  }catch(e){}
+  return null;
+}
+function clearDeviceCookie(){
+  try{
+    document.cookie = DEVICE_COOKIE_KEY + "=; Path=/; Max-Age=0; SameSite=Lax" +
+      (location.protocol === "https:" ? "; Secure" : "");
+  }catch(e){}
+}
 function saveDeviceBackup(payload){
+  var ok = false;
   try{
     localStorage.setItem(DEVICE_BACKUP_KEY,
       b64encode(new TextEncoder().encode(JSON.stringify(payload))));
-    return true;
-  }catch(e){ return false; }
+    ok = true;
+  }catch(e){}
+  /* 한곳이 지워져도 다른 곳으로 들어가게 두 곳에 보관합니다. */
+  if(saveDeviceCookie(payload)) ok = true;
+  return ok;
 }
 function readDeviceBackup(){
   try{
@@ -4567,6 +4611,7 @@ function enrollDevice(){
   /* 예비 보관을 먼저 바로 저장합니다. 열쇠 저장이 실패하는 브라우저(카톡 안 브라우저 등)에서도
      다음부터 비밀번호 없이 들어가기 위함입니다. 이 정보는 이 기기 안에만 둡니다. */
   var backedUp = saveDeviceBackup(payload);
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
     .then(function(key){
       var iv = randBytes(12);
@@ -4595,22 +4640,41 @@ function enrollDevice(){
 }
 function clearDevice(){
   try{ localStorage.removeItem(DEVICE_BACKUP_KEY); }catch(e){}
+  clearDeviceCookie();
   return idbOp("readwrite", function(store){ return store.delete("cred"); })
     .then(function(){ return idbOp("readwrite", function(store){ return store.delete("key"); }); })
     .catch(function(){});
 }
-function readDeviceCredential(){
+function readIdbCredential(){
   if(!subtleOk()) return Promise.resolve(null);
   return Promise.all([
     idbOp("readonly", function(store){ return store.get("key"); }),
     idbOp("readonly", function(store){ return store.get("cred"); })
   ]).then(function(parts){
     var key = parts[0], cred = parts[1];
-    if(!key || !cred) return readDeviceBackup();
+    if(!key || !cred) return null;
     return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64decode(cred.iv) }, key, b64decode(cred.ct))
       .then(function(buf){ return JSON.parse(new TextDecoder().decode(buf)); })
-      .catch(function(){ return readDeviceBackup(); });
-  }).catch(function(){ return readDeviceBackup(); });
+      .catch(function(){ return null; });
+  }).catch(function(){ return null; });
+}
+/* 보관본을 전부 모아 최신 것(예비 보관·쿠키)부터 차례로 확인합니다.
+   옛 열쇠 하나가 틀렸다고 새 열쇠까지 지우던 것이 비밀번호가 또 나오던 원인이었습니다. */
+function readDeviceCredentials(){
+  return readIdbCredential().then(function(idbCred){
+    var list = [], seen = {};
+    [readDeviceBackup(), readDeviceCookie(), idbCred].forEach(function(cred){
+      if(!cred || !cred.name || !cred.authSecret || !cred.dekRaw) return;
+      var sig = cred.name + "|" + cred.authSecret + "|" + cred.dekRaw;
+      if(seen[sig]) return;
+      seen[sig] = true;
+      list.push(cred);
+    });
+    return list;
+  });
+}
+function readDeviceCredential(){
+  return readDeviceCredentials().then(function(list){ return list[0] || null; });
 }
 function enterWithCredential(cred, data, resName){
   var dekRaw = b64decode(cred.dekRaw);
@@ -4642,37 +4706,46 @@ function tryDeviceLogin(){
       if(isEnvelope(cached)){
         return enterWithCredential(cred, cached, cred.name).then(function(){
           toast("인터넷이 안 되어 이 기기에 잠가 둔 자료로 들어왔습니다.");
-          return true;
-        }).catch(function(){ return false; });
+          return { ok: true };
+        }).catch(function(){ return { ok: false, bad: false }; });
       }
     }catch(e){}
-    return Promise.resolve(false);
+    return Promise.resolve({ ok: false, bad: false });
   }
-  return readDeviceCredential().then(function(cred){
-    if(!cred || !cred.name || !cred.authSecret || !cred.dekRaw) return false;
-    function attempt(){
-      return rpc("gyojeok_login", { p_name: cred.name, p_pw: cred.authSecret });
-    }
-    return attempt().then(function(res){
+  function attemptCred(cred){
+    return rpc("gyojeok_login", { p_name: cred.name, p_pw: cred.authSecret }).then(function(res){
       if(res && res.ok){
         return enterWithCredential(cred, res.data, res.name).then(function(){
           /* 들어올 때마다 자동 들어가기를 다시 저장해 스스로 고쳐지게 합니다. */
-          return enrollDevice().then(function(){ return true; });
-        }).catch(function(){
-          /* 자료 열쇠가 바뀐 경우에만 자동 들어가기를 끕니다. */
-          return clearDevice().then(function(){ return false; });
-        });
+          return enrollDevice().then(function(){ return { ok: true }; });
+        }).catch(function(){ return { ok: false, bad: true }; });
       }
       var err = (res && res.error) || "";
       if(/비밀번호가 맞지 않습니다|가입되지 않은/.test(err)){
-        /* 비밀번호가 실제로 바뀐 경우에만 자동 들어가기를 끕니다. */
-        return clearDevice().then(function(){ return false; });
+        return { ok: false, bad: true };
       }
       /* 서버·인터넷이 잠깐 안 되는 경우: 열쇠를 지우지 않고 기기 자료로 들어갑니다. */
       return offlineEntry(cred);
     }, function(){
       return offlineEntry(cred);
     });
+  }
+  return readDeviceCredentials().then(function(list){
+    if(!list.length) return false;
+    var allBad = true;
+    function next(i){
+      if(i >= list.length){
+        /* 보관본이 전부 실제로 틀렸을 때만 지웁니다. */
+        if(allBad) return clearDevice().then(function(){ return false; });
+        return false;
+      }
+      return attemptCred(list[i]).then(function(r){
+        if(r.ok) return true;
+        if(!r.bad) allBad = false;
+        return next(i + 1);
+      });
+    }
+    return next(0);
   }).catch(function(){ return false; });
 }
 function showEntering(){
