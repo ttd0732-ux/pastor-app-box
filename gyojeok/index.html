@@ -19,7 +19,6 @@
 <meta property="og:url" content="https://pastor-app-box.vercel.app/gyojeok/" />
 <meta property="og:image" content="https://pastor-app-box.vercel.app/gyojeok/og-image.png?v=2" />
 <meta name="twitter:card" content="summary_large_image" />
-
 <style>
   :root{
     --bg:#FAF6EC; --bg2:#F4EDDC; --paper:#FFFDF8; --ink:#2A2118; --ink-soft:#5C4F3D;
@@ -77,25 +76,27 @@
   @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -7px}}
   .rule{height:1px;background:linear-gradient(90deg,var(--accent),var(--line-soft) 55%,transparent);margin:8px 0 0}
   nav.tabs{position:sticky;top:14px;z-index:30;margin:22px 0 10px}
-  .tabs-inner{display:flex;gap:4px;padding:5px;border-radius:999px;
+  .tabs-inner{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px;border-radius:999px;
     background:rgba(255,253,248,.72);border:1px solid var(--line-soft);
     backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
     box-shadow:0 14px 38px rgba(84,62,28,.13)}
-  .tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
-    min-height:54px;padding:10px 6px;border:0;border-radius:999px;background:transparent;
-    font-size:16px;font-weight:700;color:var(--ink-soft);white-space:nowrap;
+  .tab{min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:54px;padding:10px 4px;border:0;border-radius:999px;background:transparent;
+    font-size:15.5px;font-weight:700;color:var(--ink-soft);white-space:nowrap;
     transition:background .25s var(--ease),color .25s var(--ease),transform .15s var(--ease)}
   .tab svg{width:20px;height:20px;flex:none}
   .tab:hover{color:var(--ink)}
   .tab[aria-selected="true"]{background:#2E2118;color:#FAF3E3;box-shadow:0 10px 24px rgba(46,33,24,.28)}
   .tab:active{transform:scale(.97)}
-  @media(max-width:560px){
+  @media(max-width:760px){
     nav.tabs{top:8px}
-    .tab{flex-direction:column;gap:2px;font-size:13.5px;padding:8px 2px;min-height:60px}
+    .tabs-inner{grid-template-columns:repeat(3,minmax(0,1fr));border-radius:26px}
+    .tab{flex-direction:column;gap:2px;font-size:13.5px;padding:8px 2px;min-height:60px;border-radius:20px}
     .tab svg{width:19px;height:19px}
     header.top{padding-top:56px}
     header.top::before{right:-30px}
   }
+  @media(max-width:380px){.tab{font-size:12.5px}}
   section.panel{display:none;padding-top:18px}
   section.panel.active{display:block;animation:rise .5s var(--ease) both}
   section.panel.active>*{animation:rise .6s var(--ease) both}
@@ -536,10 +537,16 @@
         교적</button>
       <button class="tab" role="tab" data-tab="offerings" aria-selected="false" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2V7z"/><path d="M4 7V6a2 2 0 0 1 2-2h11"/><circle cx="16.5" cy="13.5" r="1.3" fill="currentColor" stroke="none"/></svg>
-        헌금</button>
-      <button class="tab" role="tab" data-tab="stats" aria-selected="false" type="button">
+        이주의 헌금</button>
+      <button class="tab" role="tab" data-tab="attendance-stats" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8.5 15.5l2.2 2.2 4.8-4.7"/></svg>
+        출석 통계</button>
+      <button class="tab" role="tab" data-tab="offering-stats" aria-selected="false" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg>
-        통계 · 인쇄</button>
+        헌금 통계</button>
+      <button class="tab" role="tab" data-tab="receipts" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+        기부금 영수증</button>
     </div>
   </nav>
 
@@ -600,10 +607,10 @@
     <div id="memberList"></div>
   </section>
 
-  <!-- 헌금 -->
+  <!-- 이주의 헌금 -->
   <section class="panel" id="panel-offerings" role="tabpanel">
-    <h2 class="sec">헌금 기록</h2>
-    <p class="sec-note">날짜와 성도를 골라 금액만 넣으면 됩니다.</p>
+    <h2 class="sec">이주의 헌금</h2>
+    <p class="sec-note">헌금 기록을 적고, 날짜와 성도를 골라 금액만 넣으면 됩니다.</p>
     <div class="month-bar">
       <button class="month-nav" id="prevMonth" type="button" aria-label="지난달">‹</button>
       <div class="m-title" id="monthTitle"></div>
@@ -651,19 +658,27 @@
     </div>
     <div id="offeringList"></div>
     <div id="offerFilterSummary" class="card" style="margin-top:16px;text-align:center;font-size:17px"></div>
-    <div class="card" id="receiptApplicants" style="margin-top:16px;border:2px solid #1E7A3A">
-      <h3>기부금 신청한 사람 목록</h3>
-      <p class="sec-note" style="margin-bottom:8px">기부금 영수증을 신청해 저장한 분만 해마다 따로 나옵니다. 같은 분 같은 해는 최종본 하나만 남고, 금액이 바뀌면 최종 금액으로 보입니다. 이 목록에서 바로 ‘수정하기’와 ‘인쇄하기’를 할 수 있습니다. 주민등록번호는 저장하지 않습니다.</p>
-      <div class="toolbar" style="margin:0 0 12px"><button class="btn btn-primary" id="newReceiptBtn" type="button">기부금 영수증 끊기</button></div>
-      <div id="receiptHistory"></div>
-    </div>
   </section>
 
-  <!-- 통계 -->
-  <section class="panel" id="panel-stats" role="tabpanel">
-    <h2 class="sec">통계 · 인쇄</h2>
-    <p class="sec-note">올해 통계가 먼저 나옵니다. 헌금 통계, 출석 통계, 기부금 영수증 세 칸으로 나눠 보고, 인쇄도 따로 할 수 있습니다. 연도를 고르면 아래 내용이 그 해 것으로 바뀝니다.</p>
-    <div id="statsBody"></div>
+  <!-- 출석 통계 -->
+  <section class="panel" id="panel-attendance-stats" role="tabpanel">
+    <h2 class="sec">출석 통계</h2>
+    <p class="sec-note">올해 출석이 먼저 나옵니다. 다른 연도는 항목에서 고르세요.</p>
+    <div id="attendanceStatsBody"></div>
+  </section>
+
+  <!-- 헌금 통계 -->
+  <section class="panel" id="panel-offering-stats" role="tabpanel">
+    <h2 class="sec">헌금 통계</h2>
+    <p class="sec-note">올해 헌금이 먼저 나옵니다. 다른 연도는 항목에서 고르세요. 성도 헌금현황이 한눈에 다 나옵니다.</p>
+    <div id="offeringStatsBody"></div>
+  </section>
+
+  <!-- 기부금 영수증 -->
+  <section class="panel" id="panel-receipts" role="tabpanel">
+    <h2 class="sec">기부금 영수증</h2>
+    <p class="sec-note">올해 신청한 사람이 먼저 나옵니다. 다른 연도는 항목에서 고르세요. 같은 분 같은 해는 최종본 하나만 남습니다.</p>
+    <div id="receiptBody"></div>
   </section>
 </div>
 
@@ -872,31 +887,28 @@ var memberGroupFilter = "";
 var curMonth = thisMonthStr();
 var offerNameQ = "";
 var offerTypeF = "";
-var statsYear = new Date().getFullYear();
-var statsMonth = thisMonthStr();
+var selectedYear = new Date().getFullYear();
 var personCache = [], personExpanded = false;
 var attPeopleCache = [];
 var offerPeriod = "month";
 
-function resetStatsToThisYear(){
-  /* 통계는 항상 올해 것만 먼저 보이게, 열 때마다 올해로 돌아옵니다. */
+function resetYearToThisYear(){
+  /* 연도가 있는 화면은 열 때마다 올해 것이 먼저 나옵니다. */
   var y = new Date().getFullYear();
-  statsYear = (y >= 2026 && y <= 2035) ? y : 2026;
-  statsMonth = thisMonthStr();
+  selectedYear = (y >= 2026 && y <= 2035) ? y : 2026;
 }
+var YEAR_TABS = ["attendance-stats", "offering-stats", "receipts"];
 function switchTab(tab){
-  /* 통계는 열 때마다 올해 것이 먼저 나오고, 전년도 것은 연도를 골라 봅니다.
-     다른 화면으로 나가면 고른 연도를 올해로 되돌립니다. */
-  if(tab === "stats"){
-    resetStatsToThisYear();
-    renderStats();
-  }else if(curTab === "stats"){
-    resetStatsToThisYear();
+  if(YEAR_TABS.indexOf(tab) !== -1){
+    resetYearToThisYear();
+    renderSplitScreens();
+  }else if(YEAR_TABS.indexOf(curTab) !== -1){
+    resetYearToThisYear();
   }
   curTab = tab;
   var tabs = document.querySelectorAll(".tab");
   tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.tab === tab ? "true" : "false"); });
-  ["home","members","offerings","stats"].forEach(function(k){
+  ["home","members","offerings","attendance-stats","offering-stats","receipts"].forEach(function(k){
     $("panel-" + k).classList.toggle("active", k === tab);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1596,13 +1608,13 @@ function renderOfferings(){
   });
 }
 
-/* ================= 통계 ================= */
+/* ================= 연도별 화면 ================= */
 function yearOfferings(y){
   return state.offerings.filter(function(o){ return (o.date||"").slice(0,4) === String(y); });
 }
-/* 통계 연도 고르기: 버튼은 그 해 올해 하나만 두고, 나머지는 2026년부터 2035년까지 항목에서 고릅니다.
+/* 연도 고르기: 버튼은 그 해 올해 하나만 두고, 나머지는 2026년부터 2035년까지 항목에서 고릅니다.
    예: 2027년이 되면 올해 2027년이 먼저 보이고, 2026년은 항목에서 선택해 봅니다. */
-function statsYears(){
+function selectableYears(){
   var years = [];
   for(var y = 2026; y <= 2035; y++) years.push(y);
   return years;
@@ -1612,6 +1624,7 @@ function availableYears(){
   var years = {};
   var thisYear = new Date().getFullYear();
   for(var y = thisYear - 5; y <= thisYear; y++) years[y] = true;
+  selectableYears().forEach(function(yy){ years[yy] = true; });
   state.offerings.forEach(function(o){ if(o.date) years[+o.date.slice(0,4)] = true; });
   attendanceList().forEach(function(a){ if(a.date) years[+a.date.slice(0,4)] = true; });
   receiptList().forEach(function(r){ if(r.year) years[+r.year] = true; });
@@ -1681,44 +1694,6 @@ function recordDonationReceipt(person, year, form){
   save();
   return record;
 }
-function renderReceiptHistory(){
-  if(dedupeReceipts()) save();
-  var list = receiptList().slice().sort(function(a,b){
-    return (+b.year - +a.year) || String(b.issuedAt || "").localeCompare(String(a.issuedAt || "")) ||
-      String(b.serial || "").localeCompare(String(a.serial || ""));
-  });
-  if(!list.length){
-    $("receiptHistory").innerHTML = '<div class="empty">아직 기부금 신청한 사람이 없습니다.<br>위 ‘기부금 영수증 끊기’ 버튼을 누르고 저장하면 신청한 사람 목록에 해마다 남습니다.</div>';
-    return;
-  }
-  var years = [];
-  list.forEach(function(r){ if(years.indexOf(+r.year) === -1) years.push(+r.year); });
-  $("receiptHistory").innerHTML = years.map(function(year){
-    var rows = list.filter(function(r){ return +r.year === year; });
-    var total = rows.reduce(function(sum,r){ return sum + (+r.amount || 0); }, 0);
-    var people = {};
-    rows.forEach(function(r){ people[r.memberId || ("name:" + (r.name || "무명"))] = true; });
-    return '<div class="receipt-year-block"><h4 class="stats-subhead">' + year + '년 항목 · ' + Object.keys(people).length + '명 · 모두 합쳐 ' + won(total) + '</h4>' +
-      '<table class="plain"><thead><tr><th>번호</th><th>신청한 분</th><th class="num">최종 금액</th><th>발급일</th><th>일련번호</th><th>수정 · 인쇄</th></tr></thead><tbody>' +
-      rows.map(function(r, i){
-        return '<tr><td><b>' + (i + 1) + '번</b></td><td><b>' + esc(r.name || "무명") + '</b>' +
-          (r.role ? ' <span class="badge badge-role">' + esc(r.role) + '</span>' : '') +
-          '<div style="color:var(--ink-soft);font-size:13px;margin-top:3px">' + year + '년 헌금' +
-          (r.count ? ' ' + r.count + '건 합산' : '') + '</div></td>' +
-          '<td class="num"><b>' + won(r.amount) + '</b></td>' +
-          '<td>' + fmtDate(r.issuedAt) + '</td>' +
-          '<td>' + esc(r.serial || "") + '</td>' +
-          '<td><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm btn-primary" data-receipt-edit="' + esc(r.id || "") + '">수정하기</button>' +
-          '<button type="button" class="btn btn-sm" data-receipt-print="' + esc(r.id || "") + '">🖨 인쇄하기</button></div></td></tr>';
-      }).join("") + '</tbody></table></div>';
-  }).join("");
-  $("receiptHistory").querySelectorAll("[data-receipt-print]").forEach(function(b){
-    b.addEventListener("click", function(){ openSavedReceipt(b.dataset.receiptPrint); });
-  });
-  $("receiptHistory").querySelectorAll("[data-receipt-edit]").forEach(function(b){
-    b.addEventListener("click", function(){ openEditSavedReceipt(b.dataset.receiptEdit); });
-  });
-}
 function attendanceYearData(y){
   var seen = {}, sundays = {}, people = {};
   state.members.forEach(function(m){
@@ -1759,7 +1734,7 @@ function renderAttendancePeople(){
   });
   var sum = people.reduce(function(s,p){ return s + p.count; }, 0);
   box.innerHTML =
-    '<p class="sec-note" style="margin-bottom:8px">' + statsYear + '년 성도 ' + people.length +
+    '<p class="sec-note" style="margin-bottom:8px">' + selectedYear + '년 성도 ' + people.length +
     '명 전원 · 출석 합계 <b>' + sum + '번</b></p>' +
     (people.length ?
       '<table class="plain"><thead><tr><th>이름</th><th class="num">출석</th><th class="num">52주 중</th></tr></thead><tbody>' +
@@ -1773,26 +1748,38 @@ function renderAttendancePeople(){
       '<td class="num"><b>' + sum + '번</b></td><td></td></tr></tbody></table>'
       : '<div class="empty">등록된 성도가 없습니다.</div>');
 }
-function renderStats(){
-  renderReceiptHistory();
-  var body = $("statsBody");
-  if(!body) return;
+function renderSplitScreens(){
+  if(dedupeReceipts()) save();
+  var attendanceBody = $("attendanceStatsBody");
+  var offeringBody = $("offeringStatsBody");
+  var receiptBody = $("receiptBody");
+  if(!attendanceBody || !offeringBody || !receiptBody) return;
   var thisYear = new Date().getFullYear();
-  if(statsYears().indexOf(statsYear) === -1) statsYear = statsYears().indexOf(thisYear) === -1 ? 2026 : thisYear;
-  var y = statsYear;
+  if(selectableYears().indexOf(selectedYear) === -1)
+    selectedYear = selectableYears().indexOf(thisYear) === -1 ? 2026 : thisYear;
+  var y = selectedYear;
   var offs = yearOfferings(y);
-  var total = offs.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
+  var total = offs.reduce(function(sum,o){ return sum + (+o.amount || 0); }, 0);
   personCache = personTotals(y);
   var att = attendanceYearData(y);
   attPeopleCache = att.people;
 
-  var quickYear = statsYears().indexOf(thisYear) === -1 ? 2026 : thisYear;
-  var quick = '<button type="button" data-stats-year="' + quickYear + '"' +
+  var quickYear = selectableYears().indexOf(thisYear) === -1 ? 2026 : thisYear;
+  var quick = '<button type="button" data-year-choice="' + quickYear + '"' +
     (quickYear === y ? ' class="is-sel"' : '') + '>올해 ' + quickYear + '년</button>';
-  var yearOpts = statsYears().map(function(yy){
+  var yearOpts = selectableYears().map(function(yy){
     return '<option value="' + yy + '"' + (yy === y ? " selected" : "") + '>' + yy + '년' +
       (yy === thisYear ? " (올해)" : "") + '</option>';
   }).join("");
+  function yearBar(kind, printLabel){
+    return '<div class="year-bar"><b style="font-size:17px">연도 고르기</b>' +
+      '<div class="year-quick">' + quick + '</div>' +
+      '<select class="year-select" aria-label="연도 고르기">' + yearOpts + '</select>' +
+      '<button type="button" class="btn btn-primary print-stats-btn" data-print-kind="' + kind + '">🖨 ' + printLabel + '</button></div>';
+  }
+  function bottomPrint(kind, printLabel){
+    return '<button type="button" class="btn btn-primary stats-print-bottom" data-print-kind="' + kind + '">🖨 ' + printLabel + '</button>';
+  }
 
   var byMonth = [], monthCount = [];
   for(var m = 0; m < 12; m++){ byMonth.push(0); monthCount.push(0); }
@@ -1818,6 +1805,33 @@ function renderStats(){
       '<span class="money">' + won(v) + ' <small style="color:var(--muted)">(' + (typeCount[t] || 0) + '건)</small></span></div>';
   }).join("");
 
+  offeringBody.innerHTML =
+    yearBar("offering", y + '년 헌금 통계 인쇄') +
+    '<div class="card stats-card stats-offering"><span class="stats-eyebrow">한눈에 보기</span>' +
+      '<h3>' + y + '년 요약</h3>' +
+      '<p class="sec-note">고른 해의 헌금을 큰 숫자로 봅니다.</p>' +
+      '<div class="stats-tiles">' +
+        '<div class="stats-tile"><div class="t-label">' + y + '년 헌금 합계</div>' +
+          '<div class="t-value">' + won(total) + '</div>' +
+          '<div class="t-sub">모두 ' + offs.length + '건</div></div>' +
+        '<div class="stats-tile"><div class="t-label">헌금하신 분</div>' +
+          '<div class="t-value">' + personCache.filter(function(p){ return p.count > 0; }).length + '명</div>' +
+          '<div class="t-sub">이름이 적힌 기록 기준</div></div>' +
+      '</div></div>' +
+    '<div class="card stats-card stats-offering"><span class="stats-eyebrow">월별 흐름</span>' +
+      '<h3>' + y + '년 달마다 헌금</h3>' +
+      '<p class="sec-note">1월부터 12월까지 달마다 얼마인지 봅니다.</p>' + monthRows +
+      '<p style="text-align:right;font-weight:900;margin-top:14px">합계 ' + won(total) + '</p></div>' +
+    '<div class="card stats-card stats-offering"><span class="stats-eyebrow">헌금 종류 구성</span>' +
+      '<h3>' + y + '년 종류마다 헌금</h3>' +
+      '<p class="sec-note">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다.</p>' + typeRows +
+      '<p style="text-align:right;font-weight:900;margin-top:14px">합계 ' + won(total) + '</p></div>' +
+    '<div class="card stats-card stats-offering"><span class="stats-eyebrow">성도별 헌금</span>' +
+      '<h3>' + y + '년 교인·성도 헌금 현황</h3>' +
+      '<p class="sec-note">성도 전원의 이름·횟수·한 해 합계가 한눈에 다 나옵니다. 이름을 누르면 그 성도님이 낸 헌금이 종류마다 나오고, 연말에는 성도마다 ‘기부금 영수증’ 버튼으로 영수증을 끊을 수 있습니다. 영수증을 저장한 분은 이름 옆에 초록색 ‘✓ 영수증 끊어 줌’ 표시가 나오고, 저장하지 않은 분은 표시가 없습니다.</p>' +
+      '<div id="personStats"></div></div>' +
+    bottomPrint("offering", y + '년 헌금 통계 인쇄');
+
   var weeklyRows = "";
   var sun = new Date(y, 0, 1);
   while(sun.getDay() !== 0) sun.setDate(sun.getDate() + 1);
@@ -1830,6 +1844,22 @@ function renderStats(){
       '</td><td class="num"><b>' + (att.byDate[ds] || 0) + '명</b></td></tr>';
     sun.setDate(sun.getDate() + 7);
   }
+  attendanceBody.innerHTML =
+    yearBar("attendance", y + '년 출석 통계 인쇄') +
+    '<div class="card stats-card stats-attendance stats-att-red"><span class="stats-eyebrow">주일 출석</span>' +
+      '<h3>' + y + '년 주일 출석</h3>' +
+      '<h4 class="stats-subhead">52주 개인별 출석현황</h4>' +
+      '<div id="attPeople"></div>' +
+      '<h4 class="stats-subhead">52주 주별 출석인원</h4>' +
+      '<table class="plain"><thead><tr><th>주차</th><th>주일 날짜</th><th class="num">출석인원</th></tr></thead><tbody>' +
+      weeklyRows + '</tbody></table>' +
+      '<h4 class="stats-subhead">' + (y === thisYear ? '올해 평균출석' : y + '년 평균출석') + '</h4>' +
+      '<div class="stats-tiles"><div class="stats-tile"><div class="t-label">' +
+        (y === thisYear ? '올해 평균출석' : y + '년 평균출석') + '</div>' +
+        '<div class="t-value">' + (att.dates.length ? att.average.toFixed(1) + '명' : '0명') + '</div>' +
+        '<div class="t-sub">출석 기록이 있는 주일 ' + att.dates.length + '주 · 모두 합쳐 ' +
+        att.total + '명 ÷ ' + att.dates.length + '주</div></div></div></div>' +
+    bottomPrint("attendance", y + '년 출석 통계 인쇄');
 
   var receiptRows = receiptList().filter(function(r){ return +r.year === y; })
     .sort(function(a,b){ return String(b.issuedAt || "").localeCompare(String(a.issuedAt || "")) ||
@@ -1845,105 +1875,43 @@ function renderStats(){
         '<td class="num"><b>' + won(r.amount) + '</b></td>' +
         '<td>' + fmtDate(r.issuedAt) + '</td>' +
         '<td>' + esc(r.serial || "") + '</td>' +
-        '<td><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm btn-primary" data-stats-receipt-edit="' + esc(r.id || "") + '">수정하기</button>' +
-        '<button type="button" class="btn btn-sm" data-stats-receipt-print="' + esc(r.id || "") + '">🖨 인쇄하기</button></div></td></tr>';
+        '<td><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm btn-primary" data-receipt-edit="' + esc(r.id || "") + '">수정하기</button>' +
+        '<button type="button" class="btn btn-sm" data-receipt-print="' + esc(r.id || "") + '">🖨 인쇄하기</button></div></td></tr>';
     }).join("") + '</tbody></table>' +
     '<p style="text-align:right;font-weight:900;margin-top:14px">신청한 분 ' + receiptRows.length + '명 · 모두 합쳐 ' + won(receiptTotal) + '</p>'
-    : '<div class="empty">' + y + '년 기부금 신청한 사람이 없습니다.<br>아래 ‘기부금 영수증 끊기’ 버튼을 누르고 저장하면 이 목록에 남습니다.</div>';
-
-  body.innerHTML =
-    '<div class="year-bar"><b style="font-size:17px">연도 고르기</b>' +
-      '<div class="year-quick">' + quick + '</div>' +
-      '<select id="statsYearSelect" aria-label="연도 고르기">' + yearOpts + '</select></div>' +
-
-    '<div class="stats-section-head"><div><h3>헌금 통계</h3>' +
-      '<p>' + y + '년 헌금 합계·달마다·종류마다·성도별 현황</p></div>' +
-      '<button type="button" class="btn" id="printOfferingStatsBtn">🖨 ' + y + '년 헌금 통계 인쇄</button></div>' +
-
-    '<div class="card stats-card stats-offering"><span class="stats-eyebrow">한눈에 보기</span>' +
-      '<h3>' + y + '년 요약</h3>' +
-      '<p class="sec-note">고른 해의 헌금을 큰 숫자로 봅니다.</p>' +
-      '<div class="stats-tiles">' +
-        '<div class="stats-tile"><div class="t-label">' + y + '년 헌금 합계</div>' +
-          '<div class="t-value">' + won(total) + '</div>' +
-          '<div class="t-sub">모두 ' + offs.length + '건</div></div>' +
-        '<div class="stats-tile"><div class="t-label">헌금하신 분</div>' +
-          '<div class="t-value">' + personCache.filter(function(p){ return p.count > 0; }).length + '명</div>' +
-          '<div class="t-sub">이름이 적힌 기록 기준</div></div>' +
-      '</div></div>' +
-
-    '<div class="card stats-card stats-offering"><span class="stats-eyebrow">월별 흐름</span>' +
-      '<h3>' + y + '년 달마다 헌금</h3>' +
-      '<p class="sec-note">1월부터 12월까지 달마다 얼마인지 봅니다.</p>' + monthRows +
-      '<p style="text-align:right;font-weight:900;margin-top:14px">합계 ' + won(total) + '</p></div>' +
-
-    '<div class="card stats-card stats-offering"><span class="stats-eyebrow">헌금 종류 구성</span>' +
-      '<h3>' + y + '년 종류마다 헌금</h3>' +
-      '<p class="sec-note">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다.</p>' + typeRows +
-      '<p style="text-align:right;font-weight:900;margin-top:14px">합계 ' + won(total) + '</p></div>' +
-
-    '<div class="card stats-card stats-offering"><span class="stats-eyebrow">성도별 헌금</span>' +
-      '<h3>' + y + '년 교인·성도 헌금 현황</h3>' +
-      '<p class="sec-note">성도 전원의 이름·횟수·한 해 합계가 한눈에 다 나옵니다. 이름을 누르면 그 성도님이 낸 헌금이 종류마다 나오고, 연말에는 성도마다 ‘기부금 영수증’ 버튼으로 영수증을 끊을 수 있습니다. 영수증을 저장한 분은 이름 옆에 초록색 ‘✓ 영수증 끊어 줌’ 표시가 나오고, 저장하지 않은 분은 표시가 없습니다.</p>' +
-      '<div id="personStats"></div></div>' +
-
-    '<div class="stats-section-head attendance"><div><h3>출석 통계</h3>' +
-      '<p>' + y + '년 52주 개인별·주별 출석과 평균출석</p></div>' +
-      '<button type="button" class="btn" id="printAttendanceStatsBtn">🖨 ' + y + '년 출석 통계 인쇄</button></div>' +
-
-    '<div class="card stats-card stats-attendance stats-att-red"><span class="stats-eyebrow">주일 출석</span>' +
-      '<h3>' + y + '년 주일 출석</h3>' +
-      '<h4 class="stats-subhead">52주 개인별 출석현황</h4>' +
-      '<div id="attPeople"></div>' +
-      '<h4 class="stats-subhead">52주 주별 출석인원</h4>' +
-      '<table class="plain"><thead><tr><th>주차</th><th>주일 날짜</th><th class="num">출석인원</th></tr></thead><tbody>' +
-      weeklyRows + '</tbody></table>' +
-      '<h4 class="stats-subhead">' + (y === thisYear ? '올해 평균출석' : y + '년 평균출석') + '</h4>' +
-      '<div class="stats-tiles"><div class="stats-tile"><div class="t-label">' +
-        (y === thisYear ? '올해 평균출석' : y + '년 평균출석') + '</div>' +
-        '<div class="t-value">' + (att.dates.length ? att.average.toFixed(1) + '명' : '0명') + '</div>' +
-        '<div class="t-sub">출석 기록이 있는 주일 ' + att.dates.length + '주 · 모두 합쳐 ' +
-        att.total + '명 ÷ ' + att.dates.length + '주</div></div></div></div>' +
-
-    '<div class="stats-section-head receipt"><div><h3>기부금 영수증</h3>' +
-      '<p>' + y + '년 기부금 신청한 사람 목록 · 수정하고 인쇄할 수 있습니다</p></div>' +
-      '<button type="button" class="btn" id="printReceiptStatsBtn">🖨 ' + y + '년 기부금 영수증 목록 인쇄</button></div>' +
-
+    : '<div class="empty">' + y + '년 기부금 신청한 사람이 없습니다.<br>위 ‘기부금 영수증 끊기’ 버튼을 누르고 저장하면 이 목록에 남습니다.</div>';
+  receiptBody.innerHTML =
+    yearBar("receipt", y + '년 기부금 영수증 목록 인쇄') +
     '<div class="card stats-card stats-receipt"><span class="stats-eyebrow">기부금 신청한 사람 목록</span>' +
       '<h3>' + y + '년 기부금 신청한 사람 목록</h3>' +
       '<p class="sec-note">기부금 영수증을 신청해 저장한 분만 나옵니다. 같은 분 같은 해는 최종본 하나만 남고, 금액이 바뀌면 최종 금액으로 보입니다. 이 목록에서 바로 ‘수정하기’와 ‘인쇄하기’를 할 수 있습니다. 주민등록번호는 저장하지 않습니다.</p>' +
-      '<div class="toolbar" style="margin:0 0 12px"><button class="btn btn-primary" id="newReceiptStatsBtn" type="button">기부금 영수증 끊기</button></div>' +
+      '<div class="toolbar" style="margin:0 0 12px"><button class="btn btn-primary" id="newReceiptScreenBtn" type="button">기부금 영수증 끊기</button></div>' +
       receiptListHtml + '</div>' +
+    bottomPrint("receipt", y + '년 기부금 영수증 목록 인쇄');
 
-    '<div class="stats-print-actions">' +
-      '<button type="button" class="btn btn-primary stats-print-bottom" id="printOfferingStatsBtn2">🖨 ' + y + '년 헌금 통계 인쇄</button>' +
-      '<button type="button" class="btn btn-primary stats-print-bottom" id="printAttendanceStatsBtn2">🖨 ' + y + '년 출석 통계 인쇄</button>' +
-      '<button type="button" class="btn btn-primary stats-print-bottom" id="printReceiptStatsBtn2">🖨 ' + y + '년 기부금 영수증 목록 인쇄</button></div>';
-
-  body.querySelectorAll("[data-stats-year]").forEach(function(b){
+  document.querySelectorAll("[data-year-choice]").forEach(function(b){
     b.addEventListener("click", function(){
-      statsYear = +b.dataset.statsYear;
+      selectedYear = +b.dataset.yearChoice;
       personExpanded = false;
-      renderStats();
+      renderSplitScreens();
     });
   });
-  $("statsYearSelect").addEventListener("change", function(){
-    statsYear = +this.value;
-    personExpanded = false;
-    renderStats();
+  document.querySelectorAll(".year-select").forEach(function(sel){
+    sel.addEventListener("change", function(){
+      selectedYear = +this.value;
+      personExpanded = false;
+      renderSplitScreens();
+    });
   });
-  $("printOfferingStatsBtn").addEventListener("click", function(){ printStats("offering"); });
-  $("printOfferingStatsBtn2").addEventListener("click", function(){ printStats("offering"); });
-  $("printAttendanceStatsBtn").addEventListener("click", function(){ printStats("attendance"); });
-  $("printAttendanceStatsBtn2").addEventListener("click", function(){ printStats("attendance"); });
-  $("printReceiptStatsBtn").addEventListener("click", function(){ printStats("receipt"); });
-  $("printReceiptStatsBtn2").addEventListener("click", function(){ printStats("receipt"); });
-  $("newReceiptStatsBtn").addEventListener("click", function(){ openReceiptChooser(y); });
-  body.querySelectorAll("[data-stats-receipt-edit]").forEach(function(b){
-    b.addEventListener("click", function(){ openEditSavedReceipt(b.dataset.statsReceiptEdit); });
+  document.querySelectorAll("[data-print-kind]").forEach(function(b){
+    b.addEventListener("click", function(){ printYearScreen(b.dataset.printKind); });
   });
-  body.querySelectorAll("[data-stats-receipt-print]").forEach(function(b){
-    b.addEventListener("click", function(){ openSavedReceipt(b.dataset.statsReceiptPrint); });
+  $("newReceiptScreenBtn").addEventListener("click", function(){ openReceiptChooser(y); });
+  receiptBody.querySelectorAll("[data-receipt-edit]").forEach(function(b){
+    b.addEventListener("click", function(){ openEditSavedReceipt(b.dataset.receiptEdit); });
+  });
+  receiptBody.querySelectorAll("[data-receipt-print]").forEach(function(b){
+    b.addEventListener("click", function(){ openSavedReceipt(b.dataset.receiptPrint); });
   });
   renderPersonList();
   renderAttendancePeople();
@@ -1952,16 +1920,16 @@ function renderPersonList(){
   var people = personCache;
   var peopleTotal = people.reduce(function(sum,p){ return sum + p.total; }, 0);
   var peopleCount = people.reduce(function(sum,p){ return sum + p.count; }, 0);
-  var issuedCount = people.filter(function(p){ return receiptsForPerson(p, statsYear).length; }).length;
+  var issuedCount = people.filter(function(p){ return receiptsForPerson(p, selectedYear).length; }).length;
   $("personStats").innerHTML =
-    '<p class="sec-note" style="margin-bottom:8px">' + statsYear + '년 성도 ' + people.length + '명 전원 · 모두 합쳐 <b>' + won(peopleTotal) + '</b> (' + peopleCount + '회)<br>' +
+    '<p class="sec-note" style="margin-bottom:8px">' + selectedYear + '년 성도 ' + people.length + '명 전원 · 모두 합쳐 <b>' + won(peopleTotal) + '</b> (' + peopleCount + '회)<br>' +
     '<b style="color:#145C2B">✓ 영수증 끊어 준 분 ' + issuedCount + '명</b> · 아직 안 끊어 준 분 ' + (people.length - issuedCount) + '명</p>' +
     (people.length ?
     '<table class="plain"><thead><tr><th>이름</th><th class="num">횟수</th>' +
     '<th class="num">한 해 합계</th><th></th></tr></thead><tbody>' +
     people.map(function(p){
       var idx = personCache.indexOf(p);
-      var issued = receiptsForPerson(p, statsYear);
+      var issued = receiptsForPerson(p, selectedYear);
       var issuedBadge = issued.length ?
         ' <span class="badge badge-receipt">✓ 영수증 끊어 줌 · ' + fmtDateShort(issued[0].issuedAt) + ' · 최종 ' + won(issued[0].amount) + '</span>' : '';
       return '<tr' + (issued.length ? ' class="receipt-issued-row"' : '') + '><td><button type="button" data-person="' + idx + '" style="background:none;border:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + esc(p.name) + '</button>' +
@@ -1976,10 +1944,10 @@ function renderPersonList(){
     '</tbody></table>'
     : '<div class="empty">등록된 성도가 없습니다.</div>');
   $("personStats").querySelectorAll("[data-person]").forEach(function(b){
-    b.addEventListener("click", function(){ openPersonOfferings(personCache[+b.dataset.person], statsYear); });
+    b.addEventListener("click", function(){ openPersonOfferings(personCache[+b.dataset.person], selectedYear); });
   });
   $("personStats").querySelectorAll("[data-cert]").forEach(function(b){
-    b.addEventListener("click", function(){ openDonationReceipt(personCache[+b.dataset.cert], statsYear, +b.dataset.cert); });
+    b.addEventListener("click", function(){ openDonationReceipt(personCache[+b.dataset.cert], selectedYear, +b.dataset.cert); });
   });
 }
 function openMemberOfferings(m){
@@ -2412,7 +2380,7 @@ function openGuide(){
     guideStep(2, "성도 등록하기",
       "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 홈에 생일이 나타납니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 교육부(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 전체·소그룹별·구역별·직분별·교육부별·상태별로 나눠 볼 수 있고 항목마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
-      "‘헌금’ 탭에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 교적 탭에서 성도 이름을 누르면 그 성도의 심방기록이 열려 적을 수 있고 기록이 쌓입니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다.") +
+      "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 교적 탭에서 성도 이름을 누르면 그 성도의 심방기록이 열려 적을 수 있고 기록이 쌓입니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
       "자료는 기기에서 비밀번호로 암호화한 뒤 서버에 저장되며, 서버에는 암호문만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 잊으면 가입 때 받은 복구 코드로 새 비밀번호를 받을 수 있습니다. 복구 코드까지 잊으면 자료를 찾을 수 없으니, 비밀번호와 복구 코드를 카톡 ‘나에게 보내기’에 보관해 주세요. 예전에 가입한 교회는 ‘설정 · 백업’의 ‘복구 코드 연결하기’를 한 번 눌러 복구 코드를 연결해 주세요. ‘설정 · 백업’에서 백업 파일도 가끔 내려받아 보관해 주세요. 백업 파일과 복사한 백업 내용은 교적·헌금 자료가 그대로 들어 있으니, 본인이 보관하는 곳에만 두세요. 다른 사람에게 보내지 마세요.") +
     guideStep(5, "잘못 적었을 때 고치기",
@@ -3334,15 +3302,16 @@ function printMonth(){
     (summary ? '<p style="margin-top:14px">' + summary + "</p>" : "") +
     '<p class="p-total">합계 ' + won(total) + "</p>");
 }
-/* 통계 인쇄: 헌금 통계, 출석 통계, 기부금 영수증 목록을 따로 인쇄합니다. 누르는 버튼·고르는 칸은 뺍니다. */
-function printStats(kind){
+/* 출석 통계, 헌금 통계, 기부금 영수증 목록을 따로 인쇄합니다. 누르는 버튼·고르는 칸은 뺍니다. */
+function printYearScreen(kind){
   var isAttendance = kind === "attendance";
   var isReceipt = kind === "receipt";
   var keepPerson = personExpanded;
-  var printYear = statsYear;
+  var printYear = selectedYear;
   personExpanded = true;
-  renderStats();
-  var cards = document.querySelectorAll("#panel-stats " +
+  renderSplitScreens();
+  var panelId = isReceipt ? "panel-receipts" : isAttendance ? "panel-attendance-stats" : "panel-offering-stats";
+  var cards = document.querySelectorAll("#" + panelId + " " +
     (isReceipt ? ".stats-receipt" : isAttendance ? ".stats-attendance" : ".stats-offering"));
   var body = "";
   cards.forEach(function(card){
@@ -3364,7 +3333,7 @@ function printStats(kind){
     body += clone.outerHTML;
   });
   personExpanded = keepPerson;
-  renderStats();
+  renderSplitScreens();
   showPrint("<h1>" + esc(churchLabel()) + " " + printYear + "년 " +
     (isReceipt ? "기부금 영수증 신청한 사람 목록" : isAttendance ? "출석 통계" : "헌금 통계") + "</h1>" +
     '<p class="p-sub">' + fmtDate(todayStr()) + " 인쇄</p>" +
@@ -3411,7 +3380,7 @@ function openDonationReceipt(person, year, idx){
       '<input type="text" id="rcptAddr" value="' + esc(member ? (member.address || "") : "") + '" placeholder="기부자 주소" autocomplete="off" /></div>' +
     (alreadyIssued.length ?
       '<div class="warn-box"><b>이미 끊어 준 영수증이 있습니다.</b> ' + esc(person.name) + '님 ' + year + '년 영수증을 ' +
-      fmtDate(alreadyIssued[0].issuedAt) + '에 끊어 줬습니다(일련번호 ' + esc(alreadyIssued[0].serial || "") + '). 다시 저장하면 새 영수증을 또 만들지 않고, 마지막 내용으로 바꿔 최종본 하나만 남습니다. 저장된 영수증은 헌금 기록 아래 ‘기부금 신청한 사람 목록’에서 수정하고 인쇄할 수 있습니다.</div>' : '') +
+      fmtDate(alreadyIssued[0].issuedAt) + '에 끊어 줬습니다(일련번호 ' + esc(alreadyIssued[0].serial || "") + '). 다시 저장하면 새 영수증을 또 만들지 않고, 마지막 내용으로 바꿔 최종본 하나만 남습니다. 저장된 영수증은 ‘기부금 영수증’ 화면의 신청한 사람 목록에서 수정하고 인쇄할 수 있습니다.</div>' : '') +
     ((!info.bizNo || !info.address) ?
       '<div class="warn-box">교회 사업자등록번호·주소가 비어 있습니다. ‘설정 · 백업’에서 한 번 적어 두면 영수증에 자동으로 들어갑니다. 지금은 비워 둔 채 인쇄해 손으로 적어도 됩니다.</div>' : '') +
     '<div class="privacy-box"><b class="privacy-title">알아 두세요</b>홈택스 전자기부금영수증으로 이미 발급한 분은 종이 영수증을 또 끊으면 안 됩니다. 종이로 발급하면 기부자별 발급명세를 5년간 보관해야 합니다. 성도가 연말정산에 낼 때는 영수증과 함께 소속 총회·중앙회 등록을 증명하는 서류가 필요할 수 있습니다.</div>' +
@@ -3423,7 +3392,7 @@ function openDonationReceipt(person, year, idx){
     var addr = $("rcptAddr").value.trim();
     saveDonationReceipt(person, year, addr);
     closeSheet();
-    toast(person.name + "님 " + year + "년 기부금 영수증을 저장했습니다. 헌금 기록 아래 ‘기부금 신청한 사람 목록’에서 수정하고 인쇄할 수 있습니다.");
+    toast(person.name + "님 " + year + "년 기부금 영수증을 저장했습니다. ‘기부금 영수증’ 화면의 신청한 사람 목록에서 수정하고 인쇄할 수 있습니다.");
   });
   $("rcptPrint").addEventListener("click", function(){
     var rrn = $("rcptRrn").value.trim(), addr = $("rcptAddr").value.trim();
@@ -3448,7 +3417,7 @@ function receiptFormSnapshot(person, year, addr){
 }
 function saveDonationReceipt(person, year, addr){
   var record = recordDonationReceipt(person, year, receiptFormSnapshot(person, year, addr));
-  renderStats();
+  renderSplitScreens();
   return record;
 }
 /* 저장된 영수증을 같은 양식으로 그립니다. rrn은 처음 인쇄할 때만 쓰는 값이라 저장되지 않습니다. */
@@ -3606,7 +3575,7 @@ function openEditSavedReceipt(id){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(values.issuedAt)){ toast("발급일을 골라 주세요."); $("editRcptIssuedAt").focus(); return null; }
     if(!(values.amount > 0)){ toast("헌금 금액을 1원 이상 적어 주세요."); return null; }
     var saved = updateSavedReceipt(record, values);
-    renderStats();
+    renderSplitScreens();
     return saved;
   }
   $("editRcptCancel").addEventListener("click", closeSheet);
@@ -4183,7 +4152,7 @@ function renderHeader(){
   document.title = state.churchName.trim() ? churchLabel() + " 목회수첩" : "목회수첩";
 }
 function renderAll(){
-  renderHeader(); renderHome(); renderMembers(); renderOfferings(); renderStats();
+  renderHeader(); renderHome(); renderMembers(); renderOfferings(); renderSplitScreens();
 }
 $("guideBtn").addEventListener("click", openGuide);
 $("settingsBtn").addEventListener("click", openSettings);
@@ -4193,14 +4162,13 @@ $("addMemberBtn").addEventListener("click", function(){ openMemberForm(null); })
 $("addOfferingBtn").addEventListener("click", function(){ openOfferingForm(null); });
 $("printMembersBtn").addEventListener("click", printMembers);
 $("printMonthBtn").addEventListener("click", printMonth);
-$("newReceiptBtn").addEventListener("click", function(){ openReceiptChooser(new Date().getFullYear()); });
 
 renderAll();
 initSync();
-/* 앱을 다시 열거나 뒤로 돌아와도 통계는 올해로 돌아옵니다. */
+/* 앱을 다시 열거나 뒤로 돌아와도 연도가 있는 화면은 올해로 돌아옵니다. */
 window.addEventListener("pageshow", function(){
-  resetStatsToThisYear();
-  if(curTab === "stats") renderStats();
+  resetYearToThisYear();
+  if(YEAR_TABS.indexOf(curTab) !== -1) renderSplitScreens();
 });
 </script>
 <div style="text-align:center;padding:28px 20px 44px"><a href="https://pastor-app-box.vercel.app/" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#2E2118;color:#FAF3E3;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 24px rgba(43,38,32,.25)">← Pastor 앱 box로 돌아가기</a></div>
