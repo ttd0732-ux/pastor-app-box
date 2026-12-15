@@ -1744,11 +1744,12 @@ function renderWeeklyLedger(){
       '<input type="number" id="ledgerAmount" min="0" step="1" inputmode="numeric" value="' + esc(keep.ledgerAmount || "") + '" placeholder="0" /></div>' +
       '<button type="button" class="btn btn-primary" id="addLedgerBtn">적기</button>' +
     '</div>';
-  rows.forEach(function(r){
-    var isEmptyWeek = !r.offerings.length && !r.entries.length && r.start !== weekStartStr(todayStr());
-    html += isEmptyWeek
+  rows.forEach(function(r, idx){
+    /* 최근 한 주만 다 보이고, 그 이전 주는 감춰 두었다가 누르면 나옵니다. */
+    var isCollapsedWeek = idx > 0;
+    html += isCollapsedWeek
       ? '<details style="border-top:1px solid var(--line-soft);margin-top:14px;padding-top:12px"><summary style="font-weight:800;cursor:pointer">' +
-        r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 총금액·이월금 ' + won(r.after) + '</summary>'
+        r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 총금액·이월금 ' + won(r.after) + ' · 눌러서 보기</summary>'
       : '<section style="border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px">' +
         '<h4 style="margin:0;font-size:18px">' + r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
     html +=
@@ -1782,7 +1783,7 @@ function renderWeeklyLedger(){
         html += '<p class="sec-note" style="margin:8px 0 0">이 주에는 ' + (isOut ? '지출' : '헌금 말고 다른 수입') + ' 기록이 없습니다.</p>';
       }
     });
-    html += isEmptyWeek ? '</details>' : '</section>';
+    html += isCollapsedWeek ? '</details>' : '</section>';
   });
   html += '</div>';
   box.innerHTML = html;
