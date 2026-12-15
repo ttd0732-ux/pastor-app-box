@@ -511,70 +511,70 @@
   <!-- 통계 -->
   <section class="panel" id="panel-stats" role="tabpanel">
     <h2 class="sec">통계 · 인쇄</h2>
-    <p class="sec-note">위에서부터 전체 현황, 연도별, 달별, 종류별, 성도별, 출석 현황 순서로 모아 봅니다. 연도를 고르면 그 해 기준으로 바뀝니다.</p>
+    <p class="sec-note">헌금 합계를 한눈에 봅니다. 위에서 해를 고르면 아래 숫자가 모두 그 해 것으로 바뀝니다.</p>
     <div class="year-bar">
-      <label for="statsYear" style="font-weight:700">연도</label>
+      <label for="statsYear" style="font-weight:700">몇 년 것을 볼까요?</label>
       <select id="statsYear"></select>
       <span class="money" id="yearTotal" style="font-size:18px"></span>
     </div>
 
     <div class="card stats-card">
-      <p class="stats-eyebrow">1 · 전체 헌금 현황</p>
-      <h3>교회 전체 헌금 현황</h3>
-      <p class="sec-note" style="margin-bottom:0">고른 해와 전체 기간, 이번 달 교회 전체 헌금을 큰 숫자로 한눈에 봅니다.</p>
+      <p class="stats-eyebrow">1 · 헌금 합계 한눈에</p>
+      <h3>헌금 합계 한눈에 보기</h3>
+      <p class="sec-note" style="margin-bottom:0">고른 해 합계, 지금까지 모든 해 합계, 이번 달 합계를 큰 숫자로 봅니다.</p>
       <div id="churchTotalStats"></div>
     </div>
 
     <div class="card stats-card">
-      <p class="stats-eyebrow">2 · 연도별 항목</p>
-      <h3>연도별 헌금</h3>
-      <p class="sec-note" style="margin-bottom:8px">해마다 헌금 총합계입니다. 연도를 누르면 그 해 통계로 바뀝니다.</p>
+      <p class="stats-eyebrow">2 · 해마다 합계</p>
+      <h3>해마다 헌금 합계</h3>
+      <p class="sec-note" style="margin-bottom:8px">해마다 얼마인지 봅니다. 해를 누르면 아래 숫자가 그 해 것으로 바뀝니다.</p>
       <div id="yearCompare"></div>
     </div>
 
     <div class="card stats-card">
-      <p class="stats-eyebrow">3 · 달별 헌금</p>
-      <h3 id="monthStatsTitle">달별 헌금</h3>
-      <p class="sec-note" style="margin-bottom:8px">1월부터 12월까지 달마다 교회 전체 헌금 합계입니다.</p>
+      <p class="stats-eyebrow">3 · 달마다 헌금</p>
+      <h3 id="monthStatsTitle">달마다 헌금</h3>
+      <p class="sec-note" style="margin-bottom:8px">1월부터 12월까지 달마다 얼마인지 봅니다.</p>
       <div id="monthStats"></div>
     </div>
 
     <div class="card stats-card">
-      <p class="stats-eyebrow">4 · 종류별 합계</p>
-      <h3 id="typeStatsTitle">종류별 합계</h3>
-      <p class="sec-note" style="margin-bottom:8px">고른 해 헌금을 종류마다 모은 합계입니다.</p>
+      <p class="stats-eyebrow">4 · 헌금 종류마다 합계</p>
+      <h3 id="typeStatsTitle">헌금 종류마다 합계</h3>
+      <p class="sec-note" style="margin-bottom:8px">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다.</p>
       <div id="typeStats"></div>
     </div>
 
     <div class="card stats-card">
-      <p class="stats-eyebrow">5 · 월별 합계</p>
+      <p class="stats-eyebrow">5 · 한 달만 골라 보기</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-        <h3 id="statsMonthTitle" style="margin:0">월별 합계</h3>
+        <h3 id="statsMonthTitle" style="margin:0">한 달만 골라 보기</h3>
         <span style="display:flex;gap:8px;align-items:center">
-          <label for="statsMonth" style="font-weight:700">달 선택</label>
+          <label for="statsMonth" style="font-weight:700">달 고르기</label>
           <input type="month" id="statsMonth">
         </span>
       </div>
-      <p class="sec-note" style="margin:6px 0 0">달을 고르면 그 달 종류별 합계와 교회 전체 합계가 나옵니다.</p>
+      <p class="sec-note" style="margin:6px 0 0">달을 고르면 그 달 헌금을 종류마다 볼 수 있습니다.</p>
       <div id="statsMonthType" style="margin-top:10px"></div>
     </div>
 
     <div class="card stats-card">
-      <p class="stats-eyebrow">6 · 성도별 합계</p>
-      <h3 id="personStatsTitle">성도별 연간 합계</h3>
-      <p class="sec-note" style="margin-bottom:8px">이름을 누르면 그 성도님의 헌금 내역 목록이 열립니다. 이름 아래에는 종류별 내역도 함께 나옵니다.</p>
+      <p class="stats-eyebrow">6 · 성도마다 합계</p>
+      <h3 id="personStatsTitle">성도마다 한 해 합계</h3>
+      <p class="sec-note" style="margin-bottom:8px">이름을 누르면 그 성도님이 낸 헌금이 종류마다 나옵니다.</p>
       <p class="sec-note" style="margin-bottom:8px">연말에 성도님께 드릴 헌금 확인서를 여기서 인쇄할 수 있습니다.</p>
       <div id="personStats"></div>
     </div>
 
     <div class="card stats-card">
-      <p class="stats-eyebrow">7 · 출석 현황</p>
-      <h3 id="attendanceTitle">주일 출석 현황</h3>
+      <p class="stats-eyebrow">7 · 주일 출석</p>
+      <h3 id="attendanceTitle">주일 출석</h3>
       <p class="sec-note" style="margin-bottom:0">헌금을 기록할 때 표시한 주일 출석을 모아 봅니다.</p>
       <div id="attendanceStats"></div>
-      <h4 class="stats-subhead">성도별 출석 횟수</h4>
+      <h4 class="stats-subhead">성도마다 몇 번 왔는지</h4>
       <div id="attendancePeople"></div>
-      <h4 class="stats-subhead" id="attendanceRecentTitle">최근 주일 출석 명단</h4>
+      <h4 class="stats-subhead" id="attendanceRecentTitle">최근 주일에 온 분들</h4>
       <div id="attendanceRecent"></div>
     </div>
   </section>
@@ -1196,7 +1196,7 @@ function renderStats(){
 
   var list = yearOfferings(statsYear);
   var total = list.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
-  $("yearTotal").textContent = statsYear + "년 총합계 " + won(total);
+  $("yearTotal").textContent = statsYear + "년 모두 합쳐 " + won(total);
   /* 교회 전체 헌금 합산: 고른 해 · 전체 기간 · 이번 달 */
   var churchAllTotal = state.offerings.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
   var nowMonth = thisMonthStr();
@@ -1209,16 +1209,16 @@ function renderStats(){
       '<div class="t-sub">' + count + '건 기록</div></div>';
   }
   $("churchTotalStats").innerHTML = '<div class="stats-tiles">' +
-    churchTile(statsYear + "년 교회 전체 합계", total, list.length) +
-    churchTile("전체 기간 교회 전체 합계", churchAllTotal, state.offerings.length) +
-    churchTile("이번 달 " + (+nmp[1]) + "월 교회 전체 합계", nowMonthTotal, nowMonthList.length) +
+    churchTile(statsYear + "년 합계", total, list.length) +
+    churchTile("지금까지 모든 해 합계", churchAllTotal, state.offerings.length) +
+    churchTile("이번 달 " + (+nmp[1]) + "월 합계", nowMonthTotal, nowMonthList.length) +
     '</div>';
-  $("personStatsTitle").textContent = statsYear + "년 성도별 합계";
+  $("personStatsTitle").textContent = statsYear + "년 성도마다 합계";
 
   /* 이 달 종류별 */
   if(!$("statsMonth").value) $("statsMonth").value = statsMonth;
   var mp = statsMonth.split("-");
-  $("statsMonthTitle").textContent = (+mp[0]) + "년 " + (+mp[1]) + "월 월별 합계";
+  $("statsMonthTitle").textContent = (+mp[0]) + "년 " + (+mp[1]) + "월 헌금";
   var mList = monthOfferings(statsMonth);
   var mByType = {};
   mList.forEach(function(o){ mByType[o.type] = (mByType[o.type] || 0) + (+o.amount || 0); });
@@ -1229,11 +1229,11 @@ function renderStats(){
     return '<div class="bar-row"><span class="blabel">' + esc(t) + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/mMax*100) + '%"></div></div>' +
       '<span class="money">' + won(v) + '</span></div>';
-  }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + (+mp[0]) + '년 ' + (+mp[1]) + '월 교회 전체 합계</b></span><span></span><span class="money"><b>' + won(mTotal) + '</b></span></div>' +
+  }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + (+mp[0]) + '년 ' + (+mp[1]) + '월 모두 합쳐</b></span><span></span><span class="money"><b>' + won(mTotal) + '</b></span></div>' +
     (mTotal ? '' : '<div class="empty" style="padding:18px 4px">이 달의 헌금 기록이 없습니다.</div>');
 
   /* 올해 종류별 */
-  $("typeStatsTitle").textContent = statsYear + "년 종류별 합계";
+  $("typeStatsTitle").textContent = statsYear + "년 헌금 종류마다 합계";
   var byType = {};
   list.forEach(function(o){ byType[o.type] = (byType[o.type] || 0) + (+o.amount || 0); });
   var maxType = Math.max.apply(null, OFFER_TYPES.map(function(t){ return byType[t] || 0; }).concat([1]));
@@ -1242,7 +1242,7 @@ function renderStats(){
     return '<div class="bar-row"><span class="blabel">' + esc(t) + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/maxType*100) + '%"></div></div>' +
       '<span class="money">' + won(v) + '</span></div>';
-  }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 교회 전체 합계</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>' +
+  }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 모두 합쳐</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>' +
     (total ? '' : '<div class="empty" style="padding:18px 4px">이 해의 헌금 기록이 없습니다.</div>');
 
   /* 연도별 비교: 해마다 총합계 */
@@ -1271,16 +1271,16 @@ function renderStats(){
   for(var i=0;i<12;i++) byMonth.push(0);
   list.forEach(function(o){ byMonth[+o.date.slice(5,7)-1] += (+o.amount || 0); });
   var maxMonth = Math.max.apply(null, byMonth.concat([1]));
-  $("monthStatsTitle").textContent = statsYear + "년 달별 헌금";
+  $("monthStatsTitle").textContent = statsYear + "년 달마다 헌금";
   $("monthStats").innerHTML = byMonth.map(function(v, i){
     return '<div class="bar-row"><span class="blabel">' + (i+1) + '월</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/maxMonth*100) + '%"></div></div>' +
       '<span class="money">' + won(v) + '</span></div>';
-  }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 교회 전체 합계</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>' +
+  }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 모두 합쳐</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>' +
     (total ? '' : '<div class="empty" style="padding:18px 4px">이 해의 헌금 기록이 없습니다.</div>');
 
   /* 출석 현황: 고른 해 날짜별 인원 추이 · 성도별 횟수 · 최근 주일 명단 */
-  $("attendanceTitle").textContent = statsYear + "년 주일 출석 현황";
+  $("attendanceTitle").textContent = statsYear + "년 주일 출석";
   var attYear = attendanceList().filter(function(a){ return (a.date||"").slice(0,4) === String(statsYear); });
   var attByDate = {}, attByPerson = {};
   attYear.forEach(function(a){
@@ -1300,11 +1300,11 @@ function renderStats(){
   var attMax = Math.max.apply(null, attCounts.concat([1]));
   $("attendanceStats").innerHTML =
     '<div class="stats-tiles">' +
-    '<div class="stats-tile"><div class="t-label">' + statsYear + '년 출석한 주일</div><div class="t-value">' + attDates.length + '회</div><div class="t-sub">출석 표시가 있는 날짜</div></div>' +
-    '<div class="stats-tile"><div class="t-label">한 주일 평균 출석</div><div class="t-value">' + attAvg + '명</div><div class="t-sub">연인원 ' + attTotalPeople + '명</div></div>' +
-    '<div class="stats-tile"><div class="t-label">가장 많이 출석한 주일</div><div class="t-value">' + (attDates.length ? Math.max.apply(null, attCounts) : 0) + '명</div><div class="t-sub">' + statsYear + '년 기준</div></div>' +
+    '<div class="stats-tile"><div class="t-label">' + statsYear + '년에 출석 표시한 주일</div><div class="t-value">' + attDates.length + '회</div><div class="t-sub">출석한 분이 있던 날 수</div></div>' +
+    '<div class="stats-tile"><div class="t-label">주일마다 평균 몇 명</div><div class="t-value">' + attAvg + '명</div><div class="t-sub">모두 합쳐 ' + attTotalPeople + '명</div></div>' +
+    '<div class="stats-tile"><div class="t-label">가장 많이 출석한 주일</div><div class="t-value">' + (attDates.length ? Math.max.apply(null, attCounts) : 0) + '명</div><div class="t-sub">' + statsYear + '년 중에서</div></div>' +
     '</div>' +
-    '<h4 class="stats-subhead">' + statsYear + '년 날짜별 출석 인원</h4>' +
+    '<h4 class="stats-subhead">' + statsYear + '년 날짜마다 몇 명 왔는지</h4>' +
     (attDates.length ? attDates.map(function(d){
       var c = Object.keys(attByDate[d]).length;
       return '<div class="bar-row"><span class="blabel">' + fmtDate(d) + '</span>' +
@@ -1344,7 +1344,7 @@ function renderStats(){
     return attAllByDate[recentSunday][k];
   }).sort(function(a,b){ return a.localeCompare(b, "ko"); }) : [];
   $("attendanceRecentTitle").textContent = recentSunday ?
-    "최근 주일 출석 명단 · " + fmtDate(recentSunday) + " (" + recentNames.length + "명)" : "최근 주일 출석 명단";
+    "최근 주일에 온 분들 · " + fmtDate(recentSunday) + " (" + recentNames.length + "명)" : "최근 주일에 온 분들";
   $("attendanceRecent").innerHTML = recentNames.length ?
     '<div class="attend-names">' + recentNames.map(function(nm){
       return '<span class="attend-name">' + esc(nm) + '</span>';
@@ -1355,7 +1355,7 @@ function renderStats(){
   var people = personTotals(statsYear);
   $("personStats").innerHTML = people.length ?
     '<table class="plain"><thead><tr><th>이름</th><th class="num">횟수</th>' +
-    '<th class="num">연간 합계</th><th></th></tr></thead><tbody>' +
+    '<th class="num">한 해 합계</th><th></th></tr></thead><tbody>' +
     people.map(function(p, idx){
       var detail = OFFER_TYPES.filter(function(t){ return (p.byType[t] || 0) > 0; })
         .map(function(t){ return esc(t) + ' ' + won(p.byType[t]); }).join(' · ');
@@ -1414,11 +1414,11 @@ function openPersonOfferings(p, y){
     '<label style="font-weight:800">해 고르기 <select id="personYear" style="font:inherit;font-weight:800;padding:8px 10px;border:1px solid #D6DBE3;border-radius:10px;background:#fff">' + yearOpts + '</select></label>' +
     '<span style="color:var(--ink-soft)">' + y + '년 · ' + list.length + '건</span></div>' +
     '<div style="text-align:center;background:#F2F5FB;border:2px solid #C7CEDA;border-radius:16px;padding:16px;margin:10px 0 16px">' +
-    '<div style="font-weight:800;color:#2F5FE8">' + y + '년 한 해 동안 낸 헌금 총합계</div>' +
+    '<div style="font-weight:800;color:#2F5FE8">' + y + '년 한 해 동안 낸 헌금 모두 합쳐</div>' +
     '<div style="font-size:34px;font-weight:900;line-height:1.25">' + won(total) + '</div></div>' +
     sections +
     '<div style="text-align:center;background:#2E2118;color:#FAF3E3;border-radius:16px;padding:16px;margin-top:4px">' +
-    '<div style="font-weight:800">' + esc(p.name) + '님 ' + y + '년 헌금 총합계</div>' +
+    '<div style="font-weight:800">' + esc(p.name) + '님 ' + y + '년 헌금 모두 합쳐</div>' +
     '<div style="font-size:30px;font-weight:900;line-height:1.3">' + won(total) + '</div></div>' +
     '<div class="sheet-actions"><button type="button" class="btn btn-primary" id="personClose">닫기</button></div>');
   $("personYear").addEventListener("change", function(){ openPersonOfferings(p, +this.value); });
@@ -1729,7 +1729,7 @@ function openGuide(){
     guideStep(2, "성도 등록하기",
       "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 홈에 생일이 나타납니다. 음력 생일이면 옆에서 ‘음력’을 고르세요.") +
     guideStep(3, "헌금 기록하기",
-      "‘헌금’ 탭에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금을 기록할 때 ‘주일 출석’을 눌러 표시하면 성도 카드에 출석 횟수와 최근 출석 날짜가 쌓입니다. 교적 탭에서 성도 이름을 누르면 그 성도의 심방기록이 열려 적을 수 있고 기록이 쌓입니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류별 내역과 합계, 한 해 총합계가 나옵니다.") +
+      "‘헌금’ 탭에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금을 기록할 때 ‘주일 출석’을 눌러 표시하면 성도 카드에 출석 횟수와 최근 출석 날짜가 쌓입니다. 교적 탭에서 성도 이름을 누르면 그 성도의 심방기록이 열려 적을 수 있고 기록이 쌓입니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
       "자료는 서버에 저장되며 비밀번호를 아는 사람만 볼 수 있습니다. 비밀번호를 잊으면 가입 때 받은 복구 코드로 새 비밀번호를 받을 수 있습니다. 복구 코드까지 잊으면 자료를 찾을 수 없으니, 비밀번호와 복구 코드를 카톡 ‘나에게 보내기’에 보관해 주세요. ‘설정 · 백업’에서 백업 파일도 가끔 내려받아 보관해 주세요. 백업 파일과 복사한 백업 내용은 교적·헌금 자료가 그대로 들어 있으니, 본인이 보관하는 곳에만 두세요. 다른 사람에게 보내지 마세요.") +
     guideStep(5, "잘못 적었을 때 고치기",
