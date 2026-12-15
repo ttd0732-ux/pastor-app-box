@@ -3046,7 +3046,7 @@ function openGuide(){
   openSheet(
     '<h3>처음 쓰시는 분께</h3>' +
     '<p class="sheet-note">다섯 단계만 알면 됩니다. 처음 한 번만 비밀번호를 눌러 들어가면, 다음부터 이 기기에서는 비밀번호 없이 그냥 들어갑니다. 다른 기기에서는 처음 한 번 비밀번호가 필요합니다.</p>' +
-    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 이 기기에서 <b>잠근 뒤</b> 서버에 저장됩니다. 서버에는 잠긴 자료만 있어 내용을 볼 수 없습니다. 자동 들어가기 열쇠는 이 기기 안에만 있어 밖으로 꺼낼 수 없습니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 기기를 다른 사람과 함께 쓰시면 ‘나가기’를 눌러 자동 들어가기를 꺼 주세요.</div>' +
+    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 이 기기에서 <b>잠근 뒤</b> 서버에 저장됩니다. 서버에는 잠긴 자료만 있어 내용을 볼 수 없습니다. 자동 들어가기 정보는 이 기기 안에만 보관됩니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 기기를 다른 사람과 함께 쓰시면 ‘나가기’를 눌러 자동 들어가기를 꺼 주세요.</div>' +
     '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. ‘자료 보관’의 ‘성도 명단 파일로 가져오기’에 글·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면 자동으로 읽어 분류해 등록합니다. 파일은 이 기기 안에서만 처리하고 외부로 보내지 않습니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나, 성도 명단을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net</div>' +
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘자료 보관’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
@@ -3076,7 +3076,7 @@ function openSettings(){
   openSheet(
     '<h3>자료 보관</h3>' +
     '<p class="sheet-note">교회 이름을 정하고, 자료를 파일로 보관할 수 있습니다.</p>' +
-    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 이 기기에서 <b>잠근 뒤</b> 서버에 저장됩니다. 서버에는 잠긴 자료만 있어 내용을 볼 수 없습니다. 자동 들어가기 열쇠는 이 기기 안에만 있어 밖으로 꺼낼 수 없습니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 기기를 다른 사람과 함께 쓰시면 ‘나가기’를 눌러 자동 들어가기를 꺼 주세요.</div>' +
+    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 이 기기에서 <b>잠근 뒤</b> 서버에 저장됩니다. 서버에는 잠긴 자료만 있어 내용을 볼 수 없습니다. 자동 들어가기 정보는 이 기기 안에만 보관됩니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 기기를 다른 사람과 함께 쓰시면 ‘나가기’를 눌러 자동 들어가기를 꺼 주세요.</div>' +
     '<div class="field"><label for="sChurch">교회 이름</label>' +
       '<input type="text" id="sChurch" value="' + esc(state.churchName) + '" placeholder="예: 살아나는교회" autocomplete="off" />' +
       '<div class="hint">화면 맨 위와 인쇄물에 이 이름이 나옵니다.</div></div>' +
@@ -4446,7 +4446,7 @@ function updateLogoutBtn(){
 }
 
 /* ---------- 이 기기 자동 들어가기 ----------
-   처음 한 번 비밀번호로 들어가면, 이 기기 안에만 있는 열쇠(꺼낼 수 없는 키)로
+   처음 한 번 비밀번호로 들어가면, 이 기기 안에만 있는 열쇠로
    들어가기 정보를 잠가 보관합니다. 다음부터는 비밀번호 없이 바로 들어갑니다.
    열쇠는 이 기기 밖으로 복사할 수 없고, 서버에는 잠긴 자료만 그대로 있습니다.
    다른 기기에서는 처음 한 번 비밀번호(또는 복구 코드)가 필요합니다. */
@@ -4464,11 +4464,32 @@ function idbOp(mode, fn){
     return new Promise(function(resolve, reject){
       var tx = db.transaction("kv", mode);
       var req = fn(tx.objectStore("kv"));
-      req.onsuccess = function(){ resolve(req.result); };
+      var result;
+      req.onsuccess = function(){ result = req.result; };
       req.onerror = function(){ reject(req.error); };
-      tx.oncomplete = function(){ db.close(); };
+      /* 요청 성공이 아니라 저장이 실제로 끝난 뒤에 완료로 봅니다.
+         그래야 바로 새로고침해도 자동 들어가기 열쇠가 사라지지 않습니다. */
+      tx.oncomplete = function(){ db.close(); resolve(result); };
+      tx.onerror = function(){ db.close(); reject(tx.error); };
+      tx.onabort = function(){ db.close(); reject(tx.error || new Error("idb-abort")); };
     });
   });
+}
+var DEVICE_BACKUP_KEY = "gyojeok-device-backup-v1";
+function saveDeviceBackup(payload){
+  try{
+    localStorage.setItem(DEVICE_BACKUP_KEY,
+      b64encode(new TextEncoder().encode(JSON.stringify(payload))));
+    return true;
+  }catch(e){ return false; }
+}
+function readDeviceBackup(){
+  try{
+    var raw = localStorage.getItem(DEVICE_BACKUP_KEY);
+    if(!raw) return null;
+    var cred = JSON.parse(new TextDecoder().decode(b64decode(raw)));
+    return (cred && cred.name && cred.authSecret && cred.dekRaw) ? cred : null;
+  }catch(e){ return null; }
 }
 function enrollDevice(){
   if(!session || syncBlocked || !subtleOk()) return Promise.resolve(false);
@@ -4477,20 +4498,37 @@ function enrollDevice(){
     dekRaw: b64encode(session.dekRaw), wrapPw: session.wrapPw,
     wrapRec: session.wrapRec || null, legacyAuth: !!session.legacyAuth
   };
+  /* 예비 보관을 먼저 바로 저장합니다. 열쇠 저장이 실패하는 브라우저(카톡 안 브라우저 등)에서도
+     다음부터 비밀번호 없이 들어가기 위함입니다. 이 정보는 이 기기 안에만 둡니다. */
+  var backedUp = saveDeviceBackup(payload);
   return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
     .then(function(key){
       var iv = randBytes(12);
       return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key,
         new TextEncoder().encode(JSON.stringify(payload))).then(function(ct){
-        return idbOp("readwrite", function(store){ return store.put(key, "key"); }).then(function(){
-          return idbOp("readwrite", function(store){
-            return store.put({ iv: b64encode(iv), ct: b64encode(new Uint8Array(ct)) }, "cred");
+        var cred = { iv: b64encode(iv), ct: b64encode(new Uint8Array(ct)) };
+        /* 열쇠와 잠긴 정보를 한 번에 저장해, 반쪽만 남는 일이 없게 합니다. */
+        return deviceDb().then(function(db){
+          return new Promise(function(resolve, reject){
+            var tx = db.transaction("kv", "readwrite");
+            var store = tx.objectStore("kv");
+            store.put(key, "key");
+            store.put(cred, "cred");
+            tx.oncomplete = function(){ db.close(); resolve(); };
+            tx.onerror = function(){ db.close(); reject(tx.error); };
+            tx.onabort = function(){ db.close(); reject(tx.error || new Error("idb-abort")); };
           });
         });
       });
-    }).then(function(){ return true; }).catch(function(){ return false; });
+    }).then(function(){
+      /* 실제로 다시 읽어 확인한 뒤에야 저장됐다고 봅니다. */
+      return readDeviceCredential().then(function(cred){
+        return !!cred || backedUp;
+      });
+    }).catch(function(){ return backedUp; });
 }
 function clearDevice(){
+  try{ localStorage.removeItem(DEVICE_BACKUP_KEY); }catch(e){}
   return idbOp("readwrite", function(store){ return store.delete("cred"); })
     .then(function(){ return idbOp("readwrite", function(store){ return store.delete("key"); }); })
     .catch(function(){});
@@ -4502,10 +4540,11 @@ function readDeviceCredential(){
     idbOp("readonly", function(store){ return store.get("cred"); })
   ]).then(function(parts){
     var key = parts[0], cred = parts[1];
-    if(!key || !cred) return null;
+    if(!key || !cred) return readDeviceBackup();
     return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64decode(cred.iv) }, key, b64decode(cred.ct))
-      .then(function(buf){ return JSON.parse(new TextDecoder().decode(buf)); });
-  }).catch(function(){ return null; });
+      .then(function(buf){ return JSON.parse(new TextDecoder().decode(buf)); })
+      .catch(function(){ return readDeviceBackup(); });
+  }).catch(function(){ return readDeviceBackup(); });
 }
 function enterWithCredential(cred, data, resName){
   var dekRaw = b64decode(cred.dekRaw);
@@ -4531,24 +4570,42 @@ function enterWithCredential(cred, data, resName){
     });
 }
 function tryDeviceLogin(){
+  function offlineEntry(cred){
+    try{
+      var cached = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if(isEnvelope(cached)){
+        return enterWithCredential(cred, cached, cred.name).then(function(){
+          toast("인터넷이 안 되어 이 기기에 잠가 둔 자료로 들어왔습니다.");
+          return true;
+        }).catch(function(){ return false; });
+      }
+    }catch(e){}
+    return Promise.resolve(false);
+  }
   return readDeviceCredential().then(function(cred){
     if(!cred || !cred.name || !cred.authSecret || !cred.dekRaw) return false;
-    return rpc("gyojeok_login", { p_name: cred.name, p_pw: cred.authSecret }).then(function(res){
-      if(res && res.ok) return enterWithCredential(cred, res.data, res.name);
-      /* 비밀번호가 바뀌었거나 자료가 새로 만들어진 경우: 자동 들어가기를 끄고 비밀번호를 묻습니다. */
-      return clearDevice().then(function(){ return false; });
+    function attempt(){
+      return rpc("gyojeok_login", { p_name: cred.name, p_pw: cred.authSecret });
+    }
+    return attempt().then(function(res){
+      if(res && res.ok){
+        return enterWithCredential(cred, res.data, res.name).then(function(){
+          /* 들어올 때마다 자동 들어가기를 다시 저장해 스스로 고쳐지게 합니다. */
+          return enrollDevice().then(function(){ return true; });
+        }).catch(function(){
+          /* 자료 열쇠가 바뀐 경우에만 자동 들어가기를 끕니다. */
+          return clearDevice().then(function(){ return false; });
+        });
+      }
+      var err = (res && res.error) || "";
+      if(/비밀번호가 맞지 않습니다|가입되지 않은/.test(err)){
+        /* 비밀번호가 실제로 바뀐 경우에만 자동 들어가기를 끕니다. */
+        return clearDevice().then(function(){ return false; });
+      }
+      /* 서버·인터넷이 잠깐 안 되는 경우: 열쇠를 지우지 않고 기기 자료로 들어갑니다. */
+      return offlineEntry(cred);
     }, function(){
-      /* 인터넷이 안 되면 이 기기에 잠가 둔 최신 자료로 들어갑니다. */
-      try{
-        var cached = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-        if(isEnvelope(cached)){
-          return enterWithCredential(cred, cached, cred.name).then(function(){
-            toast("인터넷이 안 되어 이 기기에 잠가 둔 자료로 들어왔습니다.");
-            return true;
-          });
-        }
-      }catch(e){}
-      return false;
+      return offlineEntry(cred);
     });
   }).catch(function(){ return false; });
 }
@@ -4707,7 +4764,7 @@ function showLogin(){
     '<div style="text-align:center"><button id="backToLogin2" type="button" style="' + LOGIN_LINK + '">들어가기로 돌아가기</button></div>' +
     '</div>' +
 
-    '<p style="line-height:1.7;color:#6B7684;font-size:14.5px;margin:16px 0 0">자료는 이 기기에서 잠근 뒤 서버에 저장됩니다. 서버에는 잠긴 자료만 있습니다. 처음 한 번 비밀번호를 누르면 이 기기 안에만 있는 열쇠가 보관되어 다음부터 비밀번호 없이 바로 들어갑니다. 열쇠는 기기 밖으로 꺼낼 수 없습니다.</p>' +
+    '<p style="line-height:1.7;color:#6B7684;font-size:14.5px;margin:16px 0 0">자료는 이 기기에서 잠근 뒤 서버에 저장됩니다. 서버에는 잠긴 자료만 있습니다. 처음 한 번 비밀번호를 누르면 이 기기 안에만 있는 열쇠가 보관되어 다음부터 비밀번호 없이 바로 들어갑니다.</p>' +
     '</div>';
   document.body.appendChild(ov);
   if(rememberedName){
@@ -4760,11 +4817,12 @@ function showLogin(){
         return setSession(name, authSecret, got.dekRaw, got.wrapPw, got.wrapRec, false).then(function(){
           localPlainData = null; applyPlainData(got.plain, res.name || name);
           if(got.wasEnvelope) cacheEnvelope(data); else pushToServer();
-          enrollDevice();
+          return enrollDevice().then(function(){
           ov.remove();
           toast(got.wrapRec
             ? "들어왔습니다. 최신 자료를 불러왔습니다."
             : "들어왔습니다. 설정·백업에서 복구 코드를 연결해 주세요. 비밀번호를 잊으면 복구 코드로 자료를 열 수 있습니다.");
+          });
         });
       }
       /* 예전 방식 계정: 서버 확인 방식을 새 방식으로 바꾸고 새 복구 코드를 발급합니다.
@@ -4779,13 +4837,14 @@ function showLogin(){
           return encryptWith(session.dekKey, session.wrapPw, session.wrapRec, state).then(function(env){
             return rpc("gyojeok_upgrade_auth", { p_name: name, p_old_pw: pw, p_new_pw: authPw, p_new_recovery: recAuth, p_data: env }).then(function(up){
               if(up && up.ok){
-                localPlainData = null; renderAll(); cacheEnvelope(env); enrollDevice();
+                localPlainData = null; renderAll(); cacheEnvelope(env); return enrollDevice().then(function(){
                 showIssued(ov, "보안이 강화됐습니다", name, pw, newRecovery, function(){
                   ov.remove(); toast("자료를 잠가 저장했습니다.");
                 }, "예전 복구 코드는 이제 쓸 수 없습니다. 위 새 복구 코드를 보관해 주세요.");
+                });
               } else {
                 session.authSecret = pw; session.legacyAuth = true; session.wrapRec = got.wrapRec;
-                localPlainData = null; renderAll(); pushToServer(); enrollDevice(); ov.remove();
+                localPlainData = null; renderAll(); pushToServer(); return enrollDevice().then(function(){ ov.remove(); });
                 toast(got.wrapRec
                   ? "들어왔습니다. 자료를 잠가 저장했습니다."
                   : "들어왔습니다. 자료를 잠가 저장했습니다. 설정·백업에서 복구 코드를 연결해 주세요.");
@@ -4847,8 +4906,10 @@ function showLogin(){
             return rpc("gyojeok_signup", { p_name: name, p_pw: authPw, p_data: env, p_recovery: recAuth }).then(function(res){
               if(res && res.ok){
                 return setSession(name, authPw, dekRaw, wrapPw, wrapRec, false).then(function(){
-                  applyPlainData(plain, name); cacheEnvelope(env); localPlainData = null; enrollDevice();
+                  applyPlainData(plain, name); cacheEnvelope(env); localPlainData = null;
+                  return enrollDevice().then(function(){
                   showIssued(ov, "가입됐습니다", name, pw, recovery, function(){ ov.remove(); toast("이제 이 기기에서는 비밀번호 없이 바로 들어갑니다."); });
+                  });
                 });
               }
               msgEl.textContent = (res && res.error) || "가입하지 못했습니다. 다시 확인해 주세요.";
@@ -4892,8 +4953,10 @@ function showLogin(){
             return Promise.all([wrapDek(dekRaw, newPwMaster), wrapDek(dekRaw, newRecMaster)]).then(function(wraps){
               return setSession(name, newAuthPw, dekRaw, wraps[0], wraps[1], false).then(function(){
                 localPlainData = null; applyPlainData(plain, res.name || name);
-                pushToServer(); enrollDevice();
+                pushToServer();
+                return enrollDevice().then(function(){
                 showIssued(ov, "새 비밀번호가 발급됐습니다", name, newPw, newRecovery, function(){ ov.remove(); toast("들어왔습니다. 다음부터 이 기기에서는 비밀번호 없이 바로 들어갑니다."); });
+                });
               });
             });
           }
