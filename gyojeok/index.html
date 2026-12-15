@@ -562,7 +562,7 @@
 "use strict";
 /* ================= 데이터 ================= */
 var STORE_KEY = "church-register-v1";
-var ROLES = ["목사","전도사","장로","권사","안수집사","집사","성도","청년","학생","어린이","기타"];
+var ROLES = ["목사","사모","전도사","장로","권사","안수집사","집사","성도","청년","청소년","어린이","기타"];
 var STATUSES = ["출석","새가족","장기결석","전출"];
 var OFFER_TYPES = ["주일헌금","십일조","감사헌금","선교헌금","건축헌금","구제헌금","헌물","찬조","기타"];
 var VISIT_TYPES = ["가정심방","병원심방","전화심방","상담","기타"];
@@ -575,7 +575,7 @@ function load(){
       var d = JSON.parse(raw);
       return {
         churchName: d.churchName || "",
-        members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; return m; }),
+        members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; }),
         offerings: Array.isArray(d.offerings) ? d.offerings : [],
         attendance: Array.isArray(d.attendance) ? d.attendance : [],
         seenGuide: !!d.seenGuide
@@ -893,7 +893,7 @@ function statCard(label, value){
 
 /* ================= 교적 ================= */
 function renderRoleChips(){
-  var roles = ["", "목사","장로","권사","안수집사","집사","성도","청년","학생","어린이"];
+  var roles = ["", "목사","사모","장로","권사","안수집사","집사","성도","청년","청소년","어린이"];
   $("roleChips").innerHTML = roles.map(function(r){
     var label = r === "" ? "전체" : r;
     return '<button type="button" class="chip" data-role="' + esc(r) + '" aria-pressed="' +
@@ -1761,7 +1761,7 @@ function applyBackup(d){
     "건)로 바꿉니다.",
     "불러오기", function(){
       state.churchName = d.churchName || "";
-      state.members = d.members.map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; return m; });
+      state.members = d.members.map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; });
       state.offerings = d.offerings;
       state.attendance = Array.isArray(d.attendance) ? d.attendance : [];
       save(); renderAll();
@@ -1870,7 +1870,7 @@ function applyServerData(d, name){
   if(d && typeof d === "object"){
     state = {
       churchName: d.churchName || name || "",
-      members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; return m; }),
+      members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; }),
       offerings: Array.isArray(d.offerings) ? d.offerings : [],
       attendance: Array.isArray(d.attendance) ? d.attendance : [],
       seenGuide: !!d.seenGuide
