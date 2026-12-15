@@ -288,6 +288,23 @@
   .attend-sunday-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800}
   .attend-sunday .attend-names{margin-top:8px}
   .attend-year-note{color:var(--muted);font-size:13px;font-weight:700}
+  .attend-year{width:100%;display:grid;grid-template-columns:88px 1fr auto;gap:6px 14px;align-items:center;
+    text-align:left;background:rgba(255,253,248,.75);border:1px solid var(--line-soft);border-radius:18px;
+    padding:15px 17px;margin-top:10px;font:inherit;color:var(--ink);cursor:pointer}
+  .attend-year:hover{border-color:var(--accent)}
+  .attend-year.is-sel{border-color:rgba(198,40,40,.55);background:#FDECEA}
+  .attend-year .y{font-size:18px;font-weight:900;white-space:nowrap}
+  .attend-year .nums{font-size:15px;font-weight:700;color:var(--ink-soft)}
+  .attend-year .avg{font-size:16px;font-weight:900;color:#B71C1C;white-space:nowrap;text-align:right}
+  .attend-year .now{display:block;font-size:12.5px;font-weight:800;color:#B71C1C;margin-top:2px}
+  @media(max-width:640px){
+    .attend-year{grid-template-columns:80px 1fr}
+    .attend-year .avg{grid-column:2;text-align:left}
+  }
+  .attend-dates{display:flex;flex-wrap:wrap;gap:6px}
+  .attend-date{background:#FDECEA;color:#B71C1C;border:1px solid rgba(198,40,40,.35);border-radius:999px;
+    padding:4px 11px;font-size:13px;font-weight:800;white-space:nowrap}
+  .attend-date.more{background:transparent;color:var(--ink-soft);border-color:var(--line-soft)}
   .overlay{position:fixed;inset:0;background:rgba(42,33,24,.46);z-index:60;
     display:none;align-items:flex-end;justify-content:center;
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -580,8 +597,10 @@
     <div class="card stats-card">
       <p class="stats-eyebrow">7 · 주일 출석</p>
       <h3 id="attendanceTitle">주일 출석</h3>
-      <p class="sec-note" style="margin-bottom:0">헌금을 기록할 때 표시한 주일 출석을 모아 봅니다.</p>
+      <p class="sec-note" style="margin-bottom:0">헌금을 기록할 때 표시한 주일 출석을 모아 봅니다. 해가 지나도 지난 해 기록은 지워지지 않고 그대로 남아 있습니다.</p>
       <div id="attendanceEmpty"></div>
+      <h4 class="stats-subhead" id="attendanceYearsTitle">해마다 출석</h4>
+      <div id="attendanceYears"></div>
       <h4 class="stats-subhead" id="attendanceSundaysTitle">주일마다 온 분들</h4>
       <div id="attendanceSundays"></div>
       <h4 class="stats-subhead" id="attendancePeopleTitle">성도마다 몇 번 왔는지</h4>
@@ -1321,7 +1340,8 @@ function renderStats(){
   }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>' + statsYear + '년 모두 합쳐</b></span><span></span><span class="money"><b>' + won(total) + '</b></span></div>' +
     (total ? '' : '<div class="empty" style="padding:18px 4px">이 해의 헌금 기록이 없습니다.</div>');
 
-  /* 출석: 고른 해 주일마다 · 성도마다 · 최근 주일만 단순하게 (출석 표시한 것만 셈) */
+  /* 출석: 해마다 합계 · 고른 해 주일마다 · 성도마다 (출석 표시한 것만 셈).
+     해가 지나도 지난 해 기록은 지우지 않고 그대로 남겨 연도를 골라 볼 수 있다. */
   $("attendanceTitle").textContent = statsYear + "년 주일 출석";
   function buildAttendance(rows){
     var byDate = {}, byPerson = {};
@@ -1337,15 +1357,52 @@ function renderStats(){
     });
     return { byDate:byDate, byPerson:byPerson, dates:Object.keys(byDate).sort() };
   }
+  function fmtAvg(n){
+    var v = Math.round(n * 10) / 10;
+    return (v % 1 === 0 ? String(v) : v.toFixed(1)) + "명";
+  }
   var attAll = buildAttendance(attendanceList());
   var att = buildAttendance(attendanceList().filter(function(a){
     return (a.date||"").slice(0,4) === String(statsYear);
   }));
+  var hasAnyAtt = attAll.dates.length > 0;
   var hasAtt = att.dates.length > 0;
 
-  /* 기록이 없으면 안내 한 줄만 */
-  $("attendanceEmpty").innerHTML = hasAtt ? "" :
-    '<p class="sec-note" style="margin-top:12px">아직 출석 기록이 없습니다. 헌금을 기록할 때 ‘주일 출석’을 눌러 표시해 주세요.</p>';
+  /* 해마다 출석: 출석한 주일 수 · 모두 합친 인원 · 주일 평균 (지난 해도 그대로 남음) */
+  var attYearMap = {};
+  attAll.dates.forEach(function(d){
+    var y = +d.slice(0,4);
+    if(!attYearMap[y]) attYearMap[y] = { year:y, sundays:0, total:0 };
+    attYearMap[y].sundays += 1;
+    attYearMap[y].total += Object.keys(attAll.byDate[d]).length;
+  });
+  if(hasAnyAtt){
+    if(!attYearMap[statsYear]) attYearMap[statsYear] = { year:statsYear, sundays:0, total:0 };
+    var thisYearNow = new Date().getFullYear();
+    if(!attYearMap[thisYearNow]) attYearMap[thisYearNow] = { year:thisYearNow, sundays:0, total:0 };
+  }
+  var attYears = Object.keys(attYearMap).map(function(k){ return attYearMap[k]; })
+    .sort(function(a,b){ return b.year - a.year; });
+  $("attendanceYearsTitle").textContent = "해마다 출석";
+  $("attendanceYears").innerHTML = attYears.map(function(r){
+    var sel = r.year === statsYear;
+    var avg = r.sundays ? r.total / r.sundays : 0;
+    return '<button type="button" class="attend-year' + (sel ? ' is-sel' : '') + '" data-att-year="' + r.year + '">' +
+      '<span class="y">' + r.year + '년' + (sel ? '<span class="now">지금 보는 해</span>' : '') + '</span>' +
+      '<span class="nums">출석한 주일 <b>' + r.sundays + '번</b> · 모두 합쳐 <b>' + r.total + '명</b></span>' +
+      '<span class="avg">주일 평균 ' + fmtAvg(avg) + '</span></button>';
+  }).join("");
+  $("attendanceYears").querySelectorAll("[data-att-year]").forEach(function(b){
+    b.addEventListener("click", function(){ statsYear = +b.dataset.attYear; renderStats(); });
+  });
+
+  /* 기록이 아예 없으면 안내 한 줄만, 고른 해만 비었으면 지난 해가 남아 있음을 알림 */
+  $("attendanceEmpty").innerHTML = !hasAnyAtt ?
+    '<p class="sec-note" style="margin-top:12px">아직 출석 기록이 없습니다. 헌금을 기록할 때 ‘주일 출석’을 눌러 표시해 주세요.</p>' :
+    (!hasAtt ? '<p class="sec-note" style="margin-top:12px">' + statsYear + '년 출석 기록은 아직 없습니다. 지난 해 기록은 위에 그대로 남아 있습니다. 해를 눌러 지난 해 출석을 볼 수 있습니다.</p>' : "");
+  ["attendanceYearsTitle","attendanceYears"].forEach(function(id){
+    $(id).style.display = hasAnyAtt ? "" : "none";
+  });
   ["attendanceSundaysTitle","attendanceSundays","attendancePeopleTitle","attendancePeople","attendanceRecentTitle","attendanceRecent"]
     .forEach(function(id){ $(id).style.display = hasAtt ? "" : "none"; });
 
@@ -1361,7 +1418,7 @@ function renderStats(){
         }).join("") + '</div></div>';
     }).join("");
 
-    /* 성도마다: 몇 번 왔는지 */
+    /* 성도마다: 고른 해 몇 번 왔는지 합산 + 주별로 온 날짜 */
     var attPeopleMap = {};
     state.members.filter(function(m){ return m.status !== "전출"; }).forEach(function(m){
       attPeopleMap["member:" + m.id] = { name:m.name, role:m.role, dates:{} };
@@ -1374,30 +1431,38 @@ function renderStats(){
     });
     var attPeople = Object.keys(attPeopleMap).map(function(k){
       var person = attPeopleMap[k];
-      var ds = Object.keys(person.dates).sort();
-      return { name:person.name, role:person.role, count:ds.length, last:ds[ds.length-1] || "" };
+      var ds = Object.keys(person.dates).sort().reverse();
+      return { name:person.name, role:person.role, count:ds.length, dates:ds };
     }).sort(function(a,b){ return b.count - a.count || a.name.localeCompare(b.name, "ko"); });
+    $("attendancePeopleTitle").textContent = statsYear + "년 성도마다 몇 번 왔는지";
     $("attendancePeople").innerHTML =
-      '<table class="plain"><thead><tr><th>이름</th><th class="num">몇 번 왔는지</th><th class="num">마지막으로 온 날</th></tr></thead><tbody>' +
+      '<table class="plain"><thead><tr><th>이름</th><th class="num">' + statsYear + '년 출석</th><th>온 주일</th></tr></thead><tbody>' +
       attPeople.map(function(person){
+        var shown = person.dates.slice(0, 8);
+        var rest = person.dates.length - shown.length;
+        var datesHtml = person.dates.length ?
+          '<div class="attend-dates">' + shown.map(function(d){
+            return '<span class="attend-date">' + fmtDateShort(d) + '</span>';
+          }).join("") + (rest > 0 ? '<span class="attend-date more">그 전 ' + rest + '번 더</span>' : '') + '</div>' :
+          '<span style="color:var(--ink-soft)">아직 없음</span>';
         return '<tr><td><b>' + esc(person.name) + '</b>' +
           (person.role ? ' <span class="badge badge-role">' + esc(person.role) + '</span>' : '') + '</td>' +
           '<td class="num"><b>' + person.count + '번</b></td>' +
-          '<td class="num">' + (person.last ? fmtDate(person.last) : '아직 없음') + '</td></tr>';
+          '<td>' + datesHtml + '</td></tr>';
       }).join("") + '</tbody></table>';
 
-    /* 최근 주일 명단 */
+    /* 고른 해 가장 최근 주일 명단 */
     var recentSunday = "";
-    for(var di = attAll.dates.length - 1; di >= 0; di--){
-      var dp = attAll.dates[di].split("-");
-      if(new Date(+dp[0], +dp[1]-1, +dp[2]).getDay() === 0){ recentSunday = attAll.dates[di]; break; }
+    for(var di = att.dates.length - 1; di >= 0; di--){
+      var dp = att.dates[di].split("-");
+      if(new Date(+dp[0], +dp[1]-1, +dp[2]).getDay() === 0){ recentSunday = att.dates[di]; break; }
     }
-    if(!recentSunday && attAll.dates.length) recentSunday = attAll.dates[attAll.dates.length-1];
-    var recentNames = recentSunday ? Object.keys(attAll.byDate[recentSunday]).map(function(k){
-      return attAll.byDate[recentSunday][k].name;
+    if(!recentSunday && att.dates.length) recentSunday = att.dates[att.dates.length-1];
+    var recentNames = recentSunday ? Object.keys(att.byDate[recentSunday]).map(function(k){
+      return att.byDate[recentSunday][k].name;
     }).sort(function(a,b){ return a.localeCompare(b, "ko"); }) : [];
     $("attendanceRecentTitle").textContent = recentSunday ?
-      "최근 주일에 온 분들 · " + fmtDate(recentSunday) + " (" + recentNames.length + "명)" : "최근 주일에 온 분들";
+      "가장 최근 주일에 온 분들 · " + fmtDate(recentSunday) + " (" + recentNames.length + "명)" : "가장 최근 주일에 온 분들";
     $("attendanceRecent").innerHTML = '<div class="attend-names">' + recentNames.map(function(nm){
       return '<span class="attend-name">' + esc(nm) + '</span>';
     }).join("") + '</div>';
@@ -1787,7 +1852,7 @@ function openGuide(){
     guideStep(2, "성도 등록하기",
       "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 홈에 생일이 나타납니다. 음력 생일이면 옆에서 ‘음력’을 고르세요.") +
     guideStep(3, "헌금 기록하기",
-      "‘헌금’ 탭에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 통계에서 주일마다·해마다·성도마다 출석을 볼 수 있습니다. 교적 탭에서 성도 이름을 누르면 그 성도의 심방기록이 열려 적을 수 있고 기록이 쌓입니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다.") +
+      "‘헌금’ 탭에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 통계에서 해마다 출석한 주일 수와 주일 평균, 주일마다 온 분들, 성도마다 몇 번 왔는지와 온 주일을 볼 수 있습니다. 해가 지나도 지난 해 출석은 지워지지 않고 남아 있어 연도를 골라 그대로 볼 수 있습니다. 교적 탭에서 성도 이름을 누르면 그 성도의 심방기록이 열려 적을 수 있고 기록이 쌓입니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
       "자료는 서버에 저장되며 비밀번호를 아는 사람만 볼 수 있습니다. 비밀번호를 잊으면 가입 때 받은 복구 코드로 새 비밀번호를 받을 수 있습니다. 복구 코드까지 잊으면 자료를 찾을 수 없으니, 비밀번호와 복구 코드를 카톡 ‘나에게 보내기’에 보관해 주세요. ‘설정 · 백업’에서 백업 파일도 가끔 내려받아 보관해 주세요. 백업 파일과 복사한 백업 내용은 교적·헌금 자료가 그대로 들어 있으니, 본인이 보관하는 곳에만 두세요. 다른 사람에게 보내지 마세요.") +
     guideStep(5, "잘못 적었을 때 고치기",
