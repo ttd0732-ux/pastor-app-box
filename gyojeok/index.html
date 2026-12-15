@@ -186,7 +186,7 @@
     #homeStats .stat .value{font-size:clamp(28px,3.2vw,40px)}
   }
   /* 홈 맨 위 큰 주차 제목과 심방 번호 목록 */
-  .home-week-title{margin:30px 0 0;font-family:var(--serif);font-weight:600;
+  .home-week-title{margin:30px 0 0;text-align:center;font-family:var(--serif);font-weight:600;
     font-size:clamp(27px,5.4vw,44px);line-height:1.3;letter-spacing:-.02em;word-break:keep-all}
   .home-week-title .week-main{display:block;color:var(--accent-deep);font-weight:700;
     font-size:clamp(34px,6.4vw,54px);line-height:1.2}
@@ -194,7 +194,7 @@
     font-size:clamp(17px,3vw,22px);font-weight:700;color:var(--ink-soft);letter-spacing:0}
   #homeStats{margin-top:18px}
   .home-visit-list{list-style:none;margin:14px 0 0;padding:0;font-family:var(--sans)}
-  .home-visit-list li{display:grid;grid-template-columns:38px 1fr;gap:6px;align-items:start;
+  .home-visit-list li{display:block;align-items:start;
     padding:12px 0;border-top:1px dashed var(--line-soft);font-size:17px;line-height:1.55}
   .home-visit-list .no{font-weight:900;color:var(--accent,#A67C44);font-size:18px}
   .home-visit-list .who{font-weight:800}
@@ -903,6 +903,14 @@ function fmtDateShort(s){
   var p = s.split("-"); if(p.length !== 3) return s;
   return (+p[1]) + "월 " + (+p[2]) + "일";
 }
+/* 이주에 심방할 성도를 한 줄로 정리합니다. 예: 1. 이름: 신경식 · 날짜: 2026년 12월 16일 (수) · 시간: 04:54 · 장소: 병원 · 내용: 기도 */
+function visitPlanLine(v, i){
+  var bits = ["이름: " + esc(v.name || ""), "날짜: " + esc(fmtDate(v.next || v.date || ""))];
+  if(v.time) bits.push("시간: " + esc(v.time));
+  if(v.place) bits.push("장소: " + esc(v.place));
+  if(v.content) bits.push("내용: " + esc(v.content));
+  return (i + 1) + ". " + bits.join(" · ");
+}
 function churchLabel(){ return state.churchName.trim() || "목회수첩"; }
 function memberById(id){
   for(var i=0;i<state.members.length;i++) if(state.members[i].id === id) return state.members[i];
@@ -1248,11 +1256,7 @@ function renderHome(){
   weekVisits.sort(function(a,b){ return (a.next + " " + (a.time||"")).localeCompare(b.next + " " + (b.time||"")); });
   var visitNames = weekVisits.length
     ? '<ol class="home-visit-list">' + weekVisits.map(function(v, i){
-        var bits = [fmtDate(v.next)];
-        if(v.time) bits.push(esc(v.time));
-        if(v.place) bits.push(esc(v.place));
-        return '<li><span class="no">' + (i+1) + '.</span><span><span class="who">' + esc(v.name) + '</span> · ' + bits.join(" · ") +
-          (v.content ? '<div class="what">' + esc(v.content) + '</div>' : "") + '</span></li>';
+        return '<li style="white-space:pre-wrap;word-break:keep-all">' + visitPlanLine(v, i) + '</li>';
       }).join("") + '</ol>'
     : '<div class="home-visit-empty">아직 잡은 심방이 없습니다.</div>';
   /* 홈 맨 위에 올해 몇 월 몇 주차를 크게 강조하고, 다음 줄에 날짜 기간을 적습니다. 주가 바뀌면 자동으로 바뀝니다. */
@@ -2650,11 +2654,11 @@ function visitWeekParts(dateStr){
   var firstStart = weekStartStr(p[0] + "-" + p[1] + "-01").split("-");
   var weekNo = Math.floor((new Date(+p[0], +p[1]-1, +p[2]) - new Date(+firstStart[0], +firstStart[1]-1, +firstStart[2])) / 604800000) + 1;
   var endLabel = end.slice(0,4) !== p[0]
-    ? (+end.slice(0,4)) + "년 " + fmtDateShort(end) + " (일)"
-    : fmtDateShort(end) + " (일)";
+    ? (+end.slice(0,4)) + "년 " + fmtDateShort(end) + " 일"
+    : fmtDateShort(end) + " 일";
   return {
     title: (+p[0]) + "년 " + (+p[1]) + "월 " + weekNo + "주차",
-    range: "(" + fmtDateShort(start) + " (일) ~ " + endLabel + ")"
+    range: "(" + fmtDateShort(start) + " 일 ~ " + endLabel + ")"
   };
 }
 function visitWeekLabel(dateStr){
@@ -2673,18 +2677,16 @@ function renderVisitPlans(){
     return;
   }
   var lastWeekLabel = "";
+  var weekIndex = 0;
   el.innerHTML = plans.map(function(p){
     var thisWeek = p.date >= weekStart && p.date <= weekEnd;
     var weekLabel = visitWeekLabel(p.date);
     var weekHead = weekLabel !== lastWeekLabel
       ? '<div style="margin:18px 0 2px;font-size:19px;font-weight:900">' + esc(weekLabel) + '</div>' : "";
+    if(weekLabel !== lastWeekLabel) weekIndex = 0;
     lastWeekLabel = weekLabel;
     return weekHead + '<div class="card" style="margin:12px 0 0;padding:16px 18px' + (thisWeek ? ';border:2px solid #B42318' : '') + '">' +
-      '<div style="font-size:19px"><b>' + esc(p.name || "") + '</b>' + (thisWeek ? ' <span class="badge badge-type">이주에 심방할 성도</span>' : '') + '</div>' +
-      '<div style="margin-top:8px"><b>주차</b> ' + esc(weekLabel) + '</div>' +
-      '<div style="margin-top:6px"><b>날짜·시간</b> ' + fmtDate(p.date) + (p.time ? ' ' + esc(p.time) : '') + '</div>' +
-      (p.place ? '<div style="margin-top:6px"><b>장소</b> ' + esc(p.place) + '</div>' : '') +
-      (p.content ? '<div style="margin-top:6px;white-space:pre-wrap"><b>내용</b><br>' + esc(p.content) + '</div>' : '') +
+      '<div style="font-size:19px;line-height:1.6;white-space:pre-wrap;word-break:keep-all">' + visitPlanLine(p, weekIndex++) + '</div>' +
       '<div class="member-actions" style="margin-top:12px">' +
       '<button type="button" class="btn btn-edit" data-visit-plan-edit="' + p.id + '">수정</button>' +
       '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-visit-plan-del="' + p.id + '">삭제</button>' +
