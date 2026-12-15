@@ -168,6 +168,20 @@
   .stat .value{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5vw,48px);
     margin-top:12px;line-height:1.12;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .stat .value small{font-size:16px;color:var(--muted);font-family:var(--sans);font-weight:700}
+  /* 홈 금액 카드: 금액과 '원'이 한 줄로 나오게 크기와 배열을 맞춥니다. */
+  #homeStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+  #homeStats .stat{min-width:0;padding:20px 18px;display:flex;flex-direction:column}
+  #homeStats .stat:first-child{grid-column:span 2}
+  #homeStats .stat:last-child{grid-column:span 2}
+  #homeStats .stat .label{font-size:14px;letter-spacing:.02em;line-height:1.4;word-break:keep-all}
+  #homeStats .stat .value{font-size:clamp(18px,5.6vw,36px);line-height:1.15;letter-spacing:-.04em;white-space:nowrap;margin-top:10px}
+  #homeStats .stat .value small{font-size:15px;white-space:nowrap}
+  @media(min-width:760px){
+    #homeStats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #homeStats .stat:first-child,#homeStats .stat:last-child{grid-column:span 1}
+    #homeStats .stat{padding:24px 22px}
+    #homeStats .stat .value{font-size:clamp(28px,3.2vw,40px)}
+  }
   .cta-row{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
   @media(min-width:640px){.cta-row{grid-template-columns:1fr 1fr}}
   .cta{min-height:64px;font-size:18px}
@@ -1227,7 +1241,7 @@ function renderHome(){
   $("homeStats").innerHTML =
     statCard(year + "년 헌금 총금액", won(yearSum)) +
     statCard((now.getMonth()+1) + "월의 헌금", won(monthSum)) +
-    '<div class="stat"><div class="label">이주의 헌금 <span style="font-size:17px;letter-spacing:0;color:var(--ink)">' + esc(weekMonthLabel) + '</span></div><div class="value">' + won(weekSum) + '</div></div>' +
+    '<div class="stat"><div class="label">이주의 헌금 <span style="font-size:15px;letter-spacing:0;color:var(--ink);white-space:nowrap">' + esc(weekMonthLabel) + '</span></div><div class="value">' + won(weekSum) + '</div></div>' +
     statCard("이주의 출석교인", weekAttendanceCount + "<small> 명</small>") +
     statCard("이주의 새가족", weekNewFamily + "<small> 명</small>") +
     statCard("이주에 심방할 성도", weekVisits.length + "<small> 명</small>" +
