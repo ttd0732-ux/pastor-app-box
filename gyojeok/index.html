@@ -510,6 +510,37 @@
   .member.is-highlight{outline:3px solid var(--accent);outline-offset:2px;
     box-shadow:0 16px 40px rgba(166,124,68,.3)}
 
+
+  /* 쉽게 보기: 큰 글씨·큰 버튼 */
+  body{font-size:18px;line-height:1.7}
+  .tabs-inner{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .tab{min-height:62px;font-size:17px;font-weight:900}
+  h2.sec{font-size:clamp(36px,6vw,48px);font-weight:700}
+  .sec-note{font-size:18px;line-height:1.7;color:#4A3D2C}
+  .btn{min-height:60px;padding:14px 28px;font-size:18px;font-weight:900;border-width:2px}
+  .btn-sm{min-height:54px;padding:11px 22px;font-size:16.5px}
+  .btn-edit{min-height:56px;font-size:17px}
+  .chip{min-height:54px;padding:11px 22px;font-size:16.5px;font-weight:900}
+  .badge{font-size:14.5px;padding:5px 14px}
+  .card h3{font-size:29px;font-weight:700}
+  .stat .label,.stats-tile .t-label{font-size:15px;letter-spacing:.06em;color:#5C4F3D}
+  .empty,.count-line{font-size:17px}
+  .row-item .sub,.offer-main .memo{font-size:15.5px;color:#5C4F3D}
+  .offer-main .who,.offer-amt{font-size:18px}
+  table.plain{font-size:17px}
+  table.plain th{font-size:15px;color:#5C4F3D;letter-spacing:0}
+  input[type="text"],input[type="tel"],input[type="date"],input[type="month"],input[type="number"],input[type="password"],select,textarea{min-height:62px;font-size:18px;border-width:2px}
+  .field label{font-size:17px}
+  .field .hint{font-size:15px;color:#5C4F3D}
+  .sheet h3{font-size:36px;font-weight:700}
+  .sheet .sheet-note{font-size:17px}
+  .guide-step b{font-size:18px}
+  .guide-step p{font-size:16.5px}
+  @media(max-width:760px){
+    .tabs-inner{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .tab{font-size:15px;min-height:66px}
+    .card{padding:24px 20px}
+  }
 </style>
 </head>
 <body>
@@ -521,8 +552,8 @@
       <p class="church-sub"><b>교적 · 헌금 · 심방 기록</b> &nbsp;성도 명단과 헌금을 한곳에서</p>
     </div>
     <div class="top-actions">
-      <button class="btn btn-sm" id="guideBtn" type="button">사용 안내</button>
-      <button class="btn btn-sm" id="settingsBtn" type="button">설정 · 백업</button>
+      <button class="btn btn-sm" id="guideBtn" type="button">처음 쓰는 법</button>
+      <button class="btn btn-sm" id="settingsBtn" type="button">자료 보관</button>
     </div>
   </header>
   <div class="rule"></div>
@@ -679,7 +710,7 @@
   <!-- 헌금 통계 -->
   <section class="panel" id="panel-offering-stats" role="tabpanel">
     <h2 class="sec">헌금 통계</h2>
-    <p class="sec-note">올해 헌금이 먼저 나옵니다. 다른 연도는 항목에서 고르세요. 성도 헌금현황이 한눈에 다 나옵니다.</p>
+    <p class="sec-note">올해 헌금이 먼저 나옵니다. 다른 연도는 항목에서 고르세요. 성도 헌금보기이 한눈에 다 나옵니다.</p>
     <div id="offeringStatsBody"></div>
   </section>
 
@@ -743,7 +774,7 @@ function normalizeState(d, name){
     seenGuide: !!d.seenGuide
   };
 }
-/* 기기에는 암호문만 남깁니다. 예전 평문 자료가 있으면 가입 때 올릴 수 있게 메모리에만 잠시 둡니다. */
+/* 기기에는 잠긴 자료만 남깁니다. 예전 평문 자료가 있으면 가입 때 올릴 수 있게 메모리에만 잠시 둡니다. */
 var localPlainData = null;
 var state = load();
 function load(){
@@ -763,7 +794,7 @@ function load(){
   return emptyState();
 }
 function save(){
-  /* 평문은 기기에 저장하지 않습니다. 로그인한 뒤 암호화해서 서버와 기기(암호문)에 저장합니다. */
+  /* 평문은 기기에 저장하지 않습니다. 로그인한 뒤 잠가서 서버와 기기(잠긴 자료)에 저장합니다. */
   if(typeof session !== "undefined" && session){
     if(syncBlocked){
       toast("기존 자료를 열지 못해 저장을 멈춰 두었습니다. 백업 파일을 불러온 뒤에 저장됩니다.");
@@ -1616,7 +1647,7 @@ function weeklyLedgerRows(){
   });
   /* 기록이 없는 주도 빠지지 않게, 기록이 있는 가장 이른 해의 1주부터
      이번 주(또는 마지막 기록 주)까지 52주씩 해마다 모두 남깁니다.
-     해가 바뀌어도 지난 해 주별 기록과 이월금이 사라지지 않습니다. */
+     해가 바뀌어도 지난 해 주별 기록과 다음 주로 넘긴 돈이 사라지지 않습니다. */
   var starts = Object.keys(weeks).sort();
   if(starts.length){
     var last = starts[starts.length-1];
@@ -1654,14 +1685,14 @@ function settlementRange(){
   if(settlementState.period==="월간"){
     var y=base.slice(0,4), m=base.slice(5,7);
     var last=new Date(+y,+m,0).getDate();
-    return {start:y+"-"+m+"-01", end:y+"-"+m+"-"+pad(last), label:y+"년 "+(+m)+"월 결산보고"};
+    return {start:y+"-"+m+"-01", end:y+"-"+m+"-"+pad(last), label:y+"년 "+(+m)+"월 돈 계산 보고서"};
   }
   if(settlementState.period==="연간"){
     var yy=base.slice(0,4);
-    return {start:yy+"-01-01", end:yy+"-12-31", label:yy+"년 결산보고"};
+    return {start:yy+"-01-01", end:yy+"-12-31", label:yy+"년 돈 계산 보고서"};
   }
   var s=weekStartStr(base);
-  return {start:s, end:addDaysStr(s,6), label:ledgerWeekLabel(s)+" 결산보고"};
+  return {start:s, end:addDaysStr(s,6), label:ledgerWeekLabel(s)+" 돈 계산 보고서"};
 }
 function settlementData(){
   var r=settlementRange();
@@ -1696,10 +1727,10 @@ function settlementRowsHtml(title, obj, totalLabel, total){
 function settlementReportHtml(forPrint){
   var d=settlementData(), r=d.range;
   var summary='<table><tbody>'+
-    '<tr><td>지난 이월금</td><td class="num">'+won(d.before)+'</td></tr>'+
+    '<tr><td>지난주에서 넘겨받은 돈</td><td class="num">'+won(d.before)+'</td></tr>'+
     '<tr><td>수입 합계 (헌금 '+won(d.offering)+' + 다른 수입 '+won(d.income)+')</td><td class="num">'+won(d.incomeTotal)+'</td></tr>'+
     '<tr><td>지출 합계</td><td class="num">-'+won(d.expense)+'</td></tr>'+
-    '<tr><td><b>남은 금액 · 다음 이월금</b></td><td class="num"><b>'+won(d.after)+'</b></td></tr>'+
+    '<tr><td><b>남은 금액 · 다음 주로 넘길 돈</b></td><td class="num"><b>'+won(d.after)+'</b></td></tr>'+
     '</tbody></table>';
   var body=summary+
     settlementRowsHtml("헌금 종류별 수입", d.offeringBy, "헌금 합계", d.offering)+
@@ -1708,7 +1739,7 @@ function settlementReportHtml(forPrint){
   if(forPrint){
     return '<h1>'+esc(churchLabel())+' '+esc(r.label)+'</h1>'+
       '<p class="p-sub">'+fmtDate(r.start)+' ~ '+fmtDate(r.end)+'</p>'+body+
-      '<p class="p-total">남은 금액 · 다음 이월금 '+won(d.after)+'</p>';
+      '<p class="p-total">남은 금액 · 다음 주로 넘길 돈 '+won(d.after)+'</p>';
   }
   return body;
 }
@@ -1716,14 +1747,14 @@ function settlementHtml(){
   var d=settlementData();
   function opt(v){ return '<option'+(settlementState.period===v?' selected':'')+'>'+v+'</option>'; }
   return '<section style="border:2px solid var(--line-soft);border-radius:20px;padding:18px;margin:18px 0;background:var(--paper-soft,#FBF7EE)">'+
-    '<h3 style="margin:0 0 6px">결산보고</h3>'+
-    '<p class="sec-note" style="margin:0 0 12px">주마다·달마다·해마다 수입 합계, 지출 합계, 남은 금액과 이월금을 봅니다.</p>'+
+    '<h3 style="margin:0 0 6px">돈 계산 보고서</h3>'+
+    '<p class="sec-note" style="margin:0 0 12px">주마다·달마다·해마다 수입 합계, 지출 합계, 남은 금액과 다음 주로 넘긴 돈을 봅니다.</p>'+
     '<div class="toolbar" style="margin:0;align-items:flex-end">'+
     '<div><label for="settlementPeriod" style="font-weight:700;display:block;margin-bottom:6px">결산 구분</label>'+
     '<select id="settlementPeriod">'+opt("주간")+opt("월간")+opt("연간")+'</select></div>'+
     '<div><label for="settlementDate" style="font-weight:700;display:block;margin-bottom:6px">기준 날짜</label>'+
     '<input type="date" id="settlementDate" value="'+esc(settlementState.date||todayStr())+'" /></div>'+
-    '<button type="button" class="btn btn-primary" id="printSettlementBtn">🖨 결산보고 인쇄</button></div>'+
+    '<button type="button" class="btn btn-primary" id="printSettlementBtn">🖨 돈 계산 보고서 인쇄</button></div>'+
     '<h4 style="margin:16px 0 8px">'+esc(d.range.label)+' · '+fmtDate(d.range.start)+' ~ '+fmtDate(d.range.end)+'</h4>'+
     settlementReportHtml(false)+'</section>';
 }
@@ -1735,12 +1766,12 @@ function ledgerSummaryHtml(r){
       '<div style="font-size:' + (strong ? "20px" : "17px") + ';font-weight:900;margin-top:3px">' + won(value) + '</div></div>';
   }
   return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">' +
-    cell("지난주 이월금", r.before) +
+    cell("지난주에서 넘겨받은 돈", r.before) +
     cell("이주의 수입 합계", r.incomeTotal) + cell("이주의 지출 합계", r.expense) +
-    cell("자동 총합산 · 다음 주 이월금", r.after, true) + '</div>' +
-    '<p class="sec-note" style="margin:0 0 14px;font-weight:800">자동 총합산: 지난주 이월금 ' + won(r.before) +
+    cell("자동 총합산 · 다음 주로 넘길 돈", r.after, true) + '</div>' +
+    '<p class="sec-note" style="margin:0 0 14px;font-weight:800">자동 총합산: 지난주에서 넘겨받은 돈 ' + won(r.before) +
     ' + 이주의 수입 ' + won(r.incomeTotal) + ' − 이주의 지출 ' + won(r.expense) +
-    ' = 총금액 ' + won(r.after) + ' → 다음 주 이월금</p>';
+    ' = 총금액 ' + won(r.after) + ' → 다음 주로 넘길 돈</p>';
 }
 function renderWeeklyLedger(){
   var box = $("weeklyLedger");
@@ -1753,7 +1784,7 @@ function renderWeeklyLedger(){
   var html = '<div class="card" style="margin-top:22px">' +
     '<h3 style="margin-top:0">수입 · 지출 장부</h3>' +
     '<p class="sec-note">주마다 헌금한 사람 명단, 이주의 수입내역, 이주의 지출내역이 모두 저장됩니다. ' +
-    '지난주 이월금에 이번 주 헌금과 수입을 더하고 지출을 빼면 총금액이 나오고, 그 총금액이 다음 주 이월금으로 이어집니다. 수입 란에는 헌금 말고 들어온 돈만 적으세요.</p>' +
+    '지난주에서 넘겨받은 돈에 이번 주 헌금과 수입을 더하고 지출을 빼면 총금액이 나오고, 그 총금액이 다음 주로 넘길 돈으로 이어집니다. 수입 란에는 헌금 말고 들어온 돈만 적으세요.</p>' +
     settlementHtml() +
     '<div class="toolbar" style="margin:0;align-items:flex-end">' +
       '<div><label for="ledgerDate" style="font-weight:700;display:block;margin-bottom:6px">날짜</label>' +
@@ -1774,7 +1805,7 @@ function renderWeeklyLedger(){
     var isCollapsedWeek = idx > 0;
     html += isCollapsedWeek
       ? '<details style="border-top:1px solid var(--line-soft);margin-top:14px;padding-top:12px"><summary style="font-weight:800;cursor:pointer">' +
-        r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 총금액·이월금 ' + won(r.after) + ' · 눌러서 보기</summary>'
+        r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 총금액·다음 주로 넘긴 돈 ' + won(r.after) + ' · 눌러서 보기</summary>'
       : '<section style="border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px">' +
         '<h4 style="margin:0;font-size:18px">' + r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
     html +=
@@ -2102,7 +2133,7 @@ function renderSplitScreens(){
       '<p class="sec-note">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다.</p>' + typeRows +
       '<p style="text-align:right;font-weight:900;margin-top:14px">합계 ' + won(total) + '</p></div>' +
     '<div class="card stats-card stats-offering"><span class="stats-eyebrow">성도별 헌금</span>' +
-      '<h3>' + y + '년 교인·성도 헌금 현황</h3>' +
+      '<h3>' + y + '년 교인·성도 헌금 보기</h3>' +
       '<p class="sec-note">성도 전원의 이름·횟수·한 해 합계가 한눈에 다 나옵니다. 이름을 누르면 그 성도님이 낸 헌금이 종류마다 나오고, 연말에는 성도마다 ‘기부금 영수증’ 버튼으로 영수증을 끊을 수 있습니다. 영수증을 저장한 분은 이름 옆에 초록색 ‘✓ 영수증 끊어 줌’ 표시가 나오고, 저장하지 않은 분은 표시가 없습니다.</p>' +
       '<div id="personStats"></div></div>' +
     bottomPrint("offering", y + '년 헌금 통계 인쇄');
@@ -2123,7 +2154,7 @@ function renderSplitScreens(){
     yearBar("attendance", y + '년 출석 통계 인쇄') +
     '<div class="card stats-card stats-attendance stats-att-red"><span class="stats-eyebrow">주일 출석</span>' +
       '<h3>' + y + '년 주일 출석</h3>' +
-      '<h4 class="stats-subhead">52주 개인별 출석현황</h4>' +
+      '<h4 class="stats-subhead">52주 개인별 출석보기</h4>' +
       '<div id="attPeople"></div>' +
       '<h4 class="stats-subhead">52주 주별 출석인원</h4>' +
       '<table class="plain"><thead><tr><th>주차</th><th>주일 날짜</th><th class="num">출석인원</th></tr></thead><tbody>' +
@@ -2743,21 +2774,21 @@ function openOfferingForm(o){
   });
 }
 
-/* ================= 사용 안내 ================= */
+/* ================= 처음 쓰는 법 ================= */
 function openGuide(){
   openSheet(
     '<h3>처음 쓰시는 분께</h3>' +
     '<p class="sheet-note">다섯 단계만 알면 됩니다. 앱을 열 때마다 비밀번호만 눌러 들어가면 (교회 이름은 한 번 적으면 기억합니다) 같은 교회 자료를 함께 봅니다. 비밀번호는 기기에 저장하지 않습니다.</p>' +
-    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 이 기기에서 <b>비밀번호로 암호화한 뒤</b> 서버에 저장됩니다. 서버에는 암호문만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 복구 코드도 다른 사람에게 알려 주지 마세요.</div>' +
-    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. ‘설정 · 백업’의 ‘성도 현황 파일로 가져오기’에 글·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면 자동으로 읽어 분류해 등록합니다. 파일은 이 기기 안에서만 처리하고 외부로 보내지 않습니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나, 성도 현황을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net</div>' +
+    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 이 기기에서 <b>비밀번호로 잠근 뒤</b> 서버에 저장됩니다. 서버에는 잠긴 자료만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 복구 코드도 다른 사람에게 알려 주지 마세요.</div>' +
+    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. ‘자료 보관’의 ‘성도 명단 파일로 가져오기’에 글·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면 자동으로 읽어 분류해 등록합니다. 파일은 이 기기 안에서만 처리하고 외부로 보내지 않습니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나, 성도 명단을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net</div>' +
     guideStep(1, "교회 이름 정하기",
-      "오른쪽 위 ‘설정 · 백업’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
+      "오른쪽 위 ‘자료 보관’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
     guideStep(2, "성도 등록하기",
       "‘교적’ 화면에서 ‘성도 등록하기’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 됩니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 교육부(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 전체·소그룹별·구역별·직분별·교육부별·상태별로 나눠 볼 수 있고 항목마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
       "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 헌금 종류에는 이자가 있고, ‘기타 (직접 넣기)’를 고르면 종류 이름을 직접 적을 수 있으며 적은 이름 그대로 통계와 기부금 영수증에 나옵니다. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
-      "자료는 기기에서 비밀번호로 암호화한 뒤 서버에 저장되며, 서버에는 암호문만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 잊으면 가입 때 받은 복구 코드로 새 비밀번호를 받을 수 있습니다. 복구 코드까지 잊으면 자료를 찾을 수 없으니, 비밀번호와 복구 코드를 카톡 ‘나에게 보내기’에 보관해 주세요. 예전에 가입한 교회는 ‘설정 · 백업’의 ‘복구 코드 연결하기’를 한 번 눌러 복구 코드를 연결해 주세요. ‘설정 · 백업’에서 백업 파일도 가끔 내려받아 보관해 주세요. 백업 파일과 복사한 백업 내용은 교적·헌금 자료가 그대로 들어 있으니, 본인이 보관하는 곳에만 두세요. 다른 사람에게 보내지 마세요.") +
+      "자료는 기기에서 비밀번호로 잠근 뒤 서버에 저장되며, 서버에는 잠긴 자료만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 잊으면 가입 때 받은 복구 코드로 새 비밀번호를 받을 수 있습니다. 복구 코드까지 잊으면 자료를 찾을 수 없으니, 비밀번호와 복구 코드를 카톡 ‘나에게 보내기’에 보관해 주세요. 예전에 가입한 교회는 ‘자료 보관’의 ‘복구 코드 연결하기’를 한 번 눌러 복구 코드를 연결해 주세요. ‘자료 보관’에서 백업 파일도 가끔 내려받아 보관해 주세요. 백업 파일과 복사한 백업 내용은 교적·헌금 자료가 그대로 들어 있으니, 본인이 보관하는 곳에만 두세요. 다른 사람에게 보내지 마세요.") +
     guideStep(5, "잘못 적었을 때 고치기",
       "교적 카드 아래 ‘수정하기’ 버튼, 헌금 기록 오른쪽 ‘수정’ 버튼을 누르면 적어 둔 내용이 그대로 나와 고칠 수 있습니다. 고친 뒤 ‘저장하기’를 누르면 합계에도 바로 반영됩니다.") +
     '<div class="warn-box">다른 교회에도 이 앱 주소를 알려 주셔도 됩니다. 비밀번호를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 각 교회는 자기 교회 이름과 비밀번호로 가입해 쓰며, 서로의 자료는 섞이지 않습니다.</div>' +
@@ -2773,12 +2804,12 @@ function guideStep(n, title, body){
     '<div><b>' + esc(title) + '</b><p>' + esc(body) + '</p></div></div>';
 }
 
-/* ================= 설정 · 백업 ================= */
+/* ================= 자료 보관 ================= */
 function openSettings(){
   openSheet(
-    '<h3>설정 · 백업</h3>' +
+    '<h3>자료 보관</h3>' +
     '<p class="sheet-note">교회 이름을 정하고, 자료를 파일로 보관할 수 있습니다.</p>' +
-    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 이 기기에서 <b>비밀번호로 암호화한 뒤</b> 서버에 저장됩니다. 서버에는 암호문만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 복구 코드도 다른 사람에게 알려 주지 마세요.</div>' +
+    '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 이 기기에서 <b>비밀번호로 잠근 뒤</b> 서버에 저장됩니다. 서버에는 잠긴 자료만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 복구 코드도 다른 사람에게 알려 주지 마세요.</div>' +
     '<div class="field"><label for="sChurch">교회 이름</label>' +
       '<input type="text" id="sChurch" value="' + esc(state.churchName) + '" placeholder="예: 살아나는교회" autocomplete="off" />' +
       '<div class="hint">화면 맨 위와 인쇄물에 이 이름이 나옵니다.</div></div>' +
@@ -2793,7 +2824,7 @@ function openSettings(){
     '<div class="field"><label for="sPastor">담임목사 이름</label>' +
       '<input type="text" id="sPastor" value="' + esc((state.churchInfo||{}).pastor || "") + '" placeholder="담임목사 이름" autocomplete="off" /></div>' +
     '<button type="button" class="btn btn-primary btn-block" id="sSaveChurch">교회 정보 저장하기</button>' +
-    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. 한글·PDF·MD·DOC·엑셀 파일로 성도 현황을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net<br>아래 ‘성도 현황 파일로 가져오기’에 글 파일(.txt)·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면, 이 기기 안에서만 글자를 읽어 직분·소그룹·구역·교육부를 자동으로 분류해 등록합니다. 파일은 외부로 보내지 않습니다. 이미 등록된 분은 건너뜁니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나 앱 문의로 보내 주세요.</div>' +
+    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. 한글·PDF·MD·DOC·엑셀 파일로 성도 명단을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net<br>아래 ‘성도 명단 파일로 가져오기’에 글 파일(.txt)·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면, 이 기기 안에서만 글자를 읽어 직분·소그룹·구역·교육부를 자동으로 분류해 등록합니다. 파일은 외부로 보내지 않습니다. 이미 등록된 분은 건너뜁니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나 앱 문의로 보내 주세요.</div>' +
     '<h3 style="margin-top:30px;font-size:21px">백업</h3>' +
     '<p class="sheet-note">지금까지의 교적 ' + state.members.length + '명, 헌금 ' + state.offerings.length +
       '건을 파일 하나로 내려받습니다. 다른 기기에서 불러오면 그대로 이어서 쓸 수 있습니다.</p>' +
@@ -2804,10 +2835,10 @@ function openSettings(){
       '<button type="button" class="btn btn-block" id="sImport">백업 파일 불러오기</button>' +
       '<button type="button" class="btn btn-block" id="sPasteImport">복사한 백업 붙여넣어 불러오기</button>' +
       '<button type="button" class="btn btn-block" id="sImportMembers">명단 가져오기 (합치기)</button>' +
-      '<button type="button" class="btn btn-primary btn-block" id="sImportTextMembers">성도 현황 파일로 가져오기 (글·MD·CSV·DOCX·엑셀·PDF)</button>' +
+      '<button type="button" class="btn btn-primary btn-block" id="sImportTextMembers">성도 명단 파일로 가져오기 (글·MD·CSV·DOCX·엑셀·PDF)</button>' +
       '<p class="sheet-note" style="margin:2px 0 0">글·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면 자동으로 읽어 분류합니다. 파일은 이 기기 안에서만 처리하고 외부로 보내지 않습니다. 한 줄에 한 분씩 적힌 파일이면 됩니다. 예: 김영심 권사 1소그룹 010-0000-0000 · 아동부: 이름, 이름 · 이름,직분,소그룹,구역,교육부,전화,생년월일 표 형식도 됩니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나 앱 문의로 보내 주세요.</p>' +
       '<button type="button" class="btn btn-block" id="sRecoveryLink">복구 코드 연결하기 (비밀번호를 잊었을 때 자료 열기)</button>' +
-      '<button type="button" class="btn btn-block" id="sGuide">사용 안내 다시 보기</button>' +
+      '<button type="button" class="btn btn-block" id="sGuide">처음 쓰는 법 다시 보기</button>' +
     '</div>' +
     '<h3 style="margin-top:30px;font-size:21px">자료 지우기</h3>' +
     '<p class="sheet-note">이 기기의 교적과 헌금을 모두 지웁니다. 지우기 전에 백업 파일을 먼저 내려받아 두세요.</p>' +
@@ -3121,7 +3152,7 @@ function parseImportPersonLine(line, context){
   });
   if(!rest.length) return null;
   var name = rest[0].replace(/님$/, "");
-  if(/^(총|합계|명단|현황|목록|전체|성도|교인|이름|성명)$/.test(name)) return null;
+  if(/^(총|합계|명단|보기|목록|전체|성도|교인|이름|성명)$/.test(name)) return null;
   if(!/^[가-힣]{2,5}$/.test(name) && !/^[A-Za-z][A-Za-z .'-]{1,30}$/.test(name)) return null;
   raw.name = name;
   var memoParts = [], addressParts = [];
@@ -3135,7 +3166,7 @@ function parseImportPersonLine(line, context){
 }
 function parseMemberText(text){
   var members = [], context = {}, header = null;
-  var titleWords = {"명단":1,"명세서":1,"현황":1,"목록":1,"성도":1,"교인":1,"전체":1,"교육부":1,"소그룹":1,"구역":1,"부서":1,"장년부":1};
+  var titleWords = {"명단":1,"명세서":1,"보기":1,"목록":1,"성도":1,"교인":1,"전체":1,"교육부":1,"소그룹":1,"구역":1,"부서":1,"장년부":1};
   function setContext(tmp){
     if(tmp.education && !tmp.small && !tmp.district){
       context = { education: tmp.education, role: tmp.role || "" };
@@ -3219,7 +3250,7 @@ function parseMemberText(text){
       setContext(tmpH);
       return;
     }
-    if(/(명단|명세서|현황|목록)$/.test(work.replace(/\s+/g, "")) && tokens.length <= 4) return;
+    if(/(명단|명세서|보기|목록)$/.test(work.replace(/\s+/g, "")) && tokens.length <= 4) return;
     if(delimited.length >= 2){
       var people = delimited.map(function(segment){ return parseImportPersonLine(segment, context); });
       if(people.every(function(p){ return !!p; })){
@@ -3242,7 +3273,7 @@ function decodeImportText(buffer){
   return text;
 }
 
-/* DOCX·엑셀·PDF 성도 현황 파일: 브라우저 안에서만 글자를 읽습니다. 외부로 보내지 않습니다. */
+/* DOCX·엑셀·PDF 성도 명단 파일: 브라우저 안에서만 글자를 읽습니다. 외부로 보내지 않습니다. */
 function importXmlDecode(s){
   return String(s || "")
     .replace(/&#x([0-9a-fA-F]+);/g, function(_, h){ return String.fromCodePoint(parseInt(h, 16)); })
@@ -3758,7 +3789,7 @@ function openDonationReceipt(person, year, idx){
       '<div class="warn-box"><b>이미 끊어 준 영수증이 있습니다.</b> ' + esc(person.name) + '님 ' + year + '년 영수증을 ' +
       fmtDate(alreadyIssued[0].issuedAt) + '에 끊어 줬습니다(일련번호 ' + esc(alreadyIssued[0].serial || "") + '). 다시 저장하면 새 영수증을 또 만들지 않고, 마지막 내용으로 바꿔 최종본 하나만 남습니다. 저장된 영수증은 ‘기부금 영수증’ 화면의 신청한 사람 목록에서 수정하고 인쇄할 수 있습니다.</div>' : '') +
     ((!info.bizNo || !info.address) ?
-      '<div class="warn-box">교회 사업자등록번호·주소가 비어 있습니다. ‘설정 · 백업’에서 한 번 적어 두면 영수증에 자동으로 들어갑니다. 지금은 비워 둔 채 인쇄해 손으로 적어도 됩니다.</div>' : '') +
+      '<div class="warn-box">교회 사업자등록번호·주소가 비어 있습니다. ‘자료 보관’에서 한 번 적어 두면 영수증에 자동으로 들어갑니다. 지금은 비워 둔 채 인쇄해 손으로 적어도 됩니다.</div>' : '') +
     '<div class="privacy-box"><b class="privacy-title">알아 두세요</b>홈택스 전자기부금영수증으로 이미 발급한 분은 종이 영수증을 또 끊으면 안 됩니다. 종이로 발급하면 기부자별 발급명세를 5년간 보관해야 합니다. 성도가 연말정산에 낼 때는 영수증과 함께 소속 총회·중앙회 등록을 증명하는 서류가 필요할 수 있습니다.</div>' +
     '<div class="sheet-actions"><button type="button" class="btn" id="rcptCancel">닫기</button>' +
     '<button type="button" class="btn" id="rcptSave">저장하기</button>' +
@@ -3975,8 +4006,8 @@ function printDonationReceipt(person, year, idx, rrn, addr){
   showPrint(buildReceiptHtml(record, rrn));
 }
 /* ================= 서버 동기화 + 기기 암호화 =================
-   자료는 이 기기에서 비밀번호로 암호화한 뒤 서버에 저장합니다.
-   서버에는 암호문만 저장되고, 비밀번호 원문은 서버로 보내지 않습니다.
+   자료는 이 기기에서 비밀번호로 잠근 뒤 서버에 저장합니다.
+   서버에는 잠긴 자료만 저장되고, 비밀번호 원문은 서버로 보내지 않습니다.
    서버 확인용 값과 암호화 키는 비밀번호에서 따로 만들어, 서버가 받은 값으로는 자료를 열 수 없습니다.
    복구 코드도 같은 방식으로, 자료 열쇠를 복구 코드로도 열 수 있게 감싸 둡니다. */
 var SUPABASE_URL = "https://lviottmxolbcsggqxmbk.supabase.co";
@@ -4101,7 +4132,7 @@ function pushToServer(){
     if(syncPending){ syncPending = false; pushToServer(); }
   }).catch(function(){
     syncBusy = false;
-    toast("인터넷이 안 되어 암호문으로 이 기기에만 저장했습니다. 연결되면 다시 저장해 주세요.");
+    toast("인터넷이 안 되어 잠긴 자료으로 이 기기에만 저장했습니다. 연결되면 다시 저장해 주세요.");
   });
 }
 function queueSync(){
@@ -4203,7 +4234,7 @@ function showIssued(ov, title, name, pw, recovery, onDone, note){
     '<div style="background:#FFFDF8;border:1px solid rgba(138,122,100,.22);border-radius:30px;box-shadow:0 24px 60px rgba(84,62,28,.20);max-width:460px;width:100%;padding:32px 28px">' +
     '<p style="color:#A67C44;font-weight:800;letter-spacing:.08em;font-size:13px;margin:0 0 6px">목회수첩 · 교적 · 헌금 · 심방 기록</p>' +
     '<h2 style="font-family:"Noto Serif KR",serif;font-size:30px;font-weight:500;letter-spacing:-.01em;margin:0 0 10px">' + esc(title) + '</h2>' +
-    '<p style="line-height:1.7;color:#6B7684;margin:0 0 16px">아래 비밀번호와 복구 코드를 <b>꼭 보관</b>해 주세요.<br>자료는 비밀번호로 암호화되어 서버에는 암호문만 저장됩니다. 비밀번호를 잊으면 복구 코드로 새 비밀번호를 받을 수 있습니다. <b>복구 코드까지 잊으면 자료를 찾을 수 없습니다.</b>' + (note ? '<br><b>' + esc(note) + '</b>' : '') + '</p>' +
+    '<p style="line-height:1.7;color:#6B7684;margin:0 0 16px">아래 비밀번호와 복구 코드를 <b>꼭 보관</b>해 주세요.<br>자료는 비밀번호로 암호화되어 서버에는 잠긴 자료만 저장됩니다. 비밀번호를 잊으면 복구 코드로 새 비밀번호를 받을 수 있습니다. <b>복구 코드까지 잊으면 자료를 찾을 수 없습니다.</b>' + (note ? '<br><b>' + esc(note) + '</b>' : '') + '</p>' +
     '<div style="background:#FAF6EC;border:1.5px solid #e3d3ae;border-radius:16px;padding:16px 18px;margin-bottom:12px">' +
     '<p style="margin:0 0 4px;color:#7a5a26;font-weight:700;font-size:14px">교회 이름</p>' +
     '<p style="margin:0 0 12px;font-size:20px;font-weight:800">' + esc(name) + '</p>' +
@@ -4277,7 +4308,7 @@ function showLogin(){
     '<div style="text-align:center"><button id="backToLogin2" type="button" style="' + LOGIN_LINK + '">들어가기로 돌아가기</button></div>' +
     '</div>' +
 
-    '<p style="line-height:1.7;color:#6B7684;font-size:14.5px;margin:16px 0 0">자료는 이 기기에서 비밀번호로 암호화한 뒤 서버에 저장됩니다. 서버에는 암호문만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호는 이 기기에 저장하지 않으니, 앱을 열 때마다 눌러 주세요.</p>' +
+    '<p style="line-height:1.7;color:#6B7684;font-size:14.5px;margin:16px 0 0">자료는 이 기기에서 비밀번호로 잠근 뒤 서버에 저장됩니다. 서버에는 잠긴 자료만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호는 이 기기에 저장하지 않으니, 앱을 열 때마다 눌러 주세요.</p>' +
     '</div>';
   document.body.appendChild(ov);
   if(rememberedName){
@@ -4319,7 +4350,7 @@ function showLogin(){
         });
       });
     } else {
-      /* 예전 평문 자료: 읽은 뒤 암호화해 다시 저장합니다. */
+      /* 예전 평문 자료: 읽은 뒤 잠가 다시 저장합니다. */
       var dekRaw0 = randBytes(32);
       plainPromise = wrapDek(dekRaw0, master).then(function(wrapPw){
         return { plain: normalizeState(data, res.name || name), dekRaw: dekRaw0, wrapPw: wrapPw, wrapRec: null, wasEnvelope: false };
@@ -4337,7 +4368,7 @@ function showLogin(){
         });
       }
       /* 예전 방식 계정: 서버 확인 방식을 새 방식으로 바꾸고 새 복구 코드를 발급합니다.
-         서버에 새 설정(gyojeok_upgrade_auth)이 없으면 예전 방식으로 암호문만 저장합니다. */
+         서버에 새 설정(gyojeok_upgrade_auth)이 없으면 예전 방식으로 잠긴 자료만 저장합니다. */
       var newRecovery = genRecovery();
       return deriveMaster(normRecovery(newRecovery), "rec", name).then(function(recMaster){
         return Promise.all([wrapDek(got.dekRaw, recMaster), authHex(recMaster)]);
@@ -4350,14 +4381,14 @@ function showLogin(){
               if(up && up.ok){
                 localPlainData = null; renderAll(); cacheEnvelope(env);
                 showIssued(ov, "보안이 강화됐습니다", name, pw, newRecovery, function(){
-                  ov.remove(); toast("자료를 암호화해 저장했습니다.");
+                  ov.remove(); toast("자료를 잠가 저장했습니다.");
                 }, "예전 복구 코드는 이제 쓸 수 없습니다. 위 새 복구 코드를 보관해 주세요.");
               } else {
                 session.authSecret = pw; session.legacyAuth = true; session.wrapRec = got.wrapRec;
                 localPlainData = null; renderAll(); pushToServer(); ov.remove();
                 toast(got.wrapRec
-                  ? "들어왔습니다. 자료를 암호화해 저장했습니다."
-                  : "들어왔습니다. 자료를 암호화해 저장했습니다. 설정·백업에서 복구 코드를 연결해 주세요.");
+                  ? "들어왔습니다. 자료를 잠가 저장했습니다."
+                  : "들어왔습니다. 자료를 잠가 저장했습니다. 설정·백업에서 복구 코드를 연결해 주세요.");
               }
             });
           });
@@ -4402,7 +4433,7 @@ function showLogin(){
     var localData = localPlainData || (state.members.length || state.offerings.length ? state : null);
     var hasLocal = !!(localData && (localData.members.length || localData.offerings.length));
     var plain = { churchName: name, churchInfo: {}, members: [], offerings: [], attendance: [], receipts: [], seenGuide: true };
-    if(hasLocal && confirm("이 기기에 적어 둔 자료가 있습니다. 이 자료를 암호화해 서버로 올려서 함께 쓰시겠습니까?\n\n[확인] 기존 자료 올리기 · [취소] 빈 자료로 시작하기")){
+    if(hasLocal && confirm("이 기기에 적어 둔 자료가 있습니다. 이 자료를 잠가 서버로 올려서 함께 쓰시겠습니까?\n\n[확인] 기존 자료 올리기 · [취소] 빈 자료로 시작하기")){
       plain = normalizeState(localData, name);
       plain.churchName = plain.churchName || name;
     }
@@ -4468,7 +4499,7 @@ function showLogin(){
           }
           if(isEnvelope(data)){
             if(!data.wrapRec){
-              /* 복구 코드가 자료에 연결돼 있지 않아 암호문을 열 수 없습니다. 서버 자료는 덮어쓰지 않습니다. */
+              /* 복구 코드가 자료에 연결돼 있지 않아 잠긴 자료을 열 수 없습니다. 서버 자료는 덮어쓰지 않습니다. */
               var dekRawNew = randBytes(32);
               return Promise.all([wrapDek(dekRawNew, newPwMaster), wrapDek(dekRawNew, newRecMaster)]).then(function(wraps){
                 return setSession(name, newAuthPw, dekRawNew, wraps[0], wraps[1], false).then(function(){
@@ -4499,7 +4530,7 @@ function showLogin(){
               });
             });
           }
-          /* 예전 평문 자료: 새 비밀번호로 암호화해 저장합니다. */
+          /* 예전 평문 자료: 새 비밀번호로 잠가 저장합니다. */
           return finishWith(normalizeState(data, res.name || name), randBytes(32));
         });
       });
