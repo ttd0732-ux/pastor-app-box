@@ -215,27 +215,12 @@
   .home-visit-list li{display:block;align-items:start;
     padding:16px 0;border-top:1px dashed var(--line-soft);font-size:clamp(26px,6.5vw,32px);line-height:1.65;font-weight:700}
   .home-visit-list .no{font-weight:900;color:var(--accent,#A67C44);font-size:28px}
-  /* 이주에 심방할 성도: 이름·날짜·시간·장소·내용을 크게 잘 알아보게 */
-  .visit-plan-line{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;
-    align-items:start;font-size:clamp(24px,6vw,30px);line-height:1.5;font-weight:700;
-    word-break:keep-all;white-space:normal;text-align:left}
-  .visit-plan-line strong{font-weight:900;color:var(--accent-deep);white-space:nowrap}
+  /* 이주에 심방할 성도: 특이하게 나누지 않고 한 줄로 적습니다. */
+  .visit-plan-line{display:block;font-size:clamp(21px,5.5vw,27px);line-height:1.6;
+    font-weight:700;word-break:keep-all;white-space:normal;text-align:left}
+  .visit-plan-line strong{font-weight:900;color:var(--accent-deep)}
   .home-visit-list{white-space:normal}
-  .home-visit-list li.visit-plan-line{display:grid}
-  .visit-plan-line .vp-no{font-weight:900;color:var(--accent-deep);white-space:nowrap;padding-top:2px}
-  .visit-plan-line .vp-body{display:grid;gap:6px;min-width:0}
-  /* 이름·날짜·시간·장소·내용을 각각 한 줄씩, 항목 이름 칸을 맞춰 정렬합니다. */
-  .visit-plan-line .vp-row{display:grid;grid-template-columns:96px minmax(0,1fr);
-    column-gap:12px;align-items:baseline;min-width:0}
-  .visit-plan-line .vp-val{min-width:0;overflow-wrap:anywhere}
-  .visit-plan-line .vp-name{font-size:clamp(27px,6.5vw,32px);line-height:1.4}
-  .visit-plan-line .vp-content{margin-top:6px;padding:12px 16px;border-radius:16px;
-    background:rgba(166,124,68,.10)}
-  .visit-plan-line .vp-content .vp-val{white-space:pre-wrap}
-  @media(max-width:560px){
-    .visit-plan-line{column-gap:10px}
-    .visit-plan-line .vp-row{grid-template-columns:84px minmax(0,1fr);column-gap:8px}
-  }
+  .home-visit-list li.visit-plan-line{display:block}
   .visit-year-bar{display:flex;align-items:center;justify-content:space-between;
     gap:14px;flex-wrap:wrap;margin:26px 0 4px}
   .visit-year-bar h3{font-family:var(--serif);font-weight:500;font-size:30px;margin:0}
@@ -1005,19 +990,14 @@ function fmtDateShort(s){
   var p = s.split("-"); if(p.length !== 3) return s;
   return (+p[1]) + "월 " + (+p[2]) + "일";
 }
-/* 이주에 심방할 성도를 줄 맞춰 정리합니다. 내용이 따로 튀어나오지 않게 이름·날짜·시간·장소·내용을 차례로 정렬합니다. */
+/* 이주에 심방할 성도는 한 줄로 적습니다: 1. 이름: ○○ · 날짜: ○○ · 시간: ○○ · 장소: ○○ · 내용: ○○ */
 function visitPlanLine(v, i){
-  function row(label, value, cls){
-    return '<span class="vp-row' + (cls ? ' ' + cls : '') + '"><strong>' + label + ':</strong>' +
-      '<span class="vp-val">' + esc(value) + '</span></span>';
-  }
-  return '<span class="vp-no">' + (i + 1) + '.</span><span class="vp-body">' +
-    row("이름", v.name || "", "vp-name") +
-    row("날짜", fmtDate(v.next || v.date || "")) +
-    (v.time ? row("시간", v.time) : '') +
-    (v.place ? row("장소", v.place) : '') +
-    (v.content ? row("내용", v.content, "vp-content") : '') +
-    '</span>';
+  var parts = ["<strong>이름:</strong> " + esc(v.name || ""),
+               "<strong>날짜:</strong> " + esc(fmtDate(v.next || v.date || ""))];
+  if(v.time) parts.push("<strong>시간:</strong> " + esc(v.time));
+  if(v.place) parts.push("<strong>장소:</strong> " + esc(v.place));
+  if(v.content) parts.push("<strong>내용:</strong> " + esc(v.content));
+  return (i + 1) + ". " + parts.join(" · ");
 }
 function churchLabel(){ return state.churchName.trim() || "목회수첩"; }
 function memberById(id){
