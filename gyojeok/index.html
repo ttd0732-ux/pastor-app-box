@@ -783,7 +783,7 @@ function allOfferTypes(byType){
   Object.keys(byType || {}).forEach(function(t){ if(t && out.indexOf(t) === -1) out.push(t); });
   return out;
 }
-var VISIT_TYPES = ["가정심방","병원심방","전화심방","상담","기타"];
+var VISIT_TYPES = ["대심방","가정심방","병원심방","전화심방","상담","기타"];
 
 function emptyState(){
   return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], receipts:[], ledger:[], seenGuide:false };
