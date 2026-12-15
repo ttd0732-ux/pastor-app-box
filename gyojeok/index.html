@@ -665,7 +665,7 @@
     <div class="card stats-card stats-2">
       <p class="stats-eyebrow">2번 항목 · 해마다 헌금 합계</p>
       <h3>해마다 헌금 합계</h3>
-      <p class="sec-note" style="margin-bottom:8px">해를 누르면 아래 숫자가 그 해 것으로 바뀝니다.</p>
+      <p class="sec-note" style="margin-bottom:8px">해마다 얼마 모였는지 봅니다. 해를 누르면 아래 통계가 그 해 것으로 바뀝니다.</p>
       <div id="yearCompare"></div>
     </div>
 
@@ -1884,7 +1884,6 @@ function renderStats(){
   var cmpYears = {};
   var thisYearCmp = new Date().getFullYear();
   cmpYears[thisYearCmp] = true;
-  cmpYears[thisYearCmp + 1] = true;
   state.offerings.forEach(function(o){ if(o.date) cmpYears[+o.date.slice(0,4)] = true; });
   var cmpList = Object.keys(cmpYears).map(Number).sort(function(a,b){ return b-a; }).map(function(y){
     var rows = yearOfferings(y);
@@ -1896,7 +1895,7 @@ function renderStats(){
     return '<div class="bar-row' + (sel ? ' is-sel' : '') + '"><span class="blabel"><button type="button" data-year="' + r.year + '" style="background:none;border:none;padding:0;font:inherit;font-weight:' + (sel ? "900" : "700") + ';color:' + (sel ? "var(--accent-deep)" : "var(--ink)") + ';text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + r.year + '년</button></span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(r.total/maxYear*100) + '%"></div></div>' +
       '<span class="money">' + won(r.total) + ' <span style="color:var(--ink-soft);font-size:13px">(' + r.count + '건)</span></span></div>';
-  }).join("");
+  }).join("") + '<div class="bar-row" style="border-top:2px solid var(--line);padding-top:12px;margin-top:6px;font-size:17px"><span class="blabel"><b>모두 합쳐</b></span><span></span><span class="money"><b>' + won(cmpList.reduce(function(s,r){ return s + r.total; }, 0)) + '</b> <span style="color:var(--ink-soft);font-size:13px">(' + cmpList.reduce(function(s,r){ return s + r.count; }, 0) + '건)</span></span></div>';
   $("yearCompare").querySelectorAll("[data-year]").forEach(function(b){
     b.addEventListener("click", function(){ statsYear = +b.dataset.year; renderStats(); });
   });
