@@ -144,6 +144,7 @@
   .badge-전출{background:var(--gray-bg);color:#7A6F5C}
   .badge-type{background:var(--gray-bg);color:var(--ink-soft)}
   .badge-attend{background:#C62828;color:#fff;border:1px solid #B71C1C}
+  .badge-receipt{background:#E3F2E7;color:#1E6B3A;border:1px solid #9CC7AA}
   .card{background:var(--paper);border:1px solid var(--line-soft);border-radius:26px;
     padding:30px;box-shadow:var(--shadow);
     transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
@@ -613,6 +614,13 @@
       <h4 class="stats-subhead" id="attendanceRecentTitle">최근 주일에 온 분들</h4>
       <div id="attendanceRecent"></div>
     </div>
+
+    <div class="card stats-card stats-8">
+      <p class="stats-eyebrow">8번 항목 · 기부금 영수증 발급 기록</p>
+      <h3>기부금 영수증 발급 기록</h3>
+      <p class="sec-note" style="margin-bottom:8px">영수증을 끊어 준 분이 해마다 남습니다. 해가 지나도 지난 해 기록은 지워지지 않습니다. 주민등록번호는 저장하지 않습니다.</p>
+      <div id="receiptHistory"></div>
+    </div>
   </section>
 </div>
 
@@ -654,11 +662,12 @@ function load(){
         members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; }),
         offerings: Array.isArray(d.offerings) ? d.offerings : [],
         attendance: Array.isArray(d.attendance) ? d.attendance : [],
+        receipts: Array.isArray(d.receipts) ? d.receipts : [],
         seenGuide: !!d.seenGuide
       };
     }
   }catch(e){}
-  return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], seenGuide:false };
+  return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], receipts:[], seenGuide:false };
 }
 function save(){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
@@ -1251,7 +1260,77 @@ function availableYears(){
   for(var y = 2020; y <= 2040; y++) years[y] = true;
   state.offerings.forEach(function(o){ if(o.date) years[+o.date.slice(0,4)] = true; });
   attendanceList().forEach(function(a){ if(a.date) years[+a.date.slice(0,4)] = true; });
+  receiptList().forEach(function(r){ if(r.year) years[+r.year] = true; });
   return Object.keys(years).map(Number).sort(function(a,b){ return b-a; });
+}
+
+/* ================= 기부금 영수증 발급 기록 ================= */
+function receiptList(){ if(!Array.isArray(state.receipts)) state.receipts = []; return state.receipts; }
+function sameReceiptPerson(r, person){
+  if(person.memberId && r.memberId) return r.memberId === person.memberId;
+  return !!person.name && (r.name || "") === person.name;
+}
+function receiptsForPerson(person, year){
+  return receiptList().filter(function(r){
+    return +r.year === +year && sameReceiptPerson(r, person);
+  }).sort(function(a,b){ return String(b.issuedAt || "").localeCompare(String(a.issuedAt || "")); });
+}
+function nextReceiptSerial(year){
+  var max = 0;
+  receiptList().forEach(function(r){
+    if(+r.year !== +year) return;
+    var m = String(r.serial || "").match(/-(\d+)$/);
+    if(m) max = Math.max(max, +m[1]);
+  });
+  return year + "-" + String(max + 1).padStart(3, "0");
+}
+function recordDonationReceipt(person, year){
+  var already = receiptsForPerson(person, year).length;
+  var record = {
+    id: uid(),
+    memberId: person.memberId || null,
+    name: person.name || "무명",
+    role: person.role || "",
+    year: +year,
+    amount: +person.total || 0,
+    count: +person.count || 0,
+    issuedAt: todayStr(),
+    serial: nextReceiptSerial(year),
+    reissue: already > 0
+  };
+  receiptList().push(record);
+  save();
+  return record;
+}
+function renderReceiptHistory(){
+  var list = receiptList().slice().sort(function(a,b){
+    return (+b.year - +a.year) || String(b.issuedAt || "").localeCompare(String(a.issuedAt || "")) ||
+      String(b.serial || "").localeCompare(String(a.serial || ""));
+  });
+  if(!list.length){
+    $("receiptHistory").innerHTML = '<div class="empty">아직 기부금 영수증을 끊어 준 기록이 없습니다.<br>위 6번 항목에서 성도마다 ‘기부금 영수증’ 버튼을 눌러 인쇄하면 여기에 자동으로 남습니다.</div>';
+    return;
+  }
+  var years = [];
+  list.forEach(function(r){ if(years.indexOf(+r.year) === -1) years.push(+r.year); });
+  $("receiptHistory").innerHTML = years.map(function(year){
+    var rows = list.filter(function(r){ return +r.year === year; });
+    var total = rows.reduce(function(sum,r){ return sum + (+r.amount || 0); }, 0);
+    var people = {};
+    rows.forEach(function(r){ people[r.memberId || ("name:" + (r.name || "무명"))] = true; });
+    return '<h4 class="stats-subhead">' + year + '년 · ' + Object.keys(people).length + '명에게 ' + rows.length + '장 · 모두 합쳐 ' + won(total) + '</h4>' +
+      '<table class="plain"><thead><tr><th>끊어 준 분</th><th class="num">금액</th><th>발급일</th><th>일련번호</th></tr></thead><tbody>' +
+      rows.map(function(r){
+        return '<tr><td><b>' + esc(r.name || "무명") + '</b>' +
+          (r.role ? ' <span class="badge badge-role">' + esc(r.role) + '</span>' : '') +
+          (r.reissue ? ' <span class="badge badge-receipt">다시 끊어 줌</span>' : '') +
+          '<div style="color:var(--ink-soft);font-size:13px;margin-top:3px">' + year + '년 헌금' +
+          (r.count ? ' ' + r.count + '건 합산' : '') + '</div></td>' +
+          '<td class="num"><b>' + won(r.amount) + '</b></td>' +
+          '<td>' + fmtDate(r.issuedAt) + '</td>' +
+          '<td>' + esc(r.serial || "") + '</td></tr>';
+      }).join("") + '</tbody></table>';
+  }).join("");
 }
 function renderStats(){
   var yearList = availableYears();
@@ -1485,8 +1564,11 @@ function renderStats(){
     people.map(function(p, idx){
       var detail = OFFER_TYPES.filter(function(t){ return (p.byType[t] || 0) > 0; })
         .map(function(t){ return esc(t) + ' ' + won(p.byType[t]); }).join(' · ');
+      var issued = receiptsForPerson(p, statsYear);
+      var issuedBadge = issued.length ?
+        ' <span class="badge badge-receipt">영수증 끊어 줌 · ' + fmtDateShort(issued[0].issuedAt) + (issued.length > 1 ? ' · ' + issued.length + '장' : '') + '</span>' : '';
       return '<tr><td><button type="button" data-person="' + idx + '" style="background:none;border:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + esc(p.name) + '</button>' +
-        (p.role ? ' <span class="badge badge-role">' + esc(p.role) + '</span>' : '') +
+        (p.role ? ' <span class="badge badge-role">' + esc(p.role) + '</span>' : '') + issuedBadge +
         (detail ? '<div style="color:var(--ink-soft);font-size:13px;margin-top:3px">' + detail + '</div>' : '') + '</td>' +
         '<td class="num">' + p.count + '회</td>' +
         '<td class="num"><b>' + won(p.total) + '</b></td>' +
@@ -1500,6 +1582,7 @@ function renderStats(){
   $("personStats").querySelectorAll("[data-cert]").forEach(function(b){
     b.addEventListener("click", function(){ openDonationReceipt(people[+b.dataset.cert], statsYear, +b.dataset.cert); });
   });
+  renderReceiptHistory();
 }
 function openMemberOfferings(m){
   if(!m) return;
@@ -1930,7 +2013,7 @@ function openSettings(){
       "교적 " + state.members.length + "명과 헌금 " + state.offerings.length +
       "건이 이 기기에서 사라집니다. 되돌릴 수 없습니다.",
       "모두 지우기", function(){
-        state.members = []; state.offerings = []; state.attendance = [];
+        state.members = []; state.offerings = []; state.attendance = []; state.receipts = [];
         save(); renderAll(); toast("모든 자료를 지웠습니다.");
       });
   });
@@ -1938,7 +2021,7 @@ function openSettings(){
 function backupText(){
   return JSON.stringify({
     app: "목회수첩", version: 1, exportedAt: new Date().toISOString(),
-    churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || []
+    churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || [], receipts: state.receipts || []
   }, null, 2);
 }
 function exportBackup(){
@@ -2010,6 +2093,7 @@ function applyBackup(d){
       state.members = d.members.map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; });
       state.offerings = d.offerings;
       state.attendance = Array.isArray(d.attendance) ? d.attendance : [];
+      state.receipts = Array.isArray(d.receipts) ? d.receipts : [];
       save(); renderAll();
       toast("백업을 불러왔습니다.");
     });
@@ -2072,6 +2156,7 @@ function printMonth(){
 function openDonationReceipt(person, year, idx){
   var member = person.memberId ? memberById(person.memberId) : null;
   var info = state.churchInfo || {};
+  var alreadyIssued = receiptsForPerson(person, year);
   openSheet('<h3>기부금 영수증 끊기</h3>' +
     '<p class="sheet-note"><b>' + esc(person.name) + '</b>님 ' + year + '년 헌금 모두 합쳐 <b>' + won(person.total) + '</b> (' + person.count + '건)입니다. 아래를 확인하고 인쇄해 주세요.</p>' +
     '<div class="field"><label for="rcptRrn">기부자 주민등록번호</label>' +
@@ -2079,6 +2164,9 @@ function openDonationReceipt(person, year, idx){
       '<div class="hint">주민등록번호는 저장하지 않습니다. 이 화면에서 인쇄에만 쓰입니다.</div></div>' +
     '<div class="field"><label for="rcptAddr">기부자 주소</label>' +
       '<input type="text" id="rcptAddr" value="' + esc(member ? (member.address || "") : "") + '" placeholder="기부자 주소" autocomplete="off" /></div>' +
+    (alreadyIssued.length ?
+      '<div class="warn-box"><b>이미 끊어 준 영수증이 있습니다.</b> ' + esc(person.name) + '님 ' + year + '년 영수증을 ' +
+      fmtDate(alreadyIssued[0].issuedAt) + '에 끊어 줬습니다(일련번호 ' + esc(alreadyIssued[0].serial || "") + '). 다시 인쇄하면 ‘다시 끊어 줌’으로 발급 기록이 또 남습니다.</div>' : '') +
     ((!info.bizNo || !info.address) ?
       '<div class="warn-box">교회 사업자등록번호·주소가 비어 있습니다. ‘설정 · 백업’에서 한 번 적어 두면 영수증에 자동으로 들어갑니다. 지금은 비워 둔 채 인쇄해 손으로 적어도 됩니다.</div>' : '') +
     '<div class="privacy-box"><b class="privacy-title">알아 두세요</b>홈택스 전자기부금영수증으로 이미 발급한 분은 종이 영수증을 또 끊으면 안 됩니다. 종이로 발급하면 기부자별 발급명세를 5년간 보관해야 합니다. 성도가 연말정산에 낼 때는 영수증과 함께 소속 총회·중앙회 등록을 증명하는 서류가 필요할 수 있습니다.</div>' +
@@ -2097,7 +2185,9 @@ function printDonationReceipt(person, year, idx, rrn, addr){
     return "<tr><td>41</td><td>" + (t === "헌물" ? "현물" : "금전") + "</td><td>" +
       year + ".1.1. ~ " + year + ".12.31.</td><td>" + esc(t) + '</td><td class="num">' + won(person.byType[t]) + "</td></tr>";
   }).join("");
-  var serial = year + "-" + String((idx || 0) + 1).padStart(3, "0");
+  var issuedRecord = recordDonationReceipt(person, year);
+  var serial = issuedRecord.serial;
+  renderStats();
   showPrint('<p class="rcpt-no">일련번호 ' + serial + "</p>" +
     "<h1>기부금 영수증</h1>" +
     '<p class="rcpt-sec">① 헌금을 낸 분 (기부자)</p>' +
@@ -2160,6 +2250,7 @@ function applyServerData(d, name){
       members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; }),
       offerings: Array.isArray(d.offerings) ? d.offerings : [],
       attendance: Array.isArray(d.attendance) ? d.attendance : [],
+      receipts: Array.isArray(d.receipts) ? d.receipts : [],
       seenGuide: !!d.seenGuide
     };
   }
@@ -2363,7 +2454,7 @@ function showLogin(){
     if(pw.length < 4){ msgEl.textContent = "비밀번호는 4자 이상으로 정해 주세요."; return; }
     var recovery = genRecovery();
     var hasLocal = state.members.length || state.offerings.length;
-    var data = { churchName: name, members: [], offerings: [], seenGuide: true };
+    var data = { churchName: name, members: [], offerings: [], attendance: [], receipts: [], seenGuide: true };
     if(hasLocal && confirm("이 기기에 적어 둔 자료가 있습니다. 이 자료를 서버로 올려서 함께 쓰시겠습니까?\n\n[확인] 기존 자료 올리기 · [취소] 빈 자료로 시작하기")){
       data = state; data.churchName = data.churchName || name;
     }
