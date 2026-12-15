@@ -625,8 +625,8 @@
 
     <div class="card stats-card stats-3">
       <p class="stats-eyebrow">3번 항목 · 년도별 헌금현황</p>
-      <h3 id="monthStatsTitle">년도별 헌금현황</h3>
-      <p class="sec-note" style="margin-bottom:8px">1월부터 12월까지 달마다 얼마인지 봅니다.</p>
+      <h3 id="monthStatsTitle">올해 헌금현황</h3>
+      <p class="sec-note" style="margin-bottom:8px">1월부터 12월까지 달마다 얼마인지 봅니다. 위에서 해를 고르면 지난 해도 볼 수 있습니다.</p>
       <div id="monthStats"></div>
     </div>
 
@@ -1694,7 +1694,7 @@ function renderStats(){
   for(var i=0;i<12;i++) byMonth.push(0);
   list.forEach(function(o){ byMonth[+o.date.slice(5,7)-1] += (+o.amount || 0); });
   var maxMonth = Math.max.apply(null, byMonth.concat([1]));
-  $("monthStatsTitle").textContent = "년도별 헌금현황";
+  $("monthStatsTitle").textContent = statsYear + "년 헌금현황";
   $("monthStats").innerHTML = byMonth.map(function(v, i){
     return '<div class="bar-row"><span class="blabel">' + (i+1) + '월</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/maxMonth*100) + '%"></div></div>' +
