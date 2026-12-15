@@ -1535,9 +1535,9 @@ function renderReceiptHistory(){
     var people = {};
     rows.forEach(function(r){ people[r.memberId || ("name:" + (r.name || "무명"))] = true; });
     return '<div class="receipt-year-block"><h4 class="stats-subhead">' + year + '년 항목 · ' + Object.keys(people).length + '명 · 모두 합쳐 ' + won(total) + '</h4>' +
-      '<table class="plain"><thead><tr><th>끊어 준 분</th><th class="num">금액</th><th>발급일</th><th>일련번호</th><th>영수증</th></tr></thead><tbody>' +
-      rows.map(function(r){
-        return '<tr><td><b>' + esc(r.name || "무명") + '</b>' +
+      '<table class="plain"><thead><tr><th>번호</th><th>끊어 준 분</th><th class="num">금액</th><th>발급일</th><th>일련번호</th><th>영수증</th></tr></thead><tbody>' +
+      rows.map(function(r, i){
+        return '<tr><td><b>' + (i + 1) + '번</b></td><td><b>' + esc(r.name || "무명") + '</b>' +
           (r.role ? ' <span class="badge badge-role">' + esc(r.role) + '</span>' : '') +
           '<div style="color:var(--ink-soft);font-size:13px;margin-top:3px">' + year + '년 헌금' +
           (r.count ? ' ' + r.count + '건 합산' : '') + '</div></td>' +
