@@ -1591,7 +1591,8 @@ function renderOfferings(){
 function yearOfferings(y){
   return state.offerings.filter(function(o){ return (o.date||"").slice(0,4) === String(y); });
 }
-/* 통계 연도 고르기: 올해 버튼 하나와 2026년부터 2035년까지 고르는 항목 하나만 둡니다. */
+/* 통계 연도 고르기: 버튼은 그 해 올해 하나만 두고, 나머지는 2026년부터 2035년까지 항목에서 고릅니다.
+   예: 2027년이 되면 올해 2027년이 먼저 보이고, 2026년은 항목에서 선택해 봅니다. */
 function statsYears(){
   var years = [];
   for(var y = 2026; y <= 2035; y++) years.push(y);
