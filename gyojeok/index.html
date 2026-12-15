@@ -698,6 +698,7 @@
 
 <div id="toast" role="status"></div>
 <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
+<input type="file" id="importMembersFile" accept=".json,application/json" style="display:none" />
 
 <script>
 "use strict";
@@ -2218,6 +2219,7 @@ function openSettings(){
       '<button type="button" class="btn btn-block" id="sCopyBackup">백업 내용 복사하기 (내려받기가 안 될 때)</button>' +
       '<button type="button" class="btn btn-block" id="sImport">백업 파일 불러오기</button>' +
       '<button type="button" class="btn btn-block" id="sPasteImport">복사한 백업 붙여넣어 불러오기</button>' +
+      '<button type="button" class="btn btn-block" id="sImportMembers">명단 가져오기 (합치기)</button>' +
       '<button type="button" class="btn btn-block" id="sGuide">사용 안내 다시 보기</button>' +
     '</div>' +
     '<h3 style="margin-top:30px;font-size:21px">자료 지우기</h3>' +
@@ -2235,6 +2237,7 @@ function openSettings(){
   $("sCopyBackup").addEventListener("click", openCopyBackup);
   $("sPasteImport").addEventListener("click", openPasteImport);
   $("sImport").addEventListener("click", function(){ $("importFile").click(); });
+  $("sImportMembers").addEventListener("click", function(){ $("importMembersFile").click(); });
   $("sGuide").addEventListener("click", openGuide);
   $("sClose").addEventListener("click", closeSheet);
   $("sWipe").addEventListener("click", function(){
@@ -2337,6 +2340,80 @@ $("importFile").addEventListener("change", function(){
     try{ d = JSON.parse(reader.result); }
     catch(e){ toast("백업 파일을 읽지 못했습니다. 올바른 파일인지 확인해 주세요."); return; }
     applyBackup(d);
+  };
+  reader.readAsText(file);
+});
+
+
+/* 명단 가져오기: 기존 자료를 지우지 않고 새 성도만 합칩니다 */
+function memberImportKey(m){
+  return String((m && m.name) || "").trim() + "|" + String((m && m.birth) || "").trim();
+}
+function applyMemberImport(d){
+  if(!d || !Array.isArray(d.members)){
+    toast("명단 파일이 아닙니다. 올바른 파일인지 확인해 주세요."); return;
+  }
+  var seen = {}, seenNames = {};
+  state.members.forEach(function(m){
+    seen[memberImportKey(m)] = true;
+    seenNames[String(m.name || "").trim()] = true;
+  });
+  var toAdd = [], skipped = 0;
+  d.members.forEach(function(m){
+    if(!m || !String(m.name || "").trim()){ skipped++; return; }
+    var key = memberImportKey(m);
+    var nameOnly = String(m.name).trim();
+    if(seen[key] || (!String(m.birth || "").trim() && seenNames[nameOnly])){ skipped++; return; }
+    seen[key] = true; seenNames[nameOnly] = true;
+    toAdd.push(m);
+  });
+  if(!toAdd.length){
+    toast("새로 등록할 성도가 없습니다. 이미 모두 등록돼 있습니다."); return;
+  }
+  confirmModal("명단을 가져올까요?",
+    "파일에 성도 " + d.members.length + "명이 있습니다. 새로 " + toAdd.length +
+    "명을 등록하고, 이미 있는 " + skipped + "명은 건너뜁니다. 지금 교적과 헌금 자료는 지워지지 않습니다.",
+    "가져오기", function(){
+      var usedIds = {};
+      state.members.forEach(function(m){ usedIds[m.id] = true; });
+      toAdd.forEach(function(m){
+        var role = (m.role === "학생") ? "청소년" : String(m.role || "").trim();
+        if(ROLES.indexOf(role) === -1) role = "성도";
+        var status = String(m.status || "").trim();
+        if(STATUSES.indexOf(status) === -1) status = "출석";
+        var id = String(m.id || "").trim();
+        if(!id || usedIds[id]) id = uid();
+        usedIds[id] = true;
+        state.members.push({
+          id: id,
+          name: String(m.name).trim(),
+          role: role,
+          status: status,
+          birth: String(m.birth || "").trim(),
+          birthType: (m.birthType === "음력") ? "음력" : "양력",
+          phone: String(m.phone || "").trim(),
+          group: String(m.group || "").trim(),
+          joined: String(m.joined || "").trim(),
+          family: String(m.family || "").trim(),
+          address: String(m.address || "").trim(),
+          memo: String(m.memo || "").trim(),
+          visits: Array.isArray(m.visits) ? m.visits : []
+        });
+      });
+      save(); renderAll();
+      toast("성도 " + toAdd.length + "명을 등록했습니다.");
+    });
+}
+$("importMembersFile").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  this.value = "";
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var d;
+    try{ d = JSON.parse(reader.result); }
+    catch(e){ toast("명단 파일을 읽지 못했습니다. 올바른 파일인지 확인해 주세요."); return; }
+    applyMemberImport(d);
   };
   reader.readAsText(file);
 });
