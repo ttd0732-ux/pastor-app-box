@@ -652,7 +652,7 @@
           <select id="offerTypeFilter" aria-label="헌금 종류로 거르기">
             <option value="">전체 종류</option>
             <option>주일헌금</option><option>십일조</option><option>감사헌금</option>
-            <option>선교헌금</option><option>건축헌금</option><option>구제헌금</option><option>헌물</option><option>찬조</option><option>기타</option>
+            <option>선교헌금</option><option>건축헌금</option><option>구제헌금</option><option>헌물</option><option>찬조</option><option>이자</option><option value="기타">기타 (직접 넣기)</option>
           </select>
         </div>
         <div>
@@ -728,7 +728,13 @@ var STORE_KEY = "church-register-v1";
 var ROLES = ["목사","사모","전도사","장로","권사","안수집사","집사","성도","청년","청소년","어린이","기타"];
 var STATUSES = ["출석","새가족","장기결석","전출"];
 var EDUCATIONS = ["유아부","아동부","청소년부","청년부"];
-var OFFER_TYPES = ["주일헌금","십일조","감사헌금","선교헌금","건축헌금","구제헌금","헌물","찬조","기타"];
+var OFFER_TYPES = ["주일헌금","십일조","감사헌금","선교헌금","건축헌금","구제헌금","헌물","찬조","이자","기타"];
+/* 기타로 직접 적은 종류도 통계·영수증에 그대로 나오게 합니다. */
+function allOfferTypes(byType){
+  var out = OFFER_TYPES.slice();
+  Object.keys(byType || {}).forEach(function(t){ if(t && out.indexOf(t) === -1) out.push(t); });
+  return out;
+}
 var VISIT_TYPES = ["가정심방","병원심방","전화심방","상담","기타"];
 
 function emptyState(){
@@ -1534,7 +1540,8 @@ $("nextMonth").addEventListener("click", function(){ curMonth = shiftMonth(curMo
 
 function filterOfferings(list){
   return list.filter(function(o){
-    if(offerTypeF && o.type !== offerTypeF) return false;
+    if(offerTypeF === "기타"){ if(OFFER_TYPES.indexOf(o.type) !== -1 && o.type !== "기타") return false; }
+    else if(offerTypeF && o.type !== offerTypeF) return false;
     if(offerNameQ && offeringName(o).indexOf(offerNameQ) === -1) return false;
     return true;
   });
@@ -1580,7 +1587,7 @@ function renderOfferings(){
 
   var byType = {};
   baseList.forEach(function(o){ byType[o.type] = (byType[o.type] || 0) + (+o.amount || 0); });
-  $("monthTypeSummary").innerHTML = OFFER_TYPES.filter(function(t){ return byType[t]; })
+  $("monthTypeSummary").innerHTML = allOfferTypes(byType).filter(function(t){ return byType[t]; })
     .map(function(t){
       return '<span class="type-pill">' + esc(t) + ' <b>' + won(byType[t]) + '</b></span>';
     }).join("");
@@ -2013,8 +2020,9 @@ function renderSplitScreens(){
       '<span class="money">' + won(v) + ' <small style="color:var(--muted)">(' + monthCount[i] + '건)</small></span></div>';
   }).join("");
   var maxType = 1;
-  OFFER_TYPES.forEach(function(t){ maxType = Math.max(maxType, byType[t] || 0); });
-  var typeRows = OFFER_TYPES.map(function(t){
+  var statTypes = allOfferTypes(byType);
+  statTypes.forEach(function(t){ maxType = Math.max(maxType, byType[t] || 0); });
+  var typeRows = statTypes.map(function(t){
     var v = byType[t] || 0;
     return '<div class="bar-row"><span class="blabel">' + esc(t) + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v / maxType * 100) + '%"></div></div>' +
@@ -2181,7 +2189,8 @@ function openPersonOfferings(p, y){
   if(yearList.indexOf(y) === -1) y = new Date().getFullYear();
   var list = personYearOfferings(p, y);
   var total = list.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
-  var sections = OFFER_TYPES.map(function(t){
+  var personTypeKeys = {}; list.forEach(function(o){ if(o.type) personTypeKeys[o.type] = true; });
+  var sections = allOfferTypes(personTypeKeys).map(function(t){
     var rows = list.filter(function(o){ return o.type === t; })
       .sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); });
     var sub = rows.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
@@ -2559,13 +2568,23 @@ function openOfferingForm(o){
       esc(m.name) + ' (' + esc(m.role) + ')</option>';
   }).join("") + '<option value="__direct"' + (!o.memberId && o.name ? " selected" : "") +
     '>이름 직접 입력 (교적에 없는 분)</option>';
+  var isCustomType = !!(o.type && OFFER_TYPES.indexOf(o.type) === -1);
+  var selectedType = isCustomType ? "기타" : (o.type || "주일헌금");
+  var customType = isCustomType ? o.type : (o.typeCustom || "");
+  var typeOpts = OFFER_TYPES.map(function(t){
+    return '<option value="' + esc(t) + '"' + (t === selectedType ? " selected" : "") + '>' +
+      esc(t === "기타" ? "기타 (직접 넣기)" : t) + '</option>';
+  }).join("");
   openSheet(
     '<h3>' + (isNew ? "헌금 기록하기" : "헌금 기록 고치기") + '</h3>' +
     '<p class="sheet-note">성도를 고르고 금액만 넣으면 됩니다.</p>' +
     '<form id="offerForm">' +
     dateFieldHtml("oDate", "날짜", o.date, false, true) +
     '<div class="field"><label for="oType">헌금 종류</label><select id="oType">' +
-      options(OFFER_TYPES, o.type) + '</select></div>' +
+      typeOpts + '</select></div>' +
+    '<div class="field" id="oTypeCustomField" style="display:none"><label for="oTypeCustom">기타 종류 직접 넣기</label>' +
+      '<input type="text" id="oTypeCustom" value="' + esc(customType) + '" placeholder="예: 성탄헌금, 부활절헌금, 특별헌금" autocomplete="off" />' +
+      '<div class="hint">적은 이름 그대로 통계와 기부금 영수증에 나옵니다.</div></div>' +
     '<div class="field"><label for="oMember">성도</label><select id="oMember">' + memberOpts + '</select>' +
       (members.length ? '' : '<div class="hint">아직 교적에 성도가 없습니다. ‘이름 직접 입력’을 골라 적어 주세요.</div>') +
     '</div>' +
@@ -2589,6 +2608,14 @@ function openOfferingForm(o){
     '</div></form>');
 
   bindDatePair("oDate", false);
+  var typeSel = $("oType"), typeCustomField = $("oTypeCustomField");
+  function syncTypeCustomField(focusIt){
+    var on = typeSel.value === "기타";
+    typeCustomField.style.display = on ? "" : "none";
+    if(on && focusIt) $("oTypeCustom").focus();
+  }
+  syncTypeCustomField(false);
+  typeSel.addEventListener("change", function(){ syncTypeCustomField(true); });
   var attendBtn = $("oAttend");
   function setAttendUI(on){ attendBtn.setAttribute("aria-checked", on ? "true" : "false"); }
   setAttendUI(isNew ? false : (typeof o.attend === "boolean" ? o.attend : attendedOn(o.memberId, o.name, o.date)));
@@ -2634,10 +2661,14 @@ function openOfferingForm(o){
     }else{
       toast("성도를 골라 주세요."); sel.focus(); return;
     }
+    var chosenType = typeSel.value, customName = $("oTypeCustom").value.trim();
+    if(chosenType === "기타" && !customName){ toast("기타 종류를 직접 적어 주세요."); $("oTypeCustom").focus(); return; }
+    var offerType = chosenType === "기타" ? customName : chosenType;
     var attendChecked = attendBtn.getAttribute("aria-checked") === "true";
     var oldOffering = isNew ? null : { id:o.id, date:o.date, memberId:o.memberId || null, name:o.name || "" };
     var data = { date:date, memberId:memberId, name:name,
-                 type:$("oType").value, amount:amount, memo:$("oMemo").value.trim(),
+                 type:offerType, typeCustom:(chosenType === "기타" ? customName : ""),
+                 amount:amount, memo:$("oMemo").value.trim(),
                  attend:attendChecked };
     if(isNew){
       data.id = uid();
@@ -2673,7 +2704,7 @@ function openGuide(){
     guideStep(2, "성도 등록하기",
       "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 홈에 생일이 나타납니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 교육부(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 전체·소그룹별·구역별·직분별·교육부별·상태별로 나눠 볼 수 있고 항목마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
-      "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
+      "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 헌금 종류에는 이자가 있고, ‘기타 (직접 넣기)’를 고르면 종류 이름을 직접 적을 수 있으며 적은 이름 그대로 통계와 기부금 영수증에 나옵니다. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
       "자료는 기기에서 비밀번호로 암호화한 뒤 서버에 저장되며, 서버에는 암호문만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 비밀번호를 잊으면 가입 때 받은 복구 코드로 새 비밀번호를 받을 수 있습니다. 복구 코드까지 잊으면 자료를 찾을 수 없으니, 비밀번호와 복구 코드를 카톡 ‘나에게 보내기’에 보관해 주세요. 예전에 가입한 교회는 ‘설정 · 백업’의 ‘복구 코드 연결하기’를 한 번 눌러 복구 코드를 연결해 주세요. ‘설정 · 백업’에서 백업 파일도 가끔 내려받아 보관해 주세요. 백업 파일과 복사한 백업 내용은 교적·헌금 자료가 그대로 들어 있으니, 본인이 보관하는 곳에만 두세요. 다른 사람에게 보내지 마세요.") +
     guideStep(5, "잘못 적었을 때 고치기",
@@ -3587,7 +3618,7 @@ function printMonth(){
     return "<tr><td>" + fmtDate(o.date) + "</td><td><b>" + esc(offeringName(o)) + "</b></td><td>" +
       esc(o.type) + '</td><td class="num">' + won(o.amount) + "</td><td>" + esc(o.memo) + "</td></tr>";
   }).join("") : '<tr><td colspan="5" style="text-align:center">이 달에는 헌금 기록이 없습니다.</td></tr>';
-  var summary = OFFER_TYPES.filter(function(t){ return byType[t]; })
+  var summary = allOfferTypes(byType).filter(function(t){ return byType[t]; })
     .map(function(t){ return esc(t) + " " + won(byType[t]); }).join(" · ");
   showPrint("<h1>" + esc(churchLabel()) + " 헌금 내역</h1>" +
     '<p class="p-sub">' + (+p[0]) + "년 " + (+p[1]) + "월 · " + list.length + "건</p>" +
@@ -3698,7 +3729,7 @@ function openDonationReceipt(person, year, idx){
 function receiptFormSnapshot(person, year, addr){
   var info = state.churchInfo || {};
   var byType = {};
-  OFFER_TYPES.forEach(function(t){ if(person.byType && person.byType[t]) byType[t] = +person.byType[t]; });
+  Object.keys(person.byType || {}).forEach(function(t){ if(person.byType[t]) byType[t] = +person.byType[t]; });
   return {
     addr: addr || "",
     church: churchLabel(),
@@ -3720,7 +3751,7 @@ function buildReceiptHtml(record, rrn){
   var form = record.form || {};
   var year = +record.year;
   var byType = form.byType || {};
-  var types = OFFER_TYPES.filter(function(t){ return byType[t]; });
+  var types = allOfferTypes(byType).filter(function(t){ return byType[t]; });
   var period = year + ".1.1. ~ " + year + ".12.31.";
   var rows = types.length ? types.map(function(t){
     return "<tr><td>종교단체기부금</td><td>41</td><td>" + period + "</td><td>" + esc(t) + '</td><td class="num">' + won(byType[t]) + "</td></tr>";
@@ -3766,7 +3797,7 @@ function openSavedReceipt(id){
 function updateSavedReceipt(record, values){
   if(!record || !values) return null;
   var byType = {};
-  OFFER_TYPES.forEach(function(t){
+  Object.keys(values.byType || {}).forEach(function(t){
     var amount = Math.max(0, Math.round(+((values.byType || {})[t]) || 0));
     if(amount) byType[t] = amount;
   });
@@ -3802,13 +3833,14 @@ function openEditSavedReceipt(id){
   var info = state.churchInfo || {};
   var form = record.form || {};
   var byType = form.byType || {};
-  var hasTypes = OFFER_TYPES.some(function(t){ return +byType[t] > 0; });
+  var editTypes = allOfferTypes(byType);
+  var hasTypes = editTypes.some(function(t){ return +byType[t] > 0; });
   var church = form.church != null ? form.church : churchLabel();
   var bizNo = form.bizNo != null ? form.bizNo : (info.bizNo || "");
   var churchAddr = form.churchAddr != null ? form.churchAddr : (info.address || "");
   var churchPhone = form.churchPhone != null ? form.churchPhone : (info.phone || "");
   var pastor = form.pastor != null ? form.pastor : (info.pastor || "");
-  var amountFields = hasTypes ? OFFER_TYPES.map(function(t, i){
+  var amountFields = hasTypes ? editTypes.map(function(t, i){
     return '<div class="field"><label for="editRcptType' + i + '">' + esc(t) + ' 금액</label>' +
       '<input type="number" id="editRcptType' + i + '" data-edit-receipt-type="' + esc(t) + '" min="0" step="1" inputmode="numeric" value="' + (+byType[t] || 0) + '" /></div>';
   }).join("") :
@@ -3848,7 +3880,7 @@ function openEditSavedReceipt(id){
       editedByType[input.dataset.editReceiptType] = +input.value || 0;
     });
     var amount = hasTypes ?
-      OFFER_TYPES.reduce(function(sum,t){ return sum + Math.max(0, +editedByType[t] || 0); }, 0) :
+      Object.keys(editedByType).reduce(function(sum,t){ return sum + Math.max(0, +editedByType[t] || 0); }, 0) :
       Math.max(0, +$("editRcptAmount").value || 0);
     return {
       name: $("editRcptName").value.trim(),
