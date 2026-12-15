@@ -1652,6 +1652,14 @@ function addDaysStr(dateStr, days){
   var d = new Date(+p[0], (+p[1] || 1) - 1, (+p[2] || 1) + days);
   return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
 }
+function ledgerWeekLabel(start){
+  var end = addDaysStr(start, 6);
+  var year = +end.slice(0,4);
+  var firstStart = weekStartStr(year + "-01-01");
+  var a = firstStart.split("-"), b = start.split("-");
+  var days = Math.round((new Date(+b[0],+b[1]-1,+b[2]) - new Date(+a[0],+a[1]-1,+a[2])) / 86400000);
+  return year + "년 " + (Math.floor(days / 7) + 1) + "주";
+}
 function weeklyLedgerRows(){
   var weeks = {};
   function rowFor(date){
@@ -1674,22 +1682,24 @@ function weeklyLedgerRows(){
     if(e.kind === "지출") r.expense += (+e.amount || 0);
     else r.income += (+e.amount || 0);
   });
-  /* 기록이 없는 주도 빠지지 않게, 첫 기록 주부터 이번 주까지 매주 남깁니다. */
+  /* 기록이 없는 주도 빠지지 않게, 기록이 있는 가장 이른 해의 1주부터
+     이번 주(또는 마지막 기록 주)까지 52주씩 해마다 모두 남깁니다.
+     해가 바뀌어도 지난 해 주별 기록과 이월금이 사라지지 않습니다. */
   var starts = Object.keys(weeks).sort();
   if(starts.length){
     var last = starts[starts.length-1];
-    /* 총금액을 가지고 한 주씩 52주가 이어지게, 마지막 주부터 거꾸로 52주를 모두 남깁니다.
-       그보다 오래된 기록이 있으면 그 주부터 함께 남깁니다. */
-    var first = starts[0], fiftyTwoStart = addDaysStr(last, -51 * 7);
-    if(fiftyTwoStart < first) first = fiftyTwoStart;
+    var firstYear = addDaysStr(starts[0], 6).slice(0,4);
+    var first = weekStartStr(firstYear + "-01-01");
     var cur = first, guard = 0;
-    while(cur <= last && guard < 1040){ rowFor(cur); cur = addDaysStr(cur, 7); guard++; }
+    while(cur <= last && guard < 5200){ rowFor(cur); cur = addDaysStr(cur, 7); guard++; }
   }
   var rows = Object.keys(weeks).sort().map(function(k){ return weeks[k]; });
   var carry = 0;
   rows.forEach(function(r){
     r.before = carry;
-    r.after = r.before + r.offeringTotal + r.income - r.expense;
+    r.incomeTotal = r.offeringTotal + r.income;
+    r.after = r.before + r.incomeTotal - r.expense;
+    r.weekLabel = ledgerWeekLabel(r.start);
     carry = r.after;
     r.offerings.sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); });
     r.entries.sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); });
@@ -1703,9 +1713,12 @@ function ledgerSummaryHtml(r){
       '<div style="font-size:' + (strong ? "20px" : "17px") + ';font-weight:900;margin-top:3px">' + won(value) + '</div></div>';
   }
   return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">' +
-    cell("지난주 이월금", r.before) + cell("이번 주 헌금", r.offeringTotal) +
-    cell("이주의 수입 합계", r.offeringTotal + r.income) + cell("이주의 지출 합계", r.expense) +
-    cell("총금액 · 다음 주 이월금", r.after, true) + '</div>';
+    cell("지난주 이월금", r.before) +
+    cell("이주의 수입 합계", r.incomeTotal) + cell("이주의 지출 합계", r.expense) +
+    cell("자동 총합산 · 다음 주 이월금", r.after, true) + '</div>' +
+    '<p class="sec-note" style="margin:0 0 14px;font-weight:800">자동 총합산: 지난주 이월금 ' + won(r.before) +
+    ' + 이주의 수입 ' + won(r.incomeTotal) + ' − 이주의 지출 ' + won(r.expense) +
+    ' = 총금액 ' + won(r.after) + ' → 다음 주 이월금</p>';
 }
 function renderWeeklyLedger(){
   var box = $("weeklyLedger");
@@ -1735,12 +1748,12 @@ function renderWeeklyLedger(){
     var isEmptyWeek = !r.offerings.length && !r.entries.length && r.start !== weekStartStr(todayStr());
     html += isEmptyWeek
       ? '<details style="border-top:1px solid var(--line-soft);margin-top:14px;padding-top:12px"><summary style="font-weight:800;cursor:pointer">' +
-        fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 총금액·이월금 ' + won(r.after) + '</summary>'
+        r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 총금액·이월금 ' + won(r.after) + '</summary>'
       : '<section style="border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px">' +
-        '<h4 style="margin:0;font-size:18px">' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
+        '<h4 style="margin:0;font-size:18px">' + r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
     html +=
       ledgerSummaryHtml(r) +
-      '<b>헌금한 사람 명단 · ' + won(r.offeringTotal) + '</b>';
+      '<b>수입내역 · 헌금명단(어떤 헌금인지) · 헌금 합계 ' + won(r.offeringTotal) + '</b>';
     if(r.offerings.length){
       html += '<div class="offer-list">' + r.offerings.map(function(o){
         return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(offeringName(o)) + '</span> ' +
@@ -1754,12 +1767,8 @@ function renderWeeklyLedger(){
     ["수입","지출"].forEach(function(kind){
       var isOut = kind === "지출";
       var list = r.entries.filter(function(e){ return (e.kind === "지출") === isOut; });
-      html += '<b style="display:block;margin-top:14px">이주의 ' + kind + '내역 · ' + won(isOut ? r.expense : r.offeringTotal + r.income) + '</b>';
-      if(!isOut){
-        html += '<div class="offer-list"><div class="offer-row"><div class="offer-main"><span class="who">헌금 합계</span> ' +
-          '<span class="badge badge-type">수입</span><div class="memo">위 헌금한 사람 명단의 합계</div></div>' +
-          '<span class="offer-amt" style="color:#2F5D2A">+' + won(r.offeringTotal) + '</span></div></div>';
-      }
+      html += '<b style="display:block;margin-top:14px">' + (isOut ? '지출내역 · 지출 합계 ' + won(r.expense)
+        : '헌금 말고 다른 수입내역 · 수입 합계 ' + won(r.incomeTotal)) + '</b>';
       if(list.length){
         html += '<div class="offer-list">' + list.map(function(e){
           return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(e.content) + '</span> ' +
