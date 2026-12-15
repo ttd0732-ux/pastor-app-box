@@ -610,37 +610,37 @@
     </div>
 
     <div class="card stats-card stats-1">
-      <p class="stats-eyebrow">1번 항목 · 헌금 합계 한눈에</p>
-      <h3>헌금 합계 한눈에 보기</h3>
+      <p class="stats-eyebrow">1번 항목 · 연도별 헌금합계</p>
+      <h3>연도별 헌금합계</h3>
       <p class="sec-note" style="margin-bottom:0">고른 해 합계, 지금까지 모든 해 합계, 이번 달 합계를 큰 숫자로 봅니다.</p>
       <div id="churchTotalStats"></div>
     </div>
 
     <div class="card stats-card stats-2">
-      <p class="stats-eyebrow">2번 항목 · 해마다 합계</p>
+      <p class="stats-eyebrow">2번 항목 · 해마다 헌금 합계</p>
       <h3>해마다 헌금 합계</h3>
       <p class="sec-note" style="margin-bottom:8px">해마다 얼마인지 봅니다. 해를 누르면 아래 숫자가 그 해 것으로 바뀝니다.</p>
       <div id="yearCompare"></div>
     </div>
 
     <div class="card stats-card stats-3">
-      <p class="stats-eyebrow">3번 항목 · 달마다 헌금</p>
-      <h3 id="monthStatsTitle">달마다 헌금</h3>
+      <p class="stats-eyebrow">3번 항목 · 년도별 헌금현황</p>
+      <h3 id="monthStatsTitle">년도별 헌금현황</h3>
       <p class="sec-note" style="margin-bottom:8px">1월부터 12월까지 달마다 얼마인지 봅니다.</p>
       <div id="monthStats"></div>
     </div>
 
     <div class="card stats-card stats-4">
-      <p class="stats-eyebrow">4번 항목 · 헌금 종류마다 합계</p>
-      <h3 id="typeStatsTitle">헌금 종류마다 합계</h3>
+      <p class="stats-eyebrow">4번 항목 · 년도별 헌금종류별 현황</p>
+      <h3 id="typeStatsTitle">년도별 헌금종류별 현황</h3>
       <p class="sec-note" style="margin-bottom:8px">주일헌금, 십일조처럼 종류마다 얼마인지 봅니다.</p>
       <div id="typeStats"></div>
     </div>
 
     <div class="card stats-card stats-5">
-      <p class="stats-eyebrow">5번 항목 · 한 달만 골라 보기</p>
+      <p class="stats-eyebrow">5번 항목 · 월별 종류별 헌금 현황</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-        <h3 id="statsMonthTitle" style="margin:0">한 달만 골라 보기</h3>
+        <h3 id="statsMonthTitle" style="margin:0">월별 종류별 헌금 현황</h3>
         <span style="display:flex;gap:8px;align-items:center">
           <label for="statsMonth" style="font-weight:700">달 고르기</label>
           <input type="month" id="statsMonth">
@@ -651,8 +651,8 @@
     </div>
 
     <div class="card stats-card stats-6">
-      <p class="stats-eyebrow">6번 항목 · 성도마다 합계</p>
-      <h3 id="personStatsTitle">성도마다 한 해 합계</h3>
+      <p class="stats-eyebrow">6번 항목 · 연도별 성도헌금현황</p>
+      <h3 id="personStatsTitle">연도별 성도헌금현황</h3>
       <p class="sec-note" style="margin-bottom:8px">이름을 누르면 그 성도님이 낸 헌금이 종류마다 나옵니다.</p>
       <p class="sec-note" style="margin-bottom:8px">연말에는 성도마다 ‘기부금 영수증’ 버튼을 누르면 그 해 헌금을 합산해 영수증으로 인쇄할 수 있습니다.</p>
       <div id="personStats"></div>
@@ -1634,12 +1634,12 @@ function renderStats(){
     churchTile("지금까지 모든 해 합계", churchAllTotal, state.offerings.length) +
     churchTile("이번 달 " + (+nmp[1]) + "월 합계", nowMonthTotal, nowMonthList.length) +
     '</div>';
-  $("personStatsTitle").textContent = statsYear + "년 성도마다 합계";
+  $("personStatsTitle").textContent = "연도별 성도헌금현황";
 
   /* 이 달 종류별 */
   if(!$("statsMonth").value) $("statsMonth").value = statsMonth;
   var mp = statsMonth.split("-");
-  $("statsMonthTitle").textContent = (+mp[0]) + "년 " + (+mp[1]) + "월 헌금";
+  $("statsMonthTitle").textContent = "월별 종류별 헌금 현황";
   var mList = monthOfferings(statsMonth);
   var mByType = {};
   mList.forEach(function(o){ mByType[o.type] = (mByType[o.type] || 0) + (+o.amount || 0); });
@@ -1654,7 +1654,7 @@ function renderStats(){
     (mTotal ? '' : '<div class="empty" style="padding:18px 4px">이 달의 헌금 기록이 없습니다.</div>');
 
   /* 올해 종류별 */
-  $("typeStatsTitle").textContent = statsYear + "년 헌금 종류마다 합계";
+  $("typeStatsTitle").textContent = "년도별 헌금종류별 현황";
   var byType = {};
   list.forEach(function(o){ byType[o.type] = (byType[o.type] || 0) + (+o.amount || 0); });
   var maxType = Math.max.apply(null, OFFER_TYPES.map(function(t){ return byType[t] || 0; }).concat([1]));
@@ -1694,7 +1694,7 @@ function renderStats(){
   for(var i=0;i<12;i++) byMonth.push(0);
   list.forEach(function(o){ byMonth[+o.date.slice(5,7)-1] += (+o.amount || 0); });
   var maxMonth = Math.max.apply(null, byMonth.concat([1]));
-  $("monthStatsTitle").textContent = statsYear + "년 달마다 헌금";
+  $("monthStatsTitle").textContent = "년도별 헌금현황";
   $("monthStats").innerHTML = byMonth.map(function(v, i){
     return '<div class="bar-row"><span class="blabel">' + (i+1) + '월</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(v/maxMonth*100) + '%"></div></div>' +
