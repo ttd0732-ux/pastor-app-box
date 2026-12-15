@@ -195,11 +195,15 @@
   #homeStats{margin-top:18px}
   .home-visit-list{list-style:none;margin:14px 0 0;padding:0;font-family:var(--sans)}
   .home-visit-list li{display:block;align-items:start;
-    padding:12px 0;border-top:1px dashed var(--line-soft);font-size:17px;line-height:1.55}
-  .home-visit-list .no{font-weight:900;color:var(--accent,#A67C44);font-size:18px}
+    padding:16px 0;border-top:1px dashed var(--line-soft);font-size:clamp(26px,6.5vw,32px);line-height:1.65;font-weight:700}
+  .home-visit-list .no{font-weight:900;color:var(--accent,#A67C44);font-size:28px}
+  /* 이주에 심방할 성도: 이름·날짜·시간·장소·내용을 크게 잘 알아보게 */
+  .visit-plan-line{font-size:clamp(26px,6.5vw,32px);line-height:1.65;font-weight:700;
+    white-space:pre-wrap;word-break:keep-all}
+  .visit-plan-line strong{font-weight:900;color:var(--accent-deep)}
   .home-visit-list .who{font-weight:800}
   .home-visit-list .what{margin-top:2px;font-weight:600;white-space:pre-wrap;word-break:keep-all}
-  .home-visit-empty{margin-top:10px;font-family:var(--sans);font-size:16px;font-weight:700;color:var(--muted)}
+  .home-visit-empty{margin-top:10px;font-family:var(--sans);font-size:20px;font-weight:700;color:var(--muted)}
   .cta-row{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
   @media(min-width:640px){.cta-row{grid-template-columns:1fr 1fr}}
   .cta{min-height:64px;font-size:18px}
@@ -905,11 +909,11 @@ function fmtDateShort(s){
 }
 /* 이주에 심방할 성도를 한 줄로 정리합니다. 예: 1. 이름: 신경식 · 날짜: 2026년 12월 16일 (수) · 시간: 04:54 · 장소: 병원 · 내용: 기도 */
 function visitPlanLine(v, i){
-  var bits = ["이름: " + esc(v.name || ""), "날짜: " + esc(fmtDate(v.next || v.date || ""))];
-  if(v.time) bits.push("시간: " + esc(v.time));
-  if(v.place) bits.push("장소: " + esc(v.place));
-  if(v.content) bits.push("내용: " + esc(v.content));
-  return (i + 1) + ". " + bits.join(" · ");
+  var bits = ["<strong>이름:</strong> " + esc(v.name || ""), "<strong>날짜:</strong> " + esc(fmtDate(v.next || v.date || ""))];
+  if(v.time) bits.push("<strong>시간:</strong> " + esc(v.time));
+  if(v.place) bits.push("<strong>장소:</strong> " + esc(v.place));
+  if(v.content) bits.push("<strong>내용:</strong> " + esc(v.content));
+  return "<strong>" + (i + 1) + ".</strong> " + bits.join(" · ");
 }
 function churchLabel(){ return state.churchName.trim() || "목회수첩"; }
 function memberById(id){
@@ -1256,7 +1260,7 @@ function renderHome(){
   weekVisits.sort(function(a,b){ return (a.next + " " + (a.time||"")).localeCompare(b.next + " " + (b.time||"")); });
   var visitNames = weekVisits.length
     ? '<ol class="home-visit-list">' + weekVisits.map(function(v, i){
-        return '<li style="white-space:pre-wrap;word-break:keep-all">' + visitPlanLine(v, i) + '</li>';
+        return '<li class="visit-plan-line">' + visitPlanLine(v, i) + '</li>';
       }).join("") + '</ol>'
     : '<div class="home-visit-empty">아직 잡은 심방이 없습니다.</div>';
   /* 홈 맨 위에 올해 몇 월 몇 주차를 크게 강조하고, 다음 줄에 날짜 기간을 적습니다. 주가 바뀌면 자동으로 바뀝니다. */
@@ -2682,11 +2686,11 @@ function renderVisitPlans(){
     var thisWeek = p.date >= weekStart && p.date <= weekEnd;
     var weekLabel = visitWeekLabel(p.date);
     var weekHead = weekLabel !== lastWeekLabel
-      ? '<div style="margin:18px 0 2px;font-size:19px;font-weight:900">' + esc(weekLabel) + '</div>' : "";
+      ? '<div style="margin:18px 0 2px;font-size:24px;font-weight:900">' + esc(weekLabel) + '</div>' : "";
     if(weekLabel !== lastWeekLabel) weekIndex = 0;
     lastWeekLabel = weekLabel;
     return weekHead + '<div class="card" style="margin:12px 0 0;padding:16px 18px' + (thisWeek ? ';border:2px solid #B42318' : '') + '">' +
-      '<div style="font-size:19px;line-height:1.6;white-space:pre-wrap;word-break:keep-all">' + visitPlanLine(p, weekIndex++) + '</div>' +
+      '<div class="visit-plan-line">' + visitPlanLine(p, weekIndex++) + '</div>' +
       '<div class="member-actions" style="margin-top:12px">' +
       '<button type="button" class="btn btn-edit" data-visit-plan-edit="' + p.id + '">수정</button>' +
       '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-visit-plan-del="' + p.id + '">삭제</button>' +
