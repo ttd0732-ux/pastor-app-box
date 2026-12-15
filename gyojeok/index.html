@@ -221,6 +221,28 @@
   .member-meta a{color:var(--accent-deep);font-weight:800;text-decoration:none}
   .member-actions{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
   .member-actions .btn{flex:1;min-width:104px}
+  .member-browse{margin-top:18px;padding:22px;border:1px solid var(--line-soft);
+    border-radius:26px;background:rgba(255,253,248,.72);box-shadow:var(--shadow)}
+  .member-browse-head{display:flex;align-items:baseline;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .member-browse-head b{font-size:19px}
+  .member-browse-head span,.member-browse-note{color:var(--ink-soft);font-size:14.5px}
+  .member-summary-row{display:flex;align-items:flex-start;gap:12px;margin-top:16px}
+  .member-summary-row>span{flex:none;min-width:58px;padding-top:11px;font-weight:900;color:var(--accent-deep)}
+  .member-group-chips{margin-top:14px}
+  .member-print-bar{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line-soft)}
+  .member-print-bar label{font-weight:900;white-space:nowrap}
+  .member-print-bar select{width:auto;min-width:170px;border-radius:999px}
+  .member-group-section{margin-top:34px}
+  .member-group-section:first-child{margin-top:8px}
+  .member-group-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    margin:0 2px 16px;padding-bottom:12px;border-bottom:2px solid rgba(166,124,68,.35)}
+  .member-group-head h3{font-family:var(--serif);font-size:clamp(26px,4vw,34px);
+    font-weight:500;margin:0;letter-spacing:-.01em}
+  .member-group-count{background:#2E2118;color:#FAF3E3;border-radius:999px;
+    padding:5px 14px;font-size:14px;font-weight:900;white-space:nowrap}
+  @media(max-width:560px){.member-browse{padding:19px}.member-summary-row{display:block}
+    .member-summary-row>span{display:block;padding:0 0 8px}.member-print-bar select{flex:1;min-width:150px}}
   .month-bar{display:flex;align-items:center;gap:12px;margin:26px 0 8px}
   .month-bar .m-title{font-family:var(--serif);font-size:clamp(27px,5vw,34px);
     font-weight:500;flex:1;text-align:center;letter-spacing:-.01em}
@@ -377,6 +399,11 @@
   #printSheet th{background:#F2F4F6}
   #printSheet td.num,#printSheet th.num{text-align:right;font-variant-numeric:tabular-nums}
   #printSheet .p-total{margin-top:16px;text-align:right;font-size:16px;font-weight:700}
+  #printSheet .p-group{margin-top:28px}
+  #printSheet .p-group:first-of-type{margin-top:8px}
+  #printSheet .p-group h2{font-family:var(--serif);font-size:21px;margin:0 0 10px;
+    padding-bottom:7px;border-bottom:2px solid #8A7A64}
+  #printSheet .p-group h2 span{font-family:var(--sans);font-size:14px;font-weight:800;color:#555}
   #printSheet .cert-body{font-size:16px;line-height:2;margin:26px 0}
   #printSheet .cert-sign{text-align:right;margin-top:44px;font-size:16px;line-height:2.1}
   #printSheet .rcpt-no{text-align:right;color:#555;margin:0 0 6px}
@@ -407,6 +434,8 @@
     #printSheet .rcpt-note{font-size:10.5pt!important;line-height:1.7!important;margin-top:12px!important}
     #printSheet .cert-sign{margin-top:28px!important;line-height:2!important}
     #printSheet .p-total{font-size:13pt!important}
+    #printSheet .p-group{margin-top:20px!important}
+    #printSheet .p-group h2{font-size:16pt!important;break-after:avoid;page-break-after:avoid}
   }
   .birthday-alert{background:var(--paper);border:1px solid var(--line-soft);border-radius:26px;
     padding:26px 28px;margin:0 0 16px;box-shadow:var(--shadow)}
@@ -499,21 +528,27 @@
       </div>
       <button class="btn btn-primary" id="addMemberBtn" type="button">＋ 성도 등록</button>
     </div>
-    <div class="chips" id="roleChips" aria-label="직분별 보기"></div>
-    <div class="toolbar" style="margin-top:12px">
-      <div style="min-width:170px">
-        <select id="statusFilter" aria-label="상태별 보기">
-          <option value="">상태 전체</option>
-          <option value="출석">출석</option>
-          <option value="새가족">새가족</option>
-          <option value="장기결석">장기결석</option>
-          <option value="전출">전출</option>
-        </select>
+    <div class="member-browse">
+      <div class="member-browse-head">
+        <b>명단 나눠 보기</b>
+        <span>성도가 100명이면 100명 모두 나옵니다. 끊어서 보여 주지 않습니다.</span>
       </div>
-      <button class="btn" id="printMembersBtn" type="button">교적 명단 인쇄</button>
+      <div class="chips" id="memberViewChips" aria-label="교적 명단 나눠 보기"></div>
+      <div id="memberGroupSummary"></div>
+      <div class="toolbar member-print-bar">
+        <label for="printMemberMode">인쇄 나눠 하기</label>
+        <select id="printMemberMode" aria-label="교적 명단 인쇄 방식">
+          <option value="all">전체 명단</option>
+          <option value="district" selected>구역별</option>
+          <option value="small">소그룹별</option>
+          <option value="role">직분별</option>
+          <option value="status">상태별</option>
+        </select>
+        <button class="btn" id="printMembersBtn" type="button">교적 명단 인쇄</button>
+      </div>
     </div>
     <p class="count-line" id="memberCount"></p>
-    <div class="member-grid" id="memberList"></div>
+    <div id="memberList"></div>
   </section>
 
   <!-- 헌금 -->
@@ -821,7 +856,8 @@ function wonKorean(n){
 
 /* ================= 화면 상태 ================= */
 var curTab = "home";
-var roleFilter = "";
+var memberViewMode = "all";
+var memberGroupFilter = "";
 var curMonth = thisMonthStr();
 var offerNameQ = "";
 var offerTypeF = "";
@@ -1026,15 +1062,134 @@ function statCard(label, value){
 }
 
 /* ================= 교적 ================= */
-function renderRoleChips(){
-  var roles = ["", "목사","사모","장로","권사","안수집사","집사","성도","청년","청소년","어린이"];
-  $("roleChips").innerHTML = roles.map(function(r){
-    var label = r === "" ? "전체" : r;
-    return '<button type="button" class="chip" data-role="' + esc(r) + '" aria-pressed="' +
-      (roleFilter === r) + '">' + esc(label) + '</button>';
+var MEMBER_VIEW_MODES = [
+  { key:"all", label:"전체" },
+  { key:"district", label:"구역별" },
+  { key:"small", label:"소그룹별" },
+  { key:"role", label:"직분별" },
+  { key:"status", label:"상태별" }
+];
+function memberGroupParts(m){
+  var raw = String((m && m.group) || "").trim();
+  var district = "", small = "";
+  function addDistrict(v){ district = district ? district + ", " + v : v; }
+  function addSmall(v){ small = small ? small + ", " + v : v; }
+  if(raw){
+    var tokens = raw.split(/\s*[,\/|·]\s*/).filter(function(v){ return !!v; });
+    tokens.forEach(function(token){
+      var districtFirst = token.match(/^(.+?구역)\s+(.+)$/);
+      var districtLast = token.match(/^(.+?)\s+(.+구역)$/);
+      if(tokens.length === 1 && districtFirst){
+        addDistrict(districtFirst[1].trim()); addSmall(districtFirst[2].trim());
+      }else if(tokens.length === 1 && districtLast){
+        addSmall(districtLast[1].trim()); addDistrict(districtLast[2].trim());
+      }else if(/구역/.test(token)){
+        addDistrict(token);
+      }else{
+        addSmall(token);
+      }
+    });
+  }
+  return {
+    district: district,
+    small: small,
+    districtLabel: district || "구역 없음",
+    smallLabel: small || "소그룹 없음"
+  };
+}
+function memberCategoryName(m, mode){
+  var parts = memberGroupParts(m);
+  if(mode === "district") return parts.districtLabel;
+  if(mode === "small") return parts.smallLabel;
+  if(mode === "role") return String(m.role || "").trim() || "직분 없음";
+  if(mode === "status") return String(m.status || "").trim() || "상태 없음";
+  return "전체";
+}
+function compareMemberCategoryNames(mode, a, b){
+  var aNone = / 없음$/.test(a), bNone = / 없음$/.test(b);
+  if(aNone !== bNone) return aNone ? 1 : -1;
+  if(mode === "role"){
+    var ra = ROLES.indexOf(a), rb = ROLES.indexOf(b);
+    if(ra !== -1 || rb !== -1) return (ra === -1 ? 999 : ra) - (rb === -1 ? 999 : rb);
+  }
+  if(mode === "status"){
+    var sa = STATUSES.indexOf(a), sb = STATUSES.indexOf(b);
+    if(sa !== -1 || sb !== -1) return (sa === -1 ? 999 : sa) - (sb === -1 ? 999 : sb);
+  }
+  return a.localeCompare(b, "ko", { numeric:true });
+}
+function memberCategories(list, mode){
+  var map = {}, names = [];
+  sortedMembers(list).forEach(function(m){
+    var name = memberCategoryName(m, mode);
+    if(!map[name]){ map[name] = []; names.push(name); }
+    map[name].push(m);
+  });
+  names.sort(function(a,b){ return compareMemberCategoryNames(mode, a, b); });
+  return names.map(function(name){ return { name:name, members:map[name] }; });
+}
+function renderMemberBrowseControls(){
+  var total = state.members.length;
+  $("memberViewChips").innerHTML = MEMBER_VIEW_MODES.map(function(mode){
+    var label = mode.key === "all" ? "전체 " + total + "명" : mode.label;
+    return '<button type="button" class="chip" data-member-view="' + mode.key +
+      '" aria-pressed="' + (memberViewMode === mode.key) + '">' + esc(label) + '</button>';
   }).join("");
-  $("roleChips").querySelectorAll(".chip").forEach(function(c){
-    c.addEventListener("click", function(){ roleFilter = c.dataset.role; renderMembers(); });
+  $("memberViewChips").querySelectorAll("[data-member-view]").forEach(function(c){
+    c.addEventListener("click", function(){
+      memberViewMode = c.dataset.memberView;
+      memberGroupFilter = "";
+      $("printMemberMode").value = memberViewMode;
+      renderMembers();
+    });
+  });
+
+  if(memberViewMode === "all"){
+    memberGroupFilter = "";
+    function summaryRow(mode, label){
+      var cats = memberCategories(state.members, mode).filter(function(cat){
+        return !/ 없음$/.test(cat.name);
+      });
+      if(!cats.length) return "";
+      return '<div class="member-summary-row"><span>' + esc(label) + '</span><div class="chips">' +
+        cats.map(function(cat){
+          return '<button type="button" class="chip" data-jump-mode="' + mode +
+            '" data-jump-value="' + esc(cat.name) + '" aria-pressed="false">' +
+            esc(cat.name) + ' · ' + cat.members.length + '명</button>';
+        }).join("") + '</div></div>';
+    }
+    var summary = summaryRow("district", "구역") + summaryRow("small", "소그룹");
+    $("memberGroupSummary").innerHTML = summary ||
+      '<p class="member-browse-note" style="margin:16px 0 0">성도 정보에 구역과 소그룹을 적으면 이름마다 인원수가 여기에 나옵니다.</p>';
+    $("memberGroupSummary").querySelectorAll("[data-jump-mode]").forEach(function(c){
+      c.addEventListener("click", function(){
+        memberViewMode = c.dataset.jumpMode;
+        memberGroupFilter = c.dataset.jumpValue;
+        $("printMemberMode").value = memberViewMode;
+        renderMembers();
+      });
+    });
+    return;
+  }
+
+  var categories = memberCategories(state.members, memberViewMode);
+  if(memberGroupFilter && !categories.some(function(cat){ return cat.name === memberGroupFilter; })){
+    memberGroupFilter = "";
+  }
+  var allLabels = { district:"모든 구역", small:"모든 소그룹", role:"모든 직분", status:"모든 상태" };
+  $("memberGroupSummary").innerHTML = '<div class="chips member-group-chips">' +
+    '<button type="button" class="chip" data-member-group="" aria-pressed="' +
+      (memberGroupFilter === "") + '">' + esc(allLabels[memberViewMode]) + ' · ' + total + '명</button>' +
+    categories.map(function(cat){
+      return '<button type="button" class="chip" data-member-group="' + esc(cat.name) +
+        '" aria-pressed="' + (memberGroupFilter === cat.name) + '">' +
+        esc(cat.name) + ' · ' + cat.members.length + '명</button>';
+    }).join("") + '</div>';
+  $("memberGroupSummary").querySelectorAll("[data-member-group]").forEach(function(c){
+    c.addEventListener("click", function(){
+      memberGroupFilter = c.dataset.memberGroup;
+      renderMembers();
+    });
   });
 }
 function sortedMembers(list){
@@ -1074,8 +1229,8 @@ function goToMember(id){
   if(!m) return;
   switchTab("members");
   $("memberSearch").value = "";
-  $("statusFilter").value = "";
-  roleFilter = "";
+  memberViewMode = "all";
+  memberGroupFilter = "";
   renderMembers();
   setTimeout(function(){
     var card = $("member-card-" + id);
@@ -1087,33 +1242,7 @@ function goToMember(id){
     toast(m.name + " 성도 카드입니다. 심방기록·헌금 내역도 여기서 열 수 있습니다.");
   }, 380);
 }
-function renderMembers(){
-  renderRoleChips();
-  var q = $("memberSearch").value.trim().toLowerCase();
-  var status = $("statusFilter").value;
-  var list = sortedMembers(state.members).filter(function(m){
-    if(roleFilter && m.role !== roleFilter) return false;
-    if(status && m.status !== status) return false;
-    if(q){
-      var hay = [m.name, m.phone, m.group, m.family].join(" ").toLowerCase();
-      if(hay.indexOf(q) === -1) return false;
-    }
-    return true;
-  });
-  $("memberCount").innerHTML = "전체 <b>" + state.members.length + "명</b>" +
-    (list.length !== state.members.length ? " 중 <b>" + list.length + "명</b>을 보고 있습니다" : "");
-  if(!state.members.length){
-    $("memberList").innerHTML = '<div class="card empty" style="grid-column:1/-1">' +
-      '<span class="big">아직 등록된 성도가 없습니다</span>' +
-      '‘성도 등록’ 버튼을 눌러 첫 성도를 등록해 보세요.<br>이름만 넣어도 등록됩니다.</div>';
-    return;
-  }
-  if(!list.length){
-    $("memberList").innerHTML = '<div class="card empty" style="grid-column:1/-1">' +
-      '찾는 성도가 없습니다. 검색어를 바꿔 보세요.</div>';
-    return;
-  }
-  $("memberList").innerHTML = list.map(function(m){
+function memberCardHtml(m){
     var meta = "";
     if(m.phone) meta += '<div>전화 <a href="tel:' + esc(m.phone.replace(/[^0-9+]/g,"")) + '">' + esc(m.phone) + '</a></div>';
     if(m.birth) meta += '<div>생년월일 <b>' + fmtDate(m.birth) + (isLunar(m) ? ' (음력)' : '') + '</b></div>';
@@ -1149,7 +1278,46 @@ function renderMembers(){
       '<button type="button" class="btn btn-edit" data-edit-member="' + m.id + '">수정하기</button>' +
       '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-del-member="' + m.id + '">삭제</button>' +
       '</div></article>';
-  }).join("");
+}
+function renderMembers(){
+  renderMemberBrowseControls();
+  var q = $("memberSearch").value.trim().toLowerCase();
+  var list = sortedMembers(state.members).filter(function(m){
+    if(memberViewMode !== "all" && memberGroupFilter &&
+       memberCategoryName(m, memberViewMode) !== memberGroupFilter) return false;
+    if(q){
+      var parts = memberGroupParts(m);
+      var hay = [m.name, m.phone, m.group, parts.district, parts.small, m.role, m.status, m.family]
+        .join(" ").toLowerCase();
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  $("memberCount").innerHTML = list.length === state.members.length
+    ? "전체 <b>" + state.members.length + "명</b> 모두 보고 있습니다."
+    : "전체 <b>" + state.members.length + "명</b> 중 <b>" + list.length + "명</b>을 보고 있습니다.";
+  if(!state.members.length){
+    $("memberList").innerHTML = '<div class="card empty">' +
+      '<span class="big">아직 등록된 성도가 없습니다</span>' +
+      '‘성도 등록’ 버튼을 눌러 첫 성도를 등록해 보세요.<br>이름만 넣어도 등록됩니다.</div>';
+    return;
+  }
+  if(!list.length){
+    $("memberList").innerHTML = '<div class="card empty">' +
+      '찾는 성도가 없습니다. 검색어를 바꿔 보세요.</div>';
+    return;
+  }
+  if(memberViewMode === "all"){
+    $("memberList").innerHTML = '<div class="member-grid">' +
+      list.map(memberCardHtml).join("") + '</div>';
+  }else{
+    $("memberList").innerHTML = memberCategories(list, memberViewMode).map(function(cat){
+      return '<section class="member-group-section">' +
+        '<div class="member-group-head"><h3>' + esc(cat.name) + '</h3>' +
+        '<span class="member-group-count">' + cat.members.length + '명</span></div>' +
+        '<div class="member-grid">' + cat.members.map(memberCardHtml).join("") + '</div></section>';
+    }).join("");
+  }
   $("memberList").querySelectorAll("[data-offerings-member]").forEach(function(b){
     b.addEventListener("click", function(){ openMemberOfferings(memberById(b.dataset.offeringsMember)); });
   });
@@ -1175,7 +1343,6 @@ function renderMembers(){
   });
 }
 $("memberSearch").addEventListener("input", renderMembers);
-$("statusFilter").addEventListener("change", renderMembers);
 
 /* ================= 헌금 ================= */
 function shiftMonth(ym, diff){
@@ -1714,6 +1881,7 @@ function openMemberForm(m){
   var isNew = !m;
   m = m || { name:"", role:"성도", status:"출석", birth:"", birthType:"양력", phone:"", address:"",
              family:"", joined:todayStr(), group:"", memo:"" };
+  var groupParts = memberGroupParts(m);
   openSheet(
     '<h3>' + (isNew ? "성도 등록하기" : "성도 정보 고치기") + '</h3>' +
     '<p class="sheet-note">이름만 넣어도 등록됩니다. 나머지는 아는 만큼만 적어 주세요.</p>' +
@@ -1728,9 +1896,12 @@ function openMemberForm(m){
       dateFieldHtml("fBirth", "생년월일", m.birth, true, false) +
       '<div class="field"><label for="fBirthType">생일 구분</label><select id="fBirthType">' + options(["양력","음력"], m.birthType === "음력" ? "음력" : "양력") + '</select>' +
       '<div class="hint">음력 생일이면 음력을 고르세요.</div></div></div>' +
+    '<div class="field"><label for="fPhone">전화번호</label><input type="tel" id="fPhone" value="' + esc(m.phone) + '" placeholder="010-0000-0000" /></div>' +
     '<div class="field-row">' +
-      '<div class="field"><label for="fPhone">전화번호</label><input type="tel" id="fPhone" value="' + esc(m.phone) + '" placeholder="010-0000-0000" /></div>' +
-      '<div class="field"><label for="fGroup">구역 · 소그룹</label><input type="text" id="fGroup" value="' + esc(m.group) + '" placeholder="예: 1구역, 청년부" /></div>' +
+      '<div class="field"><label for="fDistrict">구역</label><input type="text" id="fDistrict" value="' + esc(groupParts.district) + '" placeholder="예: 1구역" />' +
+      '<div class="hint">구역별로 나눠 볼 때 쓰입니다.</div></div>' +
+      '<div class="field"><label for="fSmallGroup">소그룹</label><input type="text" id="fSmallGroup" value="' + esc(groupParts.small) + '" placeholder="예: 청년부" />' +
+      '<div class="hint">소그룹별로 나눠 볼 때 쓰입니다.</div></div>' +
     '</div>' +
     dateFieldHtml("fJoined", "등록일", m.joined, false, false) +
     '<div class="field"><label for="fFamily">가족관계</label>' +
@@ -1754,7 +1925,7 @@ function openMemberForm(m){
     var data = {
       name: name, role: $("fRole").value, status: $("fStatus").value,
       birth: birth, birthType: $("fBirthType").value, phone: $("fPhone").value.trim(),
-      group: $("fGroup").value.trim(), joined: joined,
+      group: [$("fDistrict").value.trim(), $("fSmallGroup").value.trim()].filter(Boolean).join(", "), joined: joined,
       family: $("fFamily").value.trim(), address: $("fAddress").value.trim(),
       memo: $("fMemo").value.trim()
     };
@@ -1969,7 +2140,7 @@ function openGuide(){
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘설정 · 백업’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
     guideStep(2, "성도 등록하기",
-      "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 홈에 생일이 나타납니다. 음력 생일이면 옆에서 ‘음력’을 고르세요.") +
+      "‘교적’ 탭에서 ‘성도 등록’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 홈에 생일이 나타납니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 구역과 소그룹을 각각 적어 두면 교적 명단에서 전체·구역별·소그룹별·직분별·상태별로 나눠 볼 수 있고, 이름마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
       "‘헌금’ 탭에서 날짜와 성도를 고르고 금액을 넣으세요. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 통계에서 해마다 출석한 주일 수와 주일 평균, 주일마다 온 분들, 성도마다 몇 번 왔는지와 온 주일을 볼 수 있습니다. 해가 지나도 지난 해 출석은 지워지지 않고 남아 있어 연도를 골라 그대로 볼 수 있습니다. 교적 탭에서 성도 이름을 누르면 그 성도의 심방기록이 열려 적을 수 있고 기록이 쌓입니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
@@ -2152,18 +2323,35 @@ $("doPrintBtn").addEventListener("click", function(){
   setTimeout(function(){ window.print(); }, 50);
 });
 
-function printMembers(){
-  var list = sortedMembers(state.members);
-  if(!list.length){ toast("등록된 성도가 없습니다. 먼저 성도를 등록해 주세요."); return; }
+function printMemberTable(list){
   var rows = list.map(function(m, i){
     return "<tr><td>" + (i+1) + "</td><td><b>" + esc(m.name) + "</b></td><td>" + esc(m.role) +
       "</td><td>" + esc(m.status) + "</td><td>" + (m.birth ? fmtDate(m.birth) + (isLunar(m) ? " (음력)" : "") : "") +
       "</td><td>" + esc(m.phone) + "</td><td>" + esc(m.group) + "</td><td>" + esc(m.address) + "</td></tr>";
   }).join("");
-  showPrint("<h1>" + esc(churchLabel()) + " 교적 명단</h1>" +
-    '<p class="p-sub">' + fmtDate(todayStr()) + " 기준 · 전체 " + list.length + "명</p>" +
-    "<table><thead><tr><th>번호</th><th>이름</th><th>직분</th><th>상태</th><th>생년월일</th>" +
-    "<th>전화번호</th><th>구역·소그룹</th><th>주소</th></tr></thead><tbody>" + rows + "</tbody></table>");
+  return "<table><thead><tr><th>번호</th><th>이름</th><th>직분</th><th>상태</th><th>생년월일</th>" +
+    "<th>전화번호</th><th>구역·소그룹</th><th>주소</th></tr></thead><tbody>" + rows + "</tbody></table>";
+}
+function printMembers(){
+  var list = sortedMembers(state.members);
+  if(!list.length){ toast("등록된 성도가 없습니다. 먼저 성도를 등록해 주세요."); return; }
+  var mode = $("printMemberMode").value || "all";
+  var modeLabels = { all:"전체 명단", district:"구역별", small:"소그룹별", role:"직분별", status:"상태별" };
+  var body = "", sub = fmtDate(todayStr()) + " 기준 · 전체 " + list.length + "명 모두";
+  if(mode === "all"){
+    body = printMemberTable(list);
+  }else{
+    var categories = memberCategories(list, mode);
+    sub += " · " + modeLabels[mode] + " " + categories.length + "개 항목";
+    body = categories.map(function(cat){
+      return '<section class="p-group"><h2>' + esc(cat.name) +
+        ' <span>' + cat.members.length + '명</span></h2>' +
+        printMemberTable(cat.members) + '</section>';
+    }).join("");
+  }
+  showPrint("<h1>" + esc(churchLabel()) + " 교적 명단" +
+    (mode === "all" ? "" : " (" + modeLabels[mode] + ")") + "</h1>" +
+    '<p class="p-sub">' + sub + "</p>" + body);
 }
 function printMonth(){
   var list = monthOfferings(curMonth).slice().reverse();
