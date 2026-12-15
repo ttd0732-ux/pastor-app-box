@@ -1028,23 +1028,95 @@ function parseBirth(v){
   if(m) return {year:null, month:+m[1], day:+m[2]};
   return null;
 }
+function isLunar(m){ return !!(m && m.birthType === "음력"); }
+function lunarTag(m){ return isLunar(m) ? ' <span class="birthday-age">(음력)</span>' : ""; }
+/* 음력 생일을 그 해 양력 날짜로 바꿉니다.
+   브라우저 내장 한국 음력(단기) 달력을 써서 윤달까지 정확히 맞춥니다. */
+var _lunarFmt = null, _lunarCache = {};
+function lunarFormatter(){
+  if(_lunarFmt !== null) return _lunarFmt || null;
+  try{
+    _lunarFmt = new Intl.DateTimeFormat("ko-KR-u-ca-dangi", {year:"numeric", month:"numeric", day:"numeric"});
+    if(_lunarFmt.resolvedOptions().calendar !== "dangi") _lunarFmt = false;
+  }catch(e){ _lunarFmt = false; }
+  return _lunarFmt || null;
+}
+function lunarToSolar(year, month, day){
+  var key = year + "-" + month + "-" + day;
+  if(key in _lunarCache) return _lunarCache[key];
+  var fmt = lunarFormatter(), result = null;
+  if(fmt){
+    function scan(start, end){
+      for(var t=start; t<end; t+=86400000){
+        var parts = fmt.formatToParts(new Date(t)), ry=null, rm=null, rd=null;
+        for(var i=0; i<parts.length; i++){
+          if(parts[i].type === "relatedYear" || parts[i].type === "year") ry = +parts[i].value;
+          else if(parts[i].type === "month") rm = parts[i].value;
+          else if(parts[i].type === "day") rd = +parts[i].value;
+        }
+        if(ry === year && rm === String(month) && rd === day){
+          var d = new Date(t);
+          return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+        }
+      }
+      return null;
+    }
+    /* 예상 날짜 근처부터 찾고, 없으면 그 해 전체를 다시 찾습니다 */
+    var approx = Date.UTC(year, 0, 1, 12) + ((month-1)*29 + day + 5) * 86400000;
+    result = scan(approx, approx + 110*86400000) ||
+             scan(Date.UTC(year, 0, 1, 12), Date.UTC(year+1, 2, 1, 12));
+    if(!result && day === 30) result = lunarToSolar(year, month, 29); /* 29일까지 있는 달은 마지막 날 */
+  }
+  _lunarCache[key] = result;
+  return result;
+}
+/* 그 해 생일의 양력 날짜 (음력이면 음력 그 해를 양력으로 바꾼 날짜) */
+function birthdayOccurrence(m, year){
+  var b = parseBirth(m && m.birth);
+  if(!b || b.month<1 || b.month>12 || b.day<1 || b.day>31) return null;
+  if(isLunar(m)) return lunarToSolar(year, b.month, b.day);
+  var d = new Date(year, b.month-1, b.day);
+  if(d.getMonth() !== b.month-1 || d.getDate() !== b.day) return null; /* 2월 29일 등 없는 해 */
+  return d;
+}
+/* 양력 year년 month월에 생일이 있으면 그 날짜, 없으면 null */
+function birthdayInMonth(m, year, month){
+  var b = parseBirth(m && m.birth);
+  if(!b || b.month<1 || b.month>12 || b.day<1 || b.day>31) return null;
+  if(!isLunar(m)) return b.month === month ? birthdayOccurrence(m, year) : null;
+  /* 음력 12월 생일은 다음 해 양력 1월에 올 수 있어 두 해를 모두 봅니다 */
+  var years = [year-1, year];
+  for(var i=0; i<years.length; i++){
+    var d = lunarToSolar(years[i], b.month, b.day);
+    if(d && d.getFullYear() === year && d.getMonth()+1 === month) return d;
+  }
+  return null;
+}
 function birthdayInfo(m, now){
   var b=parseBirth(m && m.birth);
   if(!b || b.month<1 || b.month>12 || b.day<1 || b.day>31) return null;
   var today=new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  function occ(year){
-    var d=new Date(year, b.month-1, b.day);
-    if(d.getMonth()!==b.month-1 || d.getDate()!==b.day) return null; // 2월 29일 등 없는 해
-    return d;
-  }
-  var next=occ(today.getFullYear());
+  function occ(year){ return birthdayOccurrence(m, year); }
+  var next=occ(today.getFullYear()-1);
+  if(!next || next<today) next=occ(today.getFullYear());
   if(!next || next<today) next=occ(today.getFullYear()+1) || occ(today.getFullYear()+2) || occ(today.getFullYear()+3) || occ(today.getFullYear()+4);
   if(!next) return null;
   var days=Math.round((next-today)/86400000);
   return {birth:b, next:next, days:days, turningAge:b.year ? next.getFullYear()-b.year : null};
 }
-function isLunar(m){ return !!(m && m.birthType === "음력"); }
-function lunarTag(m){ return isLunar(m) ? ' <span class="birthday-age">(음력)</span>' : ""; }
+/* 생년월일 표시: 음력이면 음력 날짜와 다가오는 양력 날짜를 함께 보여 줍니다 */
+function birthDisplay(m){
+  if(!m || !m.birth) return "";
+  if(!isLunar(m)) return fmtDate(m.birth);
+  var b = parseBirth(m.birth);
+  var base = b ? ((b.year ? b.year + "년 " : "") + "음력 " + b.month + "월 " + b.day + "일")
+               : fmtDate(m.birth) + " (음력)";
+  var info = birthdayInfo(m, new Date());
+  if(info && info.next){
+    base += " · 양력 " + info.next.getFullYear() + "년 " + (info.next.getMonth()+1) + "월 " + info.next.getDate() + "일";
+  }
+  return base;
+}
 function birthdayLabel(info){
   if(!info) return "";
   if(info.days===0) return "오늘 생일";
@@ -1078,27 +1150,33 @@ function renderHome(){
   var bInfos = state.members.filter(function(m){ return m.status !== "전출"; })
     .map(function(m){ return {m:m, info:birthdayInfo(m, now)}; })
     .filter(function(x){ return !!x.info; });
-  function monthBirthdays(month){
-    return bInfos.filter(function(x){ return x.info.birth.month === month; })
-      .sort(function(a,b){ return a.info.birth.day - b.info.birth.day || String(a.m.name).localeCompare(String(b.m.name), "ko"); });
+  function monthBirthdays(year, month){
+    return bInfos.map(function(x){ return {m:x.m, info:x.info, occ:birthdayInMonth(x.m, year, month)}; })
+      .filter(function(x){ return !!x.occ; })
+      .sort(function(a,b){ return a.occ - b.occ || String(a.m.name).localeCompare(String(b.m.name), "ko"); });
+  }
+  function birthdayDateLabel(x){
+    var s = (x.occ.getMonth()+1) + "월 " + x.occ.getDate() + "일";
+    if(isLunar(x.m)) s += " (음력 " + x.info.birth.month + "월 " + x.info.birth.day + "일)";
+    return s;
   }
   function ageText(x, displayYear){
     var age = x.info.birth.year ? displayYear - x.info.birth.year : null;
     return (age > 0 && age < 130) ? ' <span class="birthday-age">(' + age + '세)</span>' : '';
   }
-  var thisMonthB = monthBirthdays(curMonth);
-  var nextMonthB = monthBirthdays(nextMonth);
+  var thisMonthB = monthBirthdays(now.getFullYear(), curMonth);
   var nextMonthYear = curMonth === 12 ? now.getFullYear() + 1 : now.getFullYear();
+  var nextMonthB = monthBirthdays(nextMonthYear, nextMonth);
   var alertBox = $("birthdayAlert");
   alertBox.hidden = false;
   alertBox.innerHTML = '<h3>' + curMonth + '월 생일' +
     (thisMonthB.length ? ' (' + thisMonthB.length + '명)' : '') + '</h3>' +
     (thisMonthB.length
       ? '<div class="birthday-month-list">' + thisMonthB.map(function(x){
-          var isToday = x.info.birth.day === now.getDate();
-          var isPast = x.info.birth.day < now.getDate();
+          var isToday = x.occ.getDate() === now.getDate();
+          var isPast = x.occ.getDate() < now.getDate();
           return '<div class="birthday-row' + (isToday ? ' is-today' : '') + (isPast ? ' is-past' : '') + '">' +
-            '<span class="birthday-date">' + curMonth + '월 ' + x.info.birth.day + '일' + (isLunar(x.m) ? ' (음력)' : '') + '</span>' +
+            '<span class="birthday-date">' + birthdayDateLabel(x) + '</span>' +
             '<span class="birthday-who">' + esc(x.m.name) + (x.m.role ? ' ' + esc(x.m.role) : '') + '</span>' +
             ageText(x, now.getFullYear()) +
             (isToday ? '<span class="birthday-today-badge">오늘 생일</span>' : '') +
@@ -1109,7 +1187,7 @@ function renderHome(){
     '<div class="birthday-next"><b>다음 달(' + nextMonth + '월) 생일 미리보기</b> · ' +
     (nextMonthB.length
       ? nextMonthB.map(function(x){
-          return nextMonth + '월 ' + x.info.birth.day + '일' + (isLunar(x.m) ? ' (음력)' : '') + ' ' + esc(x.m.name) +
+          return birthdayDateLabel(x) + ' ' + esc(x.m.name) +
             (x.m.role ? ' ' + esc(x.m.role) : '') + ageText(x, nextMonthYear);
         }).join(' · ')
       : '없습니다') +
@@ -1342,7 +1420,7 @@ function goToMember(id){
 function memberCardHtml(m){
     var meta = "";
     if(m.phone) meta += '<div>전화 <a href="tel:' + esc(m.phone.replace(/[^0-9+]/g,"")) + '">' + esc(m.phone) + '</a></div>';
-    if(m.birth) meta += '<div>생년월일 <b>' + fmtDate(m.birth) + (isLunar(m) ? ' (음력)' : '') + '</b></div>';
+    if(m.birth) meta += '<div>생년월일 <b>' + birthDisplay(m) + '</b></div>';
     var cardParts = memberGroupParts(m);
     if(cardParts.district) meta += '<div>구역 <b>' + esc(cardParts.district) + '</b></div>';
     if(cardParts.small) meta += '<div>소그룹 <b>' + esc(cardParts.small) + '</b></div>';
@@ -2210,7 +2288,7 @@ function openMemberForm(m){
     '<div class="field-row" style="grid-template-columns:minmax(0,2fr) minmax(96px,1fr)">' +
       dateFieldHtml("fBirth", "생년월일", m.birth, true, false) +
       '<div class="field"><label for="fBirthType">생일 구분</label><select id="fBirthType">' + options(["양력","음력"], m.birthType === "음력" ? "음력" : "양력") + '</select>' +
-      '<div class="hint">음력 생일이면 음력을 고르세요.</div></div></div>' +
+      '<div class="hint">음력 생일이면 음력을 고르세요. 양력 날짜로 바꿔 생일 달에 나타납니다.</div></div></div>' +
     '<div class="field"><label for="fPhone">전화번호</label><input type="tel" id="fPhone" value="' + esc(m.phone) + '" placeholder="010-0000-0000" /></div>' +
     '<div class="field-row">' +
       '<div class="field"><label for="fEducation">교육부</label><select id="fEducation">' +
@@ -3356,7 +3434,7 @@ $("doPrintBtn").addEventListener("click", function(){
 function printMemberTable(list){
   var rows = list.map(function(m, i){
     return "<tr><td>" + (i+1) + "</td><td><b>" + esc(m.name) + "</b></td><td>" + esc(m.role) +
-      "</td><td>" + esc(m.status) + "</td><td>" + (m.birth ? fmtDate(m.birth) + (isLunar(m) ? " (음력)" : "") : "") +
+      "</td><td>" + esc(m.status) + "</td><td>" + (m.birth ? birthDisplay(m) : "") +
       "</td><td>" + esc(m.phone) + "</td><td>" + esc([memberGroupParts(m).district, memberGroupParts(m).small, memberGroupParts(m).education].filter(Boolean).join(" · ")) + "</td><td>" + esc(m.address) + "</td></tr>";
   }).join("");
   return "<table><thead><tr><th>번호</th><th>이름</th><th>직분</th><th>상태</th><th>생년월일</th>" +
