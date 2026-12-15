@@ -1213,6 +1213,11 @@ function renderHome(){
     if(date >= weekStart && date <= weekEnd) weekVisits.push({ name:p.name, next:date, time:p.time || "", place:p.place || "", content:p.content || "" });
   });
   weekVisits.sort(function(a,b){ return (a.next + " " + (a.time||"")).localeCompare(b.next + " " + (b.time||"")); });
+  /* 이주의 헌금 옆에 몇 월 몇 주차인지 표시합니다. 주가 바뀌면 오늘 날짜에서 자동으로 다시 계산됩니다. */
+  var weekStartParts = weekStart.split("-");
+  var monthFirstWeekStart = weekStartStr(weekStartParts[0] + "-" + weekStartParts[1] + "-01").split("-");
+  var weekNo = Math.round((new Date(+weekStartParts[0], +weekStartParts[1]-1, +weekStartParts[2]) - new Date(+monthFirstWeekStart[0], +monthFirstWeekStart[1]-1, +monthFirstWeekStart[2])) / 604800000) + 1;
+  var weekMonthLabel = (+weekStartParts[1]) + "월 " + weekNo + "주차";
   var visitNames = weekVisits.map(function(v){
     var bits = [esc(v.name), fmtDate(v.next)];
     if(v.time) bits.push(esc(v.time));
@@ -1222,7 +1227,7 @@ function renderHome(){
   $("homeStats").innerHTML =
     statCard(year + "년 헌금 총금액", won(yearSum)) +
     statCard((now.getMonth()+1) + "월의 헌금", won(monthSum)) +
-    statCard("이주의 헌금", won(weekSum)) +
+    '<div class="stat"><div class="label">이주의 헌금 <span style="font-size:17px;letter-spacing:0;color:var(--ink)">' + esc(weekMonthLabel) + '</span></div><div class="value">' + won(weekSum) + '</div></div>' +
     statCard("이주의 출석교인", weekAttendanceCount + "<small> 명</small>") +
     statCard("이주의 새가족", weekNewFamily + "<small> 명</small>") +
     statCard("이주에 심방할 성도", weekVisits.length + "<small> 명</small>" +
