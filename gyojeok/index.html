@@ -742,7 +742,7 @@
 <div id="toast" role="status"></div>
 <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
 <input type="file" id="importMembersFile" accept=".json,application/json" style="display:none" />
-<input type="file" id="importTextMembersFile" accept=".txt,.md,.csv,.tsv,.json,text/plain,text/markdown,text/csv,application/json" style="display:none" />
+<input type="file" id="importTextMembersFile" accept=".txt,.md,.csv,.tsv,.json,.docx,.xlsx,.pdf,.hwp,.doc,text/plain,text/markdown,text/csv,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf" style="display:none" />
 
 <script>
 "use strict";
@@ -2474,7 +2474,7 @@ function openGuide(){
     '<h3>처음 쓰시는 분께</h3>' +
     '<p class="sheet-note">다섯 단계만 알면 됩니다. 앱을 열 때마다 비밀번호만 눌러 들어가면 (교회 이름은 한 번 적으면 기억합니다) 목사님과 사모님이 같은 자료를 함께 봅니다. 비밀번호는 기기에 저장하지 않습니다.</p>' +
     '<div class="privacy-box"><b class="privacy-title">자료 보안 안내</b>자료는 이 기기에서 <b>비밀번호로 암호화한 뒤</b> 서버에 저장됩니다. 서버에는 암호문만 있어 비밀번호 없이는 내용을 볼 수 없습니다. 다른 교회는 자기 교회 자료만 봅니다. 비밀번호와 복구 코드를 다른 사람에게 알려 주지 마세요.</div>' +
-    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. 한글·PDF·MD·DOC·엑셀 파일로 성도 현황을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net</div>' +
+    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. ‘설정 · 백업’의 ‘성도 현황 파일로 가져오기’에 글·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면 자동으로 읽어 분류해 등록합니다. 파일은 이 기기 안에서만 처리하고 외부로 보내지 않습니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나, 성도 현황을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net</div>' +
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘설정 · 백업’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
     guideStep(2, "성도 등록하기",
@@ -2518,7 +2518,7 @@ function openSettings(){
     '<div class="field"><label for="sPastor">담임목사 이름</label>' +
       '<input type="text" id="sPastor" value="' + esc((state.churchInfo||{}).pastor || "") + '" placeholder="담임목사 이름" autocomplete="off" /></div>' +
     '<button type="button" class="btn btn-primary btn-block" id="sSaveChurch">교회 정보 저장하기</button>' +
-    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. 한글·PDF·MD·DOC·엑셀 파일로 성도 현황을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net<br>아래 ‘성도 현황 파일로 가져오기’에서는 글 파일(.txt)·MD·CSV 파일도 바로 가져올 수 있습니다. 파일에 적힌 직분·소그룹·구역·교육부 말을 읽어 자동으로 분류해 등록하고, 이미 등록된 분은 건너뜁니다.</div>' +
+    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. 한글·PDF·MD·DOC·엑셀 파일로 성도 현황을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net<br>아래 ‘성도 현황 파일로 가져오기’에 글 파일(.txt)·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면, 이 기기 안에서만 글자를 읽어 직분·소그룹·구역·교육부를 자동으로 분류해 등록합니다. 파일은 외부로 보내지 않습니다. 이미 등록된 분은 건너뜁니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나 앱 문의로 보내 주세요.</div>' +
     '<h3 style="margin-top:30px;font-size:21px">백업</h3>' +
     '<p class="sheet-note">지금까지의 교적 ' + state.members.length + '명, 헌금 ' + state.offerings.length +
       '건을 파일 하나로 내려받습니다. 다른 기기에서 불러오면 그대로 이어서 쓸 수 있습니다.</p>' +
@@ -2529,8 +2529,8 @@ function openSettings(){
       '<button type="button" class="btn btn-block" id="sImport">백업 파일 불러오기</button>' +
       '<button type="button" class="btn btn-block" id="sPasteImport">복사한 백업 붙여넣어 불러오기</button>' +
       '<button type="button" class="btn btn-block" id="sImportMembers">명단 가져오기 (합치기)</button>' +
-      '<button type="button" class="btn btn-primary btn-block" id="sImportTextMembers">성도 현황 파일로 가져오기 (글·MD·CSV)</button>' +
-      '<p class="sheet-note" style="margin:2px 0 0">한 줄에 한 분씩 적힌 파일이면 됩니다. 예: 김영심 권사 1소그룹 010-0000-0000 · 아동부: 이름, 이름 · 이름,직분,소그룹,구역,교육부,전화,생년월일 표 형식도 됩니다.</p>' +
+      '<button type="button" class="btn btn-primary btn-block" id="sImportTextMembers">성도 현황 파일로 가져오기 (글·MD·CSV·DOCX·엑셀·PDF)</button>' +
+      '<p class="sheet-note" style="margin:2px 0 0">글·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면 자동으로 읽어 분류합니다. 파일은 이 기기 안에서만 처리하고 외부로 보내지 않습니다. 한 줄에 한 분씩 적힌 파일이면 됩니다. 예: 김영심 권사 1소그룹 010-0000-0000 · 아동부: 이름, 이름 · 이름,직분,소그룹,구역,교육부,전화,생년월일 표 형식도 됩니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나 앱 문의로 보내 주세요.</p>' +
       '<button type="button" class="btn btn-block" id="sRecoveryLink">복구 코드 연결하기 (비밀번호를 잊었을 때 자료 열기)</button>' +
       '<button type="button" class="btn btn-block" id="sGuide">사용 안내 다시 보기</button>' +
     '</div>' +
@@ -2965,28 +2965,378 @@ function decodeImportText(buffer){
   }
   return text;
 }
+
+/* DOCX·엑셀·PDF 성도 현황 파일: 브라우저 안에서만 글자를 읽습니다. 외부로 보내지 않습니다. */
+function importXmlDecode(s){
+  return String(s || "")
+    .replace(/&#x([0-9a-fA-F]+);/g, function(_, h){ return String.fromCodePoint(parseInt(h, 16)); })
+    .replace(/&#(\d+);/g, function(_, d){ return String.fromCodePoint(parseInt(d, 10)); })
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+}
+function importInflate(bytes, format){
+  if(typeof DecompressionStream === "undefined"){
+    return Promise.reject(new Error("이 브라우저에서는 문서 파일을 바로 읽을 수 없습니다. 최신 크롬에서 열어 주세요."));
+  }
+  var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));
+  return new Response(stream).arrayBuffer().then(function(buf){ return new Uint8Array(buf); });
+}
+function importUnzip(buffer){
+  var bytes = new Uint8Array(buffer);
+  var view = new DataView(buffer);
+  var eocd = -1;
+  for(var i = bytes.length - 22; i >= 0 && i >= bytes.length - 66000; i--){
+    if(view.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) return Promise.reject(new Error("문서 파일을 읽지 못했습니다. 올바른 DOCX·엑셀 파일인지 확인해 주세요."));
+  var total = view.getUint16(eocd + 10, true);
+  var pos = view.getUint32(eocd + 16, true);
+  var jobs = [];
+  for(var n = 0; n < total; n++){
+    if(view.getUint32(pos, true) !== 0x02014b50) break;
+    var method = view.getUint16(pos + 10, true);
+    var compSize = view.getUint32(pos + 20, true);
+    var nameLen = view.getUint16(pos + 28, true);
+    var extraLen = view.getUint16(pos + 30, true);
+    var commentLen = view.getUint16(pos + 32, true);
+    var localPos = view.getUint32(pos + 42, true);
+    var name = new TextDecoder("utf-8").decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+    (function(name, method, compSize, localPos){
+      jobs.push(function(){
+        var lNameLen = view.getUint16(localPos + 26, true);
+        var lExtraLen = view.getUint16(localPos + 28, true);
+        var start = localPos + 30 + lNameLen + lExtraLen;
+        var data = bytes.subarray(start, start + compSize);
+        if(method === 0) return Promise.resolve({ name: name, data: data });
+        if(method === 8) return importInflate(data, "deflate-raw").then(function(out){ return { name: name, data: out }; });
+        return Promise.resolve({ name: name, data: new Uint8Array(0) });
+      });
+    })(name, method, compSize, localPos);
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  var entries = {};
+  return jobs.reduce(function(chain, job){
+    return chain.then(job).then(function(entry){ entries[entry.name] = entry.data; });
+  }, Promise.resolve()).then(function(){ return entries; });
+}
+function importEntryText(entries, name){
+  return entries[name] ? new TextDecoder("utf-8").decode(entries[name]) : "";
+}
+function importDocxToText(buffer){
+  return importUnzip(buffer).then(function(entries){
+    var xml = importEntryText(entries, "word/document.xml");
+    if(!xml) throw new Error("워드 문서 내용을 찾지 못했습니다. DOCX 파일인지 확인해 주세요.");
+    var text = xml
+      .replace(/<\/w:p>\s*(?=<\/w:tc>)/g, "")
+      .replace(/<w:tab[^>]*\/>/g, "\t")
+      .replace(/<w:br[^>]*\/>/g, "\n")
+      .replace(/<\/w:tc>/g, "\t")
+      .replace(/<\/w:tr>/g, "\n")
+      .replace(/<\/w:p>/g, "\n")
+      .replace(/<[^>]+>/g, "");
+    return importXmlDecode(text).split(/\r?\n/).map(function(line){
+      return line.replace(/\t+/g, "\t").replace(/[ ]+/g, " ").trim();
+    }).filter(Boolean).join("\n");
+  });
+}
+function importXlsxCellText(cellXml, shared){
+  var typeMatch = cellXml.match(/\bt="([^"]+)"/);
+  var type = typeMatch ? typeMatch[1] : "";
+  var inline = cellXml.match(/<is>([\s\S]*?)<\/is>/);
+  if(inline){
+    return importXmlDecode(inline[1].replace(/<[^>]+>/g, "")).trim();
+  }
+  var vMatch = cellXml.match(/<v>([\s\S]*?)<\/v>/);
+  if(!vMatch) return "";
+  var v = importXmlDecode(vMatch[1]).trim();
+  if(type === "s") return shared[parseInt(v, 10)] || "";
+  return v;
+}
+function importXlsxToText(buffer){
+  return importUnzip(buffer).then(function(entries){
+    var shared = [];
+    var sharedXml = importEntryText(entries, "xl/sharedStrings.xml");
+    if(sharedXml){
+      var siRe = /<si>([\s\S]*?)<\/si>/g, si;
+      while((si = siRe.exec(sharedXml)) !== null){
+        shared.push(importXmlDecode(si[1].replace(/<[^>]+>/g, "")).trim());
+      }
+    }
+    var sheetNames = Object.keys(entries).filter(function(name){
+      return /^xl\/worksheets\/sheet\d+\.xml$/.test(name);
+    }).sort(function(a, b){
+      return parseInt(a.replace(/\D/g, ""), 10) - parseInt(b.replace(/\D/g, ""), 10);
+    });
+    if(!sheetNames.length) throw new Error("엑셀 시트를 찾지 못했습니다. XLSX 파일인지 확인해 주세요.");
+    var allLines = [];
+    sheetNames.forEach(function(sheetName){
+      var xml = importEntryText(entries, sheetName);
+      var rows = [];
+      var rowRe = /<row[^>]*>([\s\S]*?)<\/row>/g, rowMatch;
+      while((rowMatch = rowRe.exec(xml)) !== null){
+        var cells = [];
+        var cellRe = /<c\s+([^>]*)>([\s\S]*?)<\/c>|<c\s+([^>]*)\/>/g, cellMatch;
+        while((cellMatch = cellRe.exec(rowMatch[1])) !== null){
+          var attrs = cellMatch[1] || cellMatch[3] || "";
+          var ref = (attrs.match(/\br="([A-Z]+)\d+"/) || [])[1] || "";
+          var col = 0;
+          for(var i = 0; i < ref.length; i++) col = col * 26 + (ref.charCodeAt(i) - 64);
+          col = Math.max(0, col - 1);
+          cells[col] = cellMatch[2] ? importXlsxCellText("<c " + attrs + ">" + cellMatch[2] + "</c>", shared) : "";
+        }
+        if(cells.some(function(c){ return String(c || "").trim(); })) rows.push(cells);
+      }
+      var headerRow = rows[0] || [];
+      var dateCols = {}, phoneCols = {};
+      headerRow.forEach(function(h, idx){
+        if(/생년|생일|등록일|날짜/.test(String(h || ""))) dateCols[idx] = true;
+        if(/전화|연락처|휴대폰|핸드폰/.test(String(h || ""))) phoneCols[idx] = true;
+      });
+      rows.forEach(function(cells){
+        var line = cells.map(function(value, idx){
+          var v = String(value == null ? "" : value).trim();
+          if(dateCols[idx] && /^\d+(\.\d+)?$/.test(v)){
+            var serial = Math.floor(parseFloat(v));
+            if(serial >= 15000 && serial <= 80000){
+              var d = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
+              v = d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+            }
+          }
+          if(phoneCols[idx] && /^10\d{8}$/.test(v)) v = "0" + v.slice(0, 2) + "-" + v.slice(2, 6) + "-" + v.slice(6);
+          return v.replace(/[\t\r\n]+/g, " ");
+        }).join("\t").replace(/\t+$/, "");
+        if(line.trim()) allLines.push(line);
+      });
+    });
+    return allLines.join("\n");
+  });
+}
+function importLatin1(bytes){
+  var out = "";
+  for(var i = 0; i < bytes.length; i += 8192){
+    out += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  }
+  return out;
+}
+function importPdfHexDecode(hex, cmap){
+  var clean = String(hex || "").replace(/\s+/g, "");
+  if(clean.length % 2) clean += "0";
+  var bytes = [];
+  for(var i = 0; i < clean.length; i += 2) bytes.push(parseInt(clean.substr(i, 2), 16));
+  if(bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF){
+    var s = "";
+    for(var j = 2; j + 1 < bytes.length; j += 2) s += String.fromCharCode(bytes[j] * 256 + bytes[j + 1]);
+    return s;
+  }
+  var mapped = 0, out = "";
+  for(var k = 0; k + 1 < bytes.length; k += 2){
+    var code = bytes[k] * 256 + bytes[k + 1];
+    if(cmap[code] != null){ out += cmap[code]; mapped++; }
+  }
+  if(mapped && mapped >= Math.floor(bytes.length / 4)) return out;
+  var arr = new Uint8Array(bytes);
+  var utf8 = new TextDecoder("utf-8").decode(arr);
+  if((utf8.match(/\uFFFD/g) || []).length <= 1) return utf8;
+  try{ return new TextDecoder("euc-kr").decode(arr); }catch(e){ return importLatin1(arr); }
+}
+function importPdfLiteralDecode(raw, cmap){
+  var bytes = [];
+  for(var i = 0; i < raw.length; i++){
+    var c = raw[i];
+    if(c === "\\" && i + 1 < raw.length){
+      var n = raw[++i];
+      if(n === "n") bytes.push(10);
+      else if(n === "r") bytes.push(13);
+      else if(n === "t") bytes.push(9);
+      else if(n >= "0" && n <= "7"){
+        var oct = n;
+        while(oct.length < 3 && i + 1 < raw.length && raw[i + 1] >= "0" && raw[i + 1] <= "7") oct += raw[++i];
+        bytes.push(parseInt(oct, 8));
+      }else if(n !== "\n" && n !== "\r") bytes.push(n.charCodeAt(0) & 255);
+    }else bytes.push(c.charCodeAt(0) & 255);
+  }
+  var hex = bytes.map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+  return importPdfHexDecode(hex, cmap);
+}
+function importPdfContentText(content, cmap){
+  var out = "", stack = [], i = 0;
+  function appendStr(s){ out += s; }
+  while(i < content.length){
+    var c = content[i];
+    if(c === "%"){ while(i < content.length && content[i] !== "\n") i++; continue; }
+    if(/\s/.test(c)){ i++; continue; }
+    if(c === "("){
+      var depth = 1, start = ++i;
+      while(i < content.length && depth > 0){
+        if(content[i] === "\\") i += 2;
+        else if(content[i] === "("){ depth++; i++; }
+        else if(content[i] === ")"){ depth--; if(depth > 0) i++; }
+        else i++;
+      }
+      stack.push({ t: "str", v: importPdfLiteralDecode(content.slice(start, i), cmap) });
+      i++; continue;
+    }
+    if(c === "<" && content[i + 1] !== "<"){
+      var end = content.indexOf(">", i);
+      if(end < 0) break;
+      stack.push({ t: "str", v: importPdfHexDecode(content.slice(i + 1, end), cmap) });
+      i = end + 1; continue;
+    }
+    if(c === "["){ stack.push({ t: "mark" }); i++; continue; }
+    if(c === "]"){
+      var arr = [];
+      while(stack.length && stack[stack.length - 1].t !== "mark") arr.unshift(stack.pop());
+      stack.pop();
+      stack.push({ t: "arr", v: arr });
+      i++; continue;
+    }
+    var rest = content.slice(i);
+    var m = rest.match(/^\/[^\s\[\]<>()%]+/) || rest.match(/^-?\d+(?:\.\d+)?/) || rest.match(/^[A-Za-z'"*]+/);
+    if(!m){ i++; continue; }
+    var token = m[0];
+    i += token.length;
+    if(token[0] === "/"){ stack.push({ t: "name", v: token }); continue; }
+    if(/^-?\d/.test(token)){ stack.push({ t: "num", v: parseFloat(token) }); continue; }
+    if(token === "Tj" || token === "'" || token === '"'){
+      var item = stack.filter(function(x){ return x.t === "str"; }).pop();
+      if(item) appendStr(item.v);
+      if(token !== "Tj") out += "\n";
+    }else if(token === "TJ"){
+      var arrItem = stack.filter(function(x){ return x.t === "arr"; }).pop();
+      if(arrItem) arrItem.v.forEach(function(x){
+        if(x.t === "str") appendStr(x.v);
+        else if(x.t === "num" && x.v < -180) out += " ";
+      });
+    }else if(token === "Td" || token === "TD"){
+      var nums = stack.filter(function(x){ return x.t === "num"; });
+      var y = nums.length ? nums[nums.length - 1].v : 0;
+      var x = nums.length > 1 ? nums[nums.length - 2].v : 0;
+      if(Math.abs(y) > 2) out += "\n";
+      else if(Math.abs(x) > 12) out += " ";
+    }else if(token === "T*" || token === "Tm" || token === "ET"){
+      out += "\n";
+    }
+    stack = [];
+  }
+  return out;
+}
+function importPdfToText(buffer){
+  var bytes = new Uint8Array(buffer);
+  var raw = importLatin1(bytes);
+  if(/\/Encrypt\b/.test(raw)) throw new Error("비밀번호가 걸린 PDF는 읽을 수 없습니다. 비밀번호를 푼 뒤 다시 넣어 주세요.");
+  var streams = [];
+  var pos = 0;
+  while(true){
+    var sIdx = raw.indexOf("stream", pos);
+    if(sIdx < 0) break;
+    var dataStart = sIdx + 6;
+    if(raw.substr(dataStart, 2) === "\r\n") dataStart += 2;
+    else if(raw[dataStart] === "\n" || raw[dataStart] === "\r") dataStart += 1;
+    var eIdx = raw.indexOf("endstream", dataStart);
+    if(eIdx < 0) break;
+    var dataEnd = eIdx;
+    while(dataEnd > dataStart && (raw[dataEnd - 1] === "\n" || raw[dataEnd - 1] === "\r")) dataEnd--;
+    var dict = raw.slice(Math.max(0, sIdx - 1200), sIdx);
+    streams.push({ data: bytes.subarray(dataStart, dataEnd), flate: /FlateDecode/.test(dict) });
+    pos = eIdx + 9;
+  }
+  var decoded = [];
+  return streams.reduce(function(chain, stream){
+    return chain.then(function(){
+      if(!stream.flate){ decoded.push(importLatin1(stream.data)); return; }
+      return importInflate(stream.data, "deflate")
+        .catch(function(){ return importInflate(stream.data, "deflate-raw"); })
+        .then(function(out){ decoded.push(importLatin1(out)); })
+        .catch(function(){ decoded.push(""); });
+    });
+  }, Promise.resolve()).then(function(){
+    var cmap = {};
+    decoded.forEach(function(text){
+      if(text.indexOf("beginbf") === -1) return;
+      var re = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>(?:\s*<([0-9A-Fa-f]+)>)?/g, m;
+      var inRange = false;
+      text.split(/\r?\n/).forEach(function(line){
+        if(line.indexOf("beginbfrange") !== -1) inRange = true;
+        if(line.indexOf("endbfrange") !== -1) inRange = false;
+        var parts = [];
+        var mm;
+        var lineRe = /<([0-9A-Fa-f]+)>/g;
+        while((mm = lineRe.exec(line)) !== null) parts.push(mm[1]);
+        if(parts.length < 2) return;
+        function dest(hex){
+          var s = "";
+          for(var i = 0; i + 3 < hex.length + 1 && i + 4 <= hex.length; i += 4){
+            s += String.fromCharCode(parseInt(hex.substr(i, 4), 16));
+          }
+          return s || String.fromCharCode(parseInt(hex, 16));
+        }
+        if(inRange && parts.length >= 3){
+          var from = parseInt(parts[0], 16), to = parseInt(parts[1], 16), base = parseInt(parts[2], 16);
+          if(to - from >= 0 && to - from < 10000){
+            for(var code = from; code <= to; code++) cmap[code] = String.fromCharCode(base + (code - from));
+          }
+        }else if(parts.length >= 2){
+          cmap[parseInt(parts[0], 16)] = dest(parts[1]);
+        }
+      });
+    });
+    var lines = [];
+    decoded.forEach(function(text){
+      if(text.indexOf(" BT") === -1 && text.indexOf("\nBT") === -1 && text.indexOf("Tj") === -1 && text.indexOf("TJ") === -1) return;
+      if(text.indexOf("beginbf") !== -1) return;
+      var extracted = importPdfContentText(text, cmap);
+      extracted.split(/\r?\n/).forEach(function(line){
+        line = line.replace(/[ \t]+/g, " ").trim();
+        if(line) lines.push(line);
+      });
+    });
+    if(!lines.length){
+      throw new Error("PDF에서 글자를 읽지 못했습니다. 사진으로 스캔한 PDF는 글자가 없어 읽을 수 없습니다. DOCX·엑셀·글 파일로 넣어 주시거나 앱 문의로 보내 주세요.");
+    }
+    return lines.join("\n");
+  });
+}
+function extractImportText(file, buffer){
+  var name = String(file.name || "").toLowerCase();
+  if(/\.hwp$/.test(name)){
+    return Promise.reject(new Error("한글(HWP) 파일은 앱에서 바로 읽을 수 없습니다. DOCX·엑셀·PDF·글 파일로 바꿔 넣어 주시거나, 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net"));
+  }
+  if(/\.doc$/.test(name)){
+    return Promise.reject(new Error("옛 워드(DOC) 파일은 앱에서 바로 읽을 수 없습니다. DOCX로 저장해 넣어 주시거나 앱 문의로 보내 주세요. 앱 문의) shs목사 · ttd0732@hanmail.net"));
+  }
+  if(/\.docx$/.test(name)) return importDocxToText(buffer);
+  if(/\.xlsx$/.test(name)) return importXlsxToText(buffer);
+  if(/\.pdf$/.test(name)) return importPdfToText(buffer);
+  return Promise.resolve(decodeImportText(buffer));
+}
+
 $("importTextMembersFile").addEventListener("change", function(){
   var file = this.files && this.files[0];
   this.value = "";
   if(!file) return;
+  toast("파일을 읽는 중입니다. 잠시만 기다려 주세요.");
   var reader = new FileReader();
   reader.onload = function(){
-    var text = decodeImportText(reader.result);
-    var trimmed = text.trim();
-    if(trimmed.charAt(0) === "{" || trimmed.charAt(0) === "["){
-      try{
-        var d = JSON.parse(trimmed);
-        applyMemberImport(Array.isArray(d) ? { members: d } : d);
+    extractImportText(file, reader.result).then(function(text){
+      var trimmed = String(text || "").trim();
+      if(trimmed.charAt(0) === "{" || trimmed.charAt(0) === "["){
+        try{
+          var d = JSON.parse(trimmed);
+          applyMemberImport(Array.isArray(d) ? { members: d } : d);
+          return;
+        }catch(e){}
+      }
+      var members = parseMemberText(text);
+      if(!members.length){
+        toast("명단을 읽지 못했습니다. 한 줄에 한 분씩, 예: 김영심 권사 1소그룹 010-0000-0000 처럼 적힌 파일인지 확인해 주세요.");
         return;
-      }catch(e){}
-    }
-    var members = parseMemberText(text);
-    if(!members.length){
-      toast("명단을 읽지 못했습니다. 한 줄에 한 분씩, 예: 김영심 권사 1소그룹 010-0000-0000 처럼 적힌 파일인지 확인해 주세요.");
-      return;
-    }
-    applyMemberImport({ members: members });
+      }
+      applyMemberImport({ members: members });
+    }).catch(function(err){
+      toast(err && err.message ? err.message : "파일을 읽지 못했습니다. 올바른 파일인지 확인해 주세요.");
+    });
   };
+  reader.onerror = function(){ toast("파일을 읽지 못했습니다. 다시 골라 주세요."); };
   reader.readAsArrayBuffer(file);
 });
 
