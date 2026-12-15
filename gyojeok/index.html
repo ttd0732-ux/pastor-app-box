@@ -658,6 +658,7 @@
     </div>
     <div id="offeringList"></div>
     <div id="offerFilterSummary" class="card" style="margin-top:16px;text-align:center;font-size:17px"></div>
+    <div id="weeklyLedger"></div>
   </section>
 
   <!-- 출석 통계 -->
@@ -713,7 +714,7 @@ var OFFER_TYPES = ["주일헌금","십일조","감사헌금","선교헌금","건
 var VISIT_TYPES = ["가정심방","병원심방","전화심방","상담","기타"];
 
 function emptyState(){
-  return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], receipts:[], seenGuide:false };
+  return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], receipts:[], ledger:[], seenGuide:false };
 }
 function normalizeState(d, name){
   if(!d || typeof d !== "object") d = {};
@@ -724,6 +725,7 @@ function normalizeState(d, name){
     offerings: Array.isArray(d.offerings) ? d.offerings : [],
     attendance: Array.isArray(d.attendance) ? d.attendance : [],
     receipts: Array.isArray(d.receipts) ? d.receipts : [],
+    ledger: Array.isArray(d.ledger) ? d.ledger : [],
     seenGuide: !!d.seenGuide
   };
 }
@@ -1565,6 +1567,7 @@ function renderOfferings(){
       return '<span class="type-pill">' + esc(t) + ' <b>' + won(byType[t]) + '</b></span>';
     }).join("");
 
+  renderWeeklyLedger();
   if(!list.length){
     $("offeringList").innerHTML = '<div class="card empty" style="margin-top:18px">' +
       '<span class="big">' + (baseList.length ? "고른 조건에 맞는 헌금 기록이 없습니다" : "이 기간에는 헌금 기록이 없습니다") + '</span>' +
@@ -1605,6 +1608,177 @@ function renderOfferings(){
           save(); renderAll(); toast("헌금 기록을 삭제했습니다.");
         });
     });
+  });
+}
+
+
+/* ================= 수입·지출 장부 =================
+   헌금은 자동으로 수입에 더해집니다. 수입 란에는 헌금 말고 들어온 돈만 적습니다.
+   지난주 남은 금액 + 이번 주 헌금 + 수입 - 지출 = 남은 금액이며 다음 주로 이어집니다. */
+function ledgerList(){ if(!Array.isArray(state.ledger)) state.ledger = []; return state.ledger; }
+function weekStartStr(dateStr){
+  var p = String(dateStr || todayStr()).split("-");
+  var d = new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1);
+  d.setDate(d.getDate() - d.getDay());
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function addDaysStr(dateStr, days){
+  var p = String(dateStr).split("-");
+  var d = new Date(+p[0], (+p[1] || 1) - 1, (+p[2] || 1) + days);
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function weeklyLedgerRows(){
+  var weeks = {};
+  function rowFor(date){
+    var start = weekStartStr(date);
+    if(!weeks[start]) weeks[start] = { start:start, end:addDaysStr(start,6), offerings:[], entries:[],
+      offeringTotal:0, income:0, expense:0, before:0, after:0 };
+    return weeks[start];
+  }
+  rowFor(todayStr());
+  state.offerings.forEach(function(o){
+    if(!o.date) return;
+    var r = rowFor(o.date);
+    r.offerings.push(o);
+    r.offeringTotal += (+o.amount || 0);
+  });
+  ledgerList().forEach(function(e){
+    if(!e.date) return;
+    var r = rowFor(e.date);
+    r.entries.push(e);
+    if(e.kind === "지출") r.expense += (+e.amount || 0);
+    else r.income += (+e.amount || 0);
+  });
+  var rows = Object.keys(weeks).sort().map(function(k){ return weeks[k]; });
+  var carry = 0;
+  rows.forEach(function(r){
+    r.before = carry;
+    r.after = r.before + r.offeringTotal + r.income - r.expense;
+    carry = r.after;
+    r.offerings.sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); });
+    r.entries.sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); });
+  });
+  return rows.reverse();
+}
+function ledgerSummaryHtml(r){
+  function cell(label, value, strong){
+    return '<div style="background:var(--paper-soft,#FBF7EE);border:1px solid var(--line-soft);border-radius:16px;padding:12px 14px">' +
+      '<div style="font-size:13px;font-weight:800;color:var(--ink-soft)">' + label + '</div>' +
+      '<div style="font-size:' + (strong ? "20px" : "17px") + ';font-weight:900;margin-top:3px">' + won(value) + '</div></div>';
+  }
+  return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">' +
+    cell("지난주 남은 금액", r.before) + cell("이번 주 헌금", r.offeringTotal) +
+    cell("수입", r.income) + cell("지출", r.expense) +
+    cell("남은 금액 · 다음 주로", r.after, true) + '</div>';
+}
+function renderWeeklyLedger(){
+  var box = $("weeklyLedger");
+  if(!box) return;
+  var keep = {};
+  ["ledgerDate","ledgerKind","ledgerContent","ledgerAmount"].forEach(function(id){
+    if($(id)) keep[id] = $(id).value;
+  });
+  var rows = weeklyLedgerRows();
+  var html = '<div class="card" style="margin-top:22px">' +
+    '<h3 style="margin-top:0">수입 · 지출 장부</h3>' +
+    '<p class="sec-note">헌금은 자동으로 수입에 더해집니다. 수입 란에는 헌금 말고 들어온 돈만 적으세요. ' +
+    '지난주 남은 금액에 이번 주 헌금과 수입을 더하고 지출을 빼면 남은 금액이 나오고, 그 금액이 다음 주로 이어집니다.</p>' +
+    '<div class="toolbar" style="margin:0;align-items:flex-end">' +
+      '<div><label for="ledgerDate" style="font-weight:700;display:block;margin-bottom:6px">날짜</label>' +
+      '<input type="date" id="ledgerDate" value="' + esc(keep.ledgerDate || todayStr()) + '" /></div>' +
+      '<div><label for="ledgerKind" style="font-weight:700;display:block;margin-bottom:6px">구분</label>' +
+      '<select id="ledgerKind"><option' + (keep.ledgerKind === "수입" ? " selected" : "") + '>수입</option>' +
+      '<option' + (keep.ledgerKind === "지출" ? " selected" : "") + '>지출</option></select></div>' +
+      '<div class="grow"><label for="ledgerContent" style="font-weight:700;display:block;margin-bottom:6px">내용</label>' +
+      '<input type="text" id="ledgerContent" value="' + esc(keep.ledgerContent || "") + '" placeholder="예: 전기요금, 후원금" autocomplete="off" /></div>' +
+      '<div><label for="ledgerAmount" style="font-weight:700;display:block;margin-bottom:6px">금액</label>' +
+      '<input type="number" id="ledgerAmount" min="0" step="1" inputmode="numeric" value="' + esc(keep.ledgerAmount || "") + '" placeholder="0" /></div>' +
+      '<button type="button" class="btn btn-primary" id="addLedgerBtn">적기</button>' +
+    '</div>';
+  rows.forEach(function(r){
+    html += '<section style="border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px">' +
+      '<h4 style="margin:0;font-size:18px">' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>' +
+      ledgerSummaryHtml(r) +
+      '<b>헌금 기록한 사람</b>';
+    if(r.offerings.length){
+      html += '<div class="offer-list">' + r.offerings.map(function(o){
+        return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(offeringName(o)) + '</span> ' +
+          '<span class="badge badge-type">' + esc(o.type) + '</span>' +
+          '<div class="memo">' + fmtDate(o.date) + (o.memo ? ' · ' + esc(o.memo) : '') + '</div></div>' +
+          '<span class="offer-amt">' + won(o.amount) + '</span></div>';
+      }).join("") + '</div>';
+    }else{
+      html += '<p class="sec-note" style="margin:8px 0">이 주에는 헌금 기록이 없습니다.</p>';
+    }
+    html += '<b>수입 · 지출 기록</b>';
+    if(r.entries.length){
+      html += '<div class="offer-list">' + r.entries.map(function(e){
+        var isOut = e.kind === "지출";
+        return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(e.content) + '</span> ' +
+          '<span class="badge badge-type" style="' + (isOut ? 'background:#F6DDD8;color:#8A2D1F' : 'background:#DDEBD8;color:#2F5D2A') + '">' + esc(e.kind) + '</span>' +
+          '<div class="memo">' + fmtDate(e.date) + '</div></div>' +
+          '<span class="offer-amt" style="color:' + (isOut ? '#B3261E' : '#2F5D2A') + '">' + (isOut ? '-' : '+') + won(e.amount) + '</span>' +
+          '<button type="button" class="btn btn-edit" data-edit-ledger="' + e.id + '">수정</button>' +
+          '<button type="button" class="btn btn-danger" style="flex:none;min-height:48px;padding:9px 14px" data-del-ledger="' + e.id + '">삭제</button></div>';
+      }).join("") + '</div>';
+    }else{
+      html += '<p class="sec-note" style="margin:8px 0 0">이 주에는 수입·지출 기록이 없습니다.</p>';
+    }
+    html += '</section>';
+  });
+  html += '</div>';
+  box.innerHTML = html;
+  $("addLedgerBtn").addEventListener("click", function(){
+    var parsed = parseDateInput($("ledgerDate").value, false);
+    var content = $("ledgerContent").value.trim();
+    var amount = Math.round(+$("ledgerAmount").value || 0);
+    if(parsed.error || !parsed.value){ toast("날짜를 확인해 주세요."); return; }
+    if(!content){ toast("내용을 적어 주세요."); $("ledgerContent").focus(); return; }
+    if(amount <= 0){ toast("금액을 적어 주세요."); $("ledgerAmount").focus(); return; }
+    ledgerList().push({ id:uid(), date:parsed.value, kind:$("ledgerKind").value, content:content, amount:amount });
+    save(); renderAll(); toast("수입·지출 장부에 적었습니다.");
+  });
+  box.querySelectorAll("[data-edit-ledger]").forEach(function(b){
+    b.addEventListener("click", function(){
+      openLedgerForm(ledgerList().filter(function(e){ return e.id === b.dataset.editLedger; })[0]);
+    });
+  });
+  box.querySelectorAll("[data-del-ledger]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var e = ledgerList().filter(function(x){ return x.id === b.dataset.delLedger; })[0];
+      if(!e) return;
+      confirmModal("수입·지출 기록을 삭제할까요?",
+        fmtDate(e.date) + " · " + e.kind + " · " + e.content + " " + won(e.amount) + " 기록을 지웁니다. 남은 금액도 다시 계산됩니다.",
+        "삭제하기", function(){
+          state.ledger = ledgerList().filter(function(x){ return x.id !== e.id; });
+          save(); renderAll(); toast("수입·지출 기록을 삭제했습니다.");
+        });
+    });
+  });
+}
+function openLedgerForm(e){
+  if(!e) return;
+  openSheet('<h3>수입 · 지출 고치기</h3>' +
+    '<form id="ledgerForm">' +
+    '<div class="field"><label for="lfDate">날짜</label><input type="date" id="lfDate" value="' + esc(e.date) + '" /></div>' +
+    '<div class="field"><label for="lfKind">구분</label><select id="lfKind">' +
+      '<option' + (e.kind === "수입" ? " selected" : "") + '>수입</option>' +
+      '<option' + (e.kind === "지출" ? " selected" : "") + '>지출</option></select></div>' +
+    '<div class="field"><label for="lfContent">내용</label><input type="text" id="lfContent" value="' + esc(e.content) + '" autocomplete="off" /></div>' +
+    '<div class="field"><label for="lfAmount">금액</label><input type="number" id="lfAmount" min="0" step="1" inputmode="numeric" value="' + esc(e.amount) + '" /></div>' +
+    '<div class="sheet-actions"><button type="button" class="btn" id="lfCancel">취소</button>' +
+    '<button type="submit" class="btn btn-primary">저장하기</button></div></form>');
+  $("lfCancel").addEventListener("click", closeSheet);
+  $("ledgerForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var parsed = parseDateInput($("lfDate").value, false);
+    var content = $("lfContent").value.trim();
+    var amount = Math.round(+$("lfAmount").value || 0);
+    if(parsed.error || !parsed.value){ toast("날짜를 확인해 주세요."); return; }
+    if(!content){ toast("내용을 적어 주세요."); return; }
+    if(amount <= 0){ toast("금액을 적어 주세요."); return; }
+    e.date = parsed.value; e.kind = $("lfKind").value; e.content = content; e.amount = amount;
+    closeSheet(); save(); renderAll(); toast("수입·지출 기록을 고쳤습니다.");
   });
 }
 
@@ -2459,7 +2633,7 @@ function openSettings(){
       "교적 " + state.members.length + "명과 헌금 " + state.offerings.length +
       "건이 이 기기에서 사라집니다. 되돌릴 수 없습니다.",
       "모두 지우기", function(){
-        state.members = []; state.offerings = []; state.attendance = []; state.receipts = [];
+        state.members = []; state.offerings = []; state.attendance = []; state.receipts = []; state.ledger = [];
         save(); renderAll(); toast("모든 자료를 지웠습니다.");
       });
   });
@@ -2467,7 +2641,7 @@ function openSettings(){
 function backupText(){
   return JSON.stringify({
     app: "목회수첩", version: 1, exportedAt: new Date().toISOString(),
-    churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || [], receipts: state.receipts || []
+    churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || [], receipts: state.receipts || [], ledger: state.ledger || []
   }, null, 2);
 }
 function exportBackup(){
@@ -2540,6 +2714,7 @@ function applyBackup(d){
       state.offerings = d.offerings;
       state.attendance = Array.isArray(d.attendance) ? d.attendance : [];
       state.receipts = Array.isArray(d.receipts) ? d.receipts : [];
+      state.ledger = Array.isArray(d.ledger) ? d.ledger : [];
       syncBlocked = false;
       save(); renderAll();
       toast("백업을 불러왔습니다.");
