@@ -620,8 +620,8 @@
           <option value="small">소그룹별</option>
           <option value="district" selected>구역별</option>
           <option value="role">직분별</option>
-          <option value="education">교육부별</option>
-          <option value="status">상태별</option>
+          <option value="education">다음세대별</option>
+          <option value="total">총인원</option>
         </select>
         <button class="btn" id="printMembersBtn" type="button">교적 명단 인쇄</button>
       </div>
@@ -747,7 +747,14 @@
 "use strict";
 /* ================= 데이터 ================= */
 var STORE_KEY = "church-register-v1";
-var ROLES = ["목사","사모","전도사","장로","권사","안수집사","집사","성도","청년","청소년","어린이","기타"];
+var ROLES = ["목사","사모","전도사","장로","권사","안수집사","집사","성도","청년","기타"];
+/* 예전 자료의 청소년·어린이 직분은 다음세대로 이어지게 합니다. */
+function normalizeMemberRole(m){
+  if(!m || typeof m !== "object") return m;
+  if(m.role === "학생" || m.role === "청소년"){ if(!m.education) m.education = "청소년부"; m.role = "성도"; }
+  else if(m.role === "어린이"){ if(!m.education) m.education = "아동부"; m.role = "성도"; }
+  return m;
+}
 var STATUSES = ["출석","새가족","장기결석","전출"];
 var EDUCATIONS = ["유아부","아동부","청소년부","청년부"];
 var OFFER_TYPES = ["주일헌금","십일조","감사헌금","선교헌금","건축헌금","구제헌금","헌물","찬조","이자","기타"];
@@ -767,7 +774,7 @@ function normalizeState(d, name){
   return {
     churchName: d.churchName || name || "",
     churchInfo: (d.churchInfo && typeof d.churchInfo === "object") ? d.churchInfo : {},
-    members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; }),
+    members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; return normalizeMemberRole(m); }),
     offerings: Array.isArray(d.offerings) ? d.offerings : [],
     attendance: Array.isArray(d.attendance) ? d.attendance : [],
     receipts: Array.isArray(d.receipts) ? d.receipts : [],
@@ -1196,8 +1203,8 @@ var MEMBER_VIEW_MODES = [
   { key:"small", label:"소그룹별" },
   { key:"district", label:"구역별" },
   { key:"role", label:"직분별" },
-  { key:"education", label:"교육부별" },
-  { key:"status", label:"상태별" }
+  { key:"education", label:"다음세대별" },
+  { key:"total", label:"총인원" }
 ];
 function memberEducation(m){
   var explicit = String((m && m.education) || "").trim();
@@ -1240,7 +1247,7 @@ function memberGroupParts(m){
     education: education,
     districtLabel: district || "구역 없음",
     smallLabel: small || "소그룹 없음",
-    educationLabel: education || "교육부 없음"
+    educationLabel: education || "다음세대 없음"
   };
 }
 function memberCategoryName(m, mode){
@@ -1249,7 +1256,7 @@ function memberCategoryName(m, mode){
   if(mode === "small") return parts.smallLabel;
   if(mode === "role") return String(m.role || "").trim() || "직분 없음";
   if(mode === "education") return parts.educationLabel;
-  if(mode === "status") return String(m.status || "").trim() || "상태 없음";
+  if(mode === "total") return memberEducation(m) ? "다음세대" : "직분자";
   return "전체";
 }
 function compareMemberCategoryNames(mode, a, b){
@@ -1263,9 +1270,9 @@ function compareMemberCategoryNames(mode, a, b){
     var ea = EDUCATIONS.indexOf(a), eb = EDUCATIONS.indexOf(b);
     if(ea !== -1 || eb !== -1) return (ea === -1 ? 999 : ea) - (eb === -1 ? 999 : eb);
   }
-  if(mode === "status"){
-    var sa = STATUSES.indexOf(a), sb = STATUSES.indexOf(b);
-    if(sa !== -1 || sb !== -1) return (sa === -1 ? 999 : sa) - (sb === -1 ? 999 : sb);
+  if(mode === "total"){
+    var order = ["직분자","다음세대"];
+    return order.indexOf(a) - order.indexOf(b);
   }
   return a.localeCompare(b, "ko", { numeric:true });
 }
@@ -1274,6 +1281,9 @@ function memberCategories(list, mode){
   if(mode === "education"){
     EDUCATIONS.forEach(function(name){ map[name] = []; names.push(name); });
   }
+  if(mode === "total"){
+    ["직분자","다음세대"].forEach(function(name){ map[name] = []; names.push(name); });
+  }
   sortedMembers(list).forEach(function(m){
     var name = memberCategoryName(m, mode);
     if(!map[name]){ map[name] = []; names.push(name); }
@@ -1281,6 +1291,26 @@ function memberCategories(list, mode){
   });
   names.sort(function(a,b){ return compareMemberCategoryNames(mode, a, b); });
   return names.map(function(name){ return { name:name, members:map[name] }; });
+}
+function memberTotalSummaryHtml(){
+  var next = state.members.filter(function(m){ return !!memberEducation(m); }).length;
+  var officers = state.members.length - next;
+  return '<div class="member-summary-row"><span>총인원</span><div class="chips">' +
+    '<button type="button" class="chip" data-jump-mode="total" data-jump-value="직분자" aria-pressed="false">직분자 · ' + officers + '명</button>' +
+    '<span style="align-self:center;font-weight:800">+</span>' +
+    '<button type="button" class="chip" data-jump-mode="total" data-jump-value="다음세대" aria-pressed="false">다음세대 · ' + next + '명</button>' +
+    '<span style="align-self:center;font-weight:800">= 총인원 ' + state.members.length + '명</span>' +
+    '</div></div>';
+}
+function bindMemberJumpChips(){
+  $("memberGroupSummary").querySelectorAll("[data-jump-mode]").forEach(function(c){
+    c.addEventListener("click", function(){
+      memberViewMode = c.dataset.jumpMode;
+      memberGroupFilter = c.dataset.jumpValue;
+      $("printMemberMode").value = memberViewMode;
+      renderMembers();
+    });
+  });
 }
 function renderMemberBrowseControls(){
   var total = state.members.length;
@@ -1312,18 +1342,11 @@ function renderMemberBrowseControls(){
             esc(cat.name) + ' · ' + cat.members.length + '명</button>';
         }).join("") + '</div></div>';
     }
-    var summary = summaryRow("small", "소그룹") + summaryRow("district", "구역") +
-      summaryRow("role", "직분") + summaryRow("education", "교육부") + summaryRow("status", "상태");
+    var summary = memberTotalSummaryHtml() + summaryRow("small", "소그룹") + summaryRow("district", "구역") +
+      summaryRow("role", "직분") + summaryRow("education", "다음세대");
     $("memberGroupSummary").innerHTML = summary ||
-      '<p class="member-browse-note" style="margin:16px 0 0">성도 정보에 소그룹·구역·직분·교육부를 고르면 항목마다 인원수가 여기에 나옵니다.</p>';
-    $("memberGroupSummary").querySelectorAll("[data-jump-mode]").forEach(function(c){
-      c.addEventListener("click", function(){
-        memberViewMode = c.dataset.jumpMode;
-        memberGroupFilter = c.dataset.jumpValue;
-        $("printMemberMode").value = memberViewMode;
-        renderMembers();
-      });
-    });
+      '<p class="member-browse-note" style="margin:16px 0 0">성도 정보에 소그룹·구역·직분·다음세대를 고르면 항목마다 인원수가 여기에 나옵니다.</p>';
+    bindMemberJumpChips();
     return;
   }
 
@@ -1331,8 +1354,8 @@ function renderMemberBrowseControls(){
   if(memberGroupFilter && !categories.some(function(cat){ return cat.name === memberGroupFilter; })){
     memberGroupFilter = "";
   }
-  var allLabels = { district:"모든 구역", small:"모든 소그룹", role:"모든 직분", education:"교육부 전체", status:"모든 상태" };
-  $("memberGroupSummary").innerHTML = '<div class="chips member-group-chips">' +
+  var allLabels = { district:"모든 구역", small:"모든 소그룹", role:"모든 직분", education:"다음세대 전체", total:"총인원" };
+  $("memberGroupSummary").innerHTML = memberTotalSummaryHtml() + '<div class="chips member-group-chips">' +
     '<button type="button" class="chip" data-member-group="" aria-pressed="' +
       (memberGroupFilter === "") + '">' + esc(allLabels[memberViewMode]) + ' · ' + total + '명</button>' +
     categories.map(function(cat){
@@ -1346,6 +1369,7 @@ function renderMemberBrowseControls(){
       renderMembers();
     });
   });
+  bindMemberJumpChips();
 }
 function sortedMembers(list){
   return list.slice().sort(function(a,b){
@@ -1404,7 +1428,7 @@ function memberCardHtml(m){
     var cardParts = memberGroupParts(m);
     if(cardParts.district) meta += '<div>구역 <b>' + esc(cardParts.district) + '</b></div>';
     if(cardParts.small) meta += '<div>소그룹 <b>' + esc(cardParts.small) + '</b></div>';
-    if(cardParts.education) meta += '<div>교육부 <b>' + esc(cardParts.education) + '</b></div>';
+    if(cardParts.education) meta += '<div>다음세대 <b>' + esc(cardParts.education) + '</b></div>';
     if(m.family) meta += '<div>가족관계 <b>' + familyHtml(m) + '</b></div>';
     if(m.address) meta += '<div>주소 <b>' + esc(m.address) + '</b></div>';
     if(m.joined) meta += '<div>등록일 <b>' + fmtDate(m.joined) + '</b></div>';
@@ -2442,12 +2466,12 @@ function openMemberForm(m){
       '<div class="hint">음력 생일이면 음력을 고르세요. 양력 날짜로 바꿔 보여 줍니다.</div></div></div>' +
     '<div class="field"><label for="fPhone">전화번호</label><input type="tel" id="fPhone" value="' + esc(m.phone) + '" placeholder="010-0000-0000" /></div>' +
     '<div class="field-row">' +
-      '<div class="field"><label for="fEducation">교육부</label><select id="fEducation">' +
+      '<div class="field"><label for="fEducation">다음세대</label><select id="fEducation">' +
         '<option value=""' + (groupParts.education ? "" : " selected") + '>해당 없음</option>' +
         options(EDUCATIONS, groupParts.education) + '</select>' +
       '<div class="hint">유아부·아동부·청소년부·청년부 중에서 고르세요.</div></div>' +
-      '<div class="field"><label>직분·교육부는 골라 누르세요</label>' +
-      '<div class="hint" style="margin-top:10px">위 직분 칸과 왼쪽 교육부 칸에서 선택하면 됩니다.</div></div>' +
+      '<div class="field"><label>직분·다음세대는 골라 누르세요</label>' +
+      '<div class="hint" style="margin-top:10px">위 직분 칸과 왼쪽 다음세대 칸에서 선택하면 됩니다.</div></div>' +
     '</div>' +
     '<div class="field-row">' +
       '<div class="field"><label for="fDistrict">구역</label><select id="fDistrict">' +
@@ -2806,7 +2830,7 @@ function openGuide(){
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘자료 보관’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
     guideStep(2, "성도 등록하기",
-      "‘교적’ 화면에서 ‘성도 등록하기’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 됩니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 교육부(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 전체·소그룹별·구역별·직분별·교육부별·상태별로 나눠 볼 수 있고 항목마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
+      "‘교적’ 화면에서 ‘성도 등록하기’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 됩니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 다음세대(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 전체·소그룹별·구역별·직분별·다음세대별·총인원으로 나눠 볼 수 있고 항목마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
       "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 헌금 종류에는 이자가 있고, ‘기타 (직접 넣기)’를 고르면 종류 이름을 직접 적을 수 있으며 적은 이름 그대로 통계와 기부금 영수증에 나옵니다. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
@@ -2846,7 +2870,7 @@ function openSettings(){
     '<div class="field"><label for="sPastor">담임목사 이름</label>' +
       '<input type="text" id="sPastor" value="' + esc((state.churchInfo||{}).pastor || "") + '" placeholder="담임목사 이름" autocomplete="off" /></div>' +
     '<button type="button" class="btn btn-primary btn-block" id="sSaveChurch">교회 정보 저장하기</button>' +
-    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. 한글·PDF·MD·DOC·엑셀 파일로 성도 명단을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net<br>아래 ‘성도 명단 파일로 가져오기’에 글 파일(.txt)·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면, 이 기기 안에서만 글자를 읽어 직분·소그룹·구역·교육부를 자동으로 분류해 등록합니다. 파일은 외부로 보내지 않습니다. 이미 등록된 분은 건너뜁니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나 앱 문의로 보내 주세요.</div>' +
+    '<div class="highlight-box"><b class="highlight-title">★ 성도가 많으시면 꼭 보세요</b>성도가 많으면 일일이 적지 마세요. 한글·PDF·MD·DOC·엑셀 파일로 성도 명단을 앱 문의로 보내 주시면 명단 가져오기 파일로 만들어 드립니다. 앱 문의) shs목사 · ttd0732@hanmail.net<br>아래 ‘성도 명단 파일로 가져오기’에 글 파일(.txt)·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면, 이 기기 안에서만 글자를 읽어 직분·소그룹·구역·다음세대를 자동으로 분류해 등록합니다. 파일은 외부로 보내지 않습니다. 이미 등록된 분은 건너뜁니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나 앱 문의로 보내 주세요.</div>' +
     '<h3 style="margin-top:30px;font-size:21px">백업</h3>' +
     '<p class="sheet-note">지금까지의 교적 ' + state.members.length + '명, 헌금 ' + state.offerings.length +
       '건을 파일 하나로 내려받습니다. 다른 기기에서 불러오면 그대로 이어서 쓸 수 있습니다.</p>' +
@@ -2858,7 +2882,7 @@ function openSettings(){
       '<button type="button" class="btn btn-block" id="sPasteImport">복사한 백업 붙여넣어 불러오기</button>' +
       '<button type="button" class="btn btn-block" id="sImportMembers">명단 가져오기 (합치기)</button>' +
       '<button type="button" class="btn btn-primary btn-block" id="sImportTextMembers">성도 명단 파일로 가져오기 (글·MD·CSV·DOCX·엑셀·PDF)</button>' +
-      '<p class="sheet-note" style="margin:2px 0 0">글·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면 자동으로 읽어 분류합니다. 파일은 이 기기 안에서만 처리하고 외부로 보내지 않습니다. 한 줄에 한 분씩 적힌 파일이면 됩니다. 예: 김영심 권사 1소그룹 010-0000-0000 · 아동부: 이름, 이름 · 이름,직분,소그룹,구역,교육부,전화,생년월일 표 형식도 됩니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나 앱 문의로 보내 주세요.</p>' +
+      '<p class="sheet-note" style="margin:2px 0 0">글·MD·CSV·DOCX·엑셀(XLSX)·PDF 파일을 바로 넣으면 자동으로 읽어 분류합니다. 파일은 이 기기 안에서만 처리하고 외부로 보내지 않습니다. 한 줄에 한 분씩 적힌 파일이면 됩니다. 예: 김영심 권사 1소그룹 010-0000-0000 · 아동부: 이름, 이름 · 이름,직분,소그룹,구역,다음세대,전화,생년월일 표 형식도 됩니다. 한글(HWP) 파일은 앱에서 바로 읽을 수 없으니 DOCX·엑셀·PDF로 바꿔 넣어 주시거나 앱 문의로 보내 주세요.</p>' +
       '<button type="button" class="btn btn-block" id="sRecoveryLink">복구 코드 연결하기 (비밀번호를 잊었을 때 자료 열기)</button>' +
       '<button type="button" class="btn btn-block" id="sGuide">처음 쓰는 법 다시 보기</button>' +
     '</div>' +
@@ -2964,7 +2988,7 @@ function applyBackup(d){
     "불러오기", function(){
       state.churchName = d.churchName || "";
       state.churchInfo = (d.churchInfo && typeof d.churchInfo === "object") ? d.churchInfo : {};
-      state.members = d.members.map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; if(m.role === "학생") m.role = "청소년"; return m; });
+      state.members = d.members.map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; return normalizeMemberRole(m); });
       state.offerings = d.offerings;
       state.attendance = Array.isArray(d.attendance) ? d.attendance : [];
       state.receipts = Array.isArray(d.receipts) ? d.receipts : [];
@@ -3021,7 +3045,8 @@ function applyMemberImport(d){
       var usedIds = {};
       state.members.forEach(function(m){ usedIds[m.id] = true; });
       toAdd.forEach(function(m){
-        var role = (m.role === "학생") ? "청소년" : String(m.role || "").trim();
+        normalizeMemberRole(m);
+        var role = String(m.role || "").trim();
         if(ROLES.indexOf(role) === -1) role = "성도";
         var status = String(m.status || "").trim();
         if(STATUSES.indexOf(status) === -1) status = "출석";
@@ -3065,7 +3090,7 @@ $("importMembersFile").addEventListener("change", function(){
 });
 
 
-/* 명단 글 파일 가져오기: 파일에 적힌 말을 읽어 직분·소그룹·구역·교육부를 자동으로 분류합니다 */
+/* 명단 글 파일 가져오기: 파일에 적힌 말을 읽어 직분·소그룹·구역·다음세대를 자동으로 분류합니다 */
 function importCleanWord(w){
   return String(w || "").replace(/^[\s#>*\-•·]+/, "").replace(/[\s,;|]+$/, "").trim();
 }
@@ -3081,18 +3106,17 @@ function importClassifyWord(word, out){
   if(EDUCATIONS.indexOf(w) !== -1){ out.education = w; return true; }
   var roleSyn = {"담임목사":"목사","부목사":"목사","협동목사":"목사","목사님":"목사","사모님":"사모",
     "전도사님":"전도사","장로님":"장로","권사님":"권사","집사님":"집사","안수집사님":"안수집사",
-    "학생":"청소년","아동":"어린이","유아":"어린이","유년":"어린이","초등학생":"어린이","중고등학생":"청소년"};
+    "학생":"성도","아동":"성도","유아":"성도","유년":"성도","초등학생":"성도","중고등학생":"성도","청소년":"성도","어린이":"성도"};
   if(roleSyn[w]){
     out.role = roleSyn[w];
     if(w === "유아" && !out.education) out.education = "유아부";
     if((w === "아동" || w === "유년" || w === "초등학생") && !out.education) out.education = "아동부";
-    if((w === "학생" || w === "중고등학생") && !out.education) out.education = "청소년부";
+    if((w === "학생" || w === "중고등학생" || w === "청소년") && !out.education) out.education = "청소년부";
+    if(w === "어린이" && !out.education) out.education = "아동부";
     return true;
   }
   if(ROLES.indexOf(w) !== -1){
     out.role = w;
-    if(w === "어린이" && !out.education) out.education = "아동부";
-    if(w === "청소년" && !out.education) out.education = "청소년부";
     if(w === "청년" && !out.education) out.education = "청년부";
     return true;
   }
@@ -3118,7 +3142,7 @@ function splitImportLine(line){
 function importHeaderField(h){
   var k = String(h || "").replace(/[\s()]/g, "");
   var map = {"이름":"name","성명":"name","교인명":"name","성도명":"name","직분":"role","직책":"role",
-    "소그룹":"small","구역":"district","교육부":"education","교육부서":"education","부서":"education",
+    "소그룹":"small","구역":"district","다음세대":"education","교육부":"education","교육부서":"education","부서":"education",
     "전화":"phone","전화번호":"phone","연락처":"phone","휴대폰":"phone","핸드폰":"phone",
     "생년월일":"birth","생일":"birth","주소":"address","상태":"status","등록일":"joined",
     "가족관계":"family","가족":"family","메모":"memo","비고":"memo","구분":"group","소속":"group"};
@@ -3131,9 +3155,10 @@ function finishImportMember(raw, context){
   var small = raw.small || context.small || "";
   var education = raw.education || context.education || "";
   var role = raw.role || context.role || "";
+  if(role === "학생" || role === "청소년"){ if(!education) education = "청소년부"; role = "성도"; }
+  else if(role === "어린이"){ if(!education) education = "아동부"; role = "성도"; }
   if(!role){
-    if(education === "유아부" || education === "아동부") role = "어린이";
-    else if(education === "청소년부") role = "청소년";
+    if(education === "유아부" || education === "아동부" || education === "청소년부") role = "성도";
     else if(education === "청년부") role = "청년";
     else role = "성도";
   }
@@ -3188,7 +3213,7 @@ function parseImportPersonLine(line, context){
 }
 function parseMemberText(text){
   var members = [], context = {}, header = null;
-  var titleWords = {"명단":1,"명세서":1,"보기":1,"목록":1,"성도":1,"교인":1,"전체":1,"교육부":1,"소그룹":1,"구역":1,"부서":1,"장년부":1};
+  var titleWords = {"명단":1,"명세서":1,"보기":1,"목록":1,"성도":1,"교인":1,"전체":1,"다음세대":1,"교육부":1,"소그룹":1,"구역":1,"부서":1,"장년부":1};
   function setContext(tmp){
     if(tmp.education && !tmp.small && !tmp.district){
       context = { education: tmp.education, role: tmp.role || "" };
@@ -3211,7 +3236,7 @@ function parseMemberText(text){
       var fields = delimited.map(importHeaderField);
       var mapped = fields.filter(Boolean).length;
       if(fields.indexOf("name") !== -1 && mapped >= 2){ header = fields; return; }
-      if(header && !/(이름|성명|직분|소그룹|구역|교육부|전화|생년월일)\s*[:：]/.test(work)){
+      if(header && !/(이름|성명|직분|소그룹|구역|다음세대|교육부|전화|생년월일)\s*[:：]/.test(work)){
         var rawH = {};
         header.forEach(function(field, idx){
           var value = (delimited[idx] || "").trim();
@@ -3230,7 +3255,7 @@ function parseMemberText(text){
         return;
       }
     }
-    if(/(이름|성명|직분|소그룹|구역|교육부|전화|생년월일)\s*[:：]/.test(work)){
+    if(/(이름|성명|직분|소그룹|구역|다음세대|교육부|전화|생년월일)\s*[:：]/.test(work)){
       var rawL = {};
       splitImportLine(work).forEach(function(segment){
         var seg = segment.split(/[:：]/);
@@ -3689,13 +3714,13 @@ function printMemberTable(list){
       "</td><td>" + esc(m.phone) + "</td><td>" + esc([memberGroupParts(m).district, memberGroupParts(m).small, memberGroupParts(m).education].filter(Boolean).join(" · ")) + "</td><td>" + esc(m.address) + "</td></tr>";
   }).join("");
   return "<table><thead><tr><th>번호</th><th>이름</th><th>직분</th><th>상태</th><th>생년월일</th>" +
-    "<th>전화번호</th><th>구역·소그룹·교육부</th><th>주소</th></tr></thead><tbody>" + rows + "</tbody></table>";
+    "<th>전화번호</th><th>구역·소그룹·다음세대</th><th>주소</th></tr></thead><tbody>" + rows + "</tbody></table>";
 }
 function printMembers(){
   var list = sortedMembers(state.members);
   if(!list.length){ toast("등록된 성도가 없습니다. 먼저 성도를 등록해 주세요."); return; }
   var mode = $("printMemberMode").value || "all";
-  var modeLabels = { all:"전체 명단", small:"소그룹별", district:"구역별", role:"직분별", education:"교육부별", status:"상태별" };
+  var modeLabels = { all:"전체 명단", small:"소그룹별", district:"구역별", role:"직분별", education:"다음세대별", total:"총인원" };
   var body = "", sub = fmtDate(todayStr()) + " 기준 · 전체 " + list.length + "명 모두";
   if(mode === "all"){
     body = printMemberTable(list);
