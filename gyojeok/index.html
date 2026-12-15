@@ -3968,11 +3968,21 @@ function printMembers(){
   if(!list.length){ toast("등록된 성도가 없습니다. 먼저 성도를 등록해 주세요."); return; }
   var mode = ["all","small","district","role","education"].indexOf(printMemberMode) !== -1 ? printMemberMode : "all";
   var modeLabels = { all:"전체 명단", small:"소그룹별", district:"구역별", role:"직분별", education:"다음세대별" };
-  var body = "", sub = fmtDate(todayStr()) + " 기준 · 전체 " + list.length + "명 모두";
+  /* 다음세대별 인쇄에는 다음세대만 나옵니다. 다음세대가 아닌 분(다음세대 없음)은 뺍니다. */
+  var printList = mode === "education"
+    ? list.filter(function(m){ return !!memberEducation(m); })
+    : list;
+  if(mode === "education" && !printList.length){
+    toast("다음세대 성도가 없습니다.");
+    return;
+  }
+  var body = "", sub = fmtDate(todayStr()) + " 기준 · " +
+    (mode === "education" ? "다음세대 " + printList.length + "명" : "전체 " + list.length + "명 모두");
   if(mode === "all"){
     body = printMemberTable(list);
   }else{
-    var categories = memberCategories(list, mode);
+    var categories = memberCategories(printList, mode)
+      .filter(function(cat){ return cat.name !== "다음세대 없음"; });
     sub += " · " + modeLabels[mode] + " " + categories.length + "개 항목";
     body = categories.map(function(cat){
       return '<section class="p-group"><h2>' + esc(cat.name) +
