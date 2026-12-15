@@ -275,8 +275,55 @@
   .member-print-bar{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line-soft)}
   .member-print-bar label{font-weight:900;white-space:nowrap}
   .member-print-bar select{width:auto;min-width:170px;border-radius:999px}
-  .print-mode-chips{flex:1;min-width:220px}
-  .print-mode-chips .chip{min-height:52px;font-size:16px}
+  .member-select-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;
+    align-items:center;margin-top:14px}
+  .member-select-row label{font-weight:900;white-space:nowrap;font-size:17px}
+  .member-select-row select{width:100%;min-width:0}
+  .member-total-line{margin-top:16px;padding:15px 18px;border:1px solid var(--line-soft);
+    border-radius:18px;background:rgba(250,246,236,.85);font-size:17px;font-weight:800;
+    text-align:center;line-height:1.6;overflow-wrap:anywhere}
+  .member-print-bar select{flex:1;min-width:200px}
+  /* 성도 헌금 내역·심방 기록 화면 정리: 칸이 밀리거나 글씨가 꺾이지 않게 */
+  .sheet{overflow-x:hidden}
+  .sheet .card:hover{transform:none}
+  .person-year-row{display:flex;justify-content:space-between;align-items:center;
+    gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+  .person-year-row label{display:flex;align-items:center;gap:10px;font-weight:800}
+  .person-year-row select{width:auto;min-width:132px;min-height:54px;padding:8px 12px}
+  .person-total-box{text-align:center;background:#F2F5FB;border:2px solid #C7CEDA;
+    border-radius:16px;padding:16px;margin:10px 0 16px}
+  .person-total-box .t-label{font-weight:800;color:#2F5FE8}
+  .person-total-box .t-value{font-size:34px;font-weight:900;line-height:1.25;white-space:nowrap}
+  .person-type-box{border:1px solid #E5E8EB;border-radius:16px;padding:15px 16px;
+    margin-bottom:12px;background:#FFFFFF}
+  .person-type-head{display:flex;justify-content:space-between;align-items:baseline;
+    gap:6px 12px;flex-wrap:wrap}
+  .person-type-head b{font-size:18px}
+  .person-type-head .cnt{color:var(--ink-soft);font-size:14.5px;white-space:nowrap}
+  .person-type-head .sub{font-size:18px;color:#2F5FE8;white-space:nowrap}
+  .sheet .offer-list{border:0;box-shadow:none;border-radius:0;padding:0 2px;margin-top:6px}
+  .sheet .offer-row{flex-wrap:nowrap;padding:13px 0}
+  .sheet .offer-main{min-width:0;overflow-wrap:anywhere}
+  .sheet .offer-amt{flex:none;text-align:right}
+  .person-total-dark{text-align:center;background:#2E2118;color:#FAF3E3;border-radius:16px;
+    padding:16px;margin-top:4px}
+  .person-total-dark .t-value{font-size:30px;font-weight:900;line-height:1.3;white-space:nowrap}
+  .sheet .visit-record{margin-bottom:12px;padding:16px 18px}
+  .visit-record .v-head{font-size:17.5px;line-height:1.55;overflow-wrap:anywhere}
+  .visit-record .v-body{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+  .visit-record .member-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .visit-record .member-actions .btn{min-width:0;width:100%}
+  .sheet .field textarea{min-height:96px}
+  @media(max-width:560px){
+    .sheet{padding:28px 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .member-select-row{grid-template-columns:minmax(0,1fr);gap:7px}
+    .member-print-bar select{flex:1 1 100%;min-width:0}
+    .sheet .date-pair{grid-template-columns:minmax(0,1fr)}
+    .sheet-actions{display:grid;grid-template-columns:1fr 1fr}
+    .sheet-actions .btn{min-width:0;padding:14px 10px}
+    .person-total-box .t-value{font-size:29px}
+    .person-total-dark .t-value{font-size:26px}
+  }
   .member-group-section{margin-top:34px}
   .member-group-section:first-child{margin-top:8px}
   .member-group-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
@@ -658,10 +705,19 @@
     </div>
     <div class="member-browse">
       <div class="member-browse-head">
-        <b>명단 나눠 보기</b>
-        <span>성도가 100명이면 100명 모두 나옵니다. 끊어서 보여 주지 않습니다.</span>
+        <b>명단 항목 선택</b>
+        <span>항목을 고르면 그 명단만 나옵니다. 성도가 100명이면 100명 모두 나옵니다.</span>
       </div>
-      <div class="chips" id="memberViewChips" aria-label="교적 명단 나눠 보기"></div>
+      <div class="member-select-row">
+        <label for="memberViewSelect">보기 항목</label>
+        <select id="memberViewSelect" aria-label="교적 명단 보기 항목 고르기">
+          <option value="all">전체 명단</option>
+          <option value="small">소그룹</option>
+          <option value="role">직분</option>
+          <option value="education">다음세대</option>
+          <option value="total">총인원</option>
+        </select>
+      </div>
       <div class="toolbar" style="margin:12px 0 0">
         <label for="memberJoinedYear" style="font-weight:700">등록한 해로 보기</label>
         <select id="memberJoinedYear" aria-label="등록한 해로 걸러 보기"><option value="">모든 해</option></select>
@@ -669,14 +725,14 @@
       </div>
       <div id="memberGroupSummary"></div>
       <div class="toolbar member-print-bar">
-        <label id="printMemberModeLabel">인쇄 나눠 하기</label>
-        <div class="chips print-mode-chips" id="printMemberModes" role="group" aria-labelledby="printMemberModeLabel">
-          <button type="button" class="chip" data-print-mode="all" aria-pressed="true">전체 명단</button>
-          <button type="button" class="chip" data-print-mode="small" aria-pressed="false">소그룹별</button>
-          <button type="button" class="chip" data-print-mode="district" aria-pressed="false">구역별</button>
-          <button type="button" class="chip" data-print-mode="role" aria-pressed="false">직분별</button>
-          <button type="button" class="chip" data-print-mode="education" aria-pressed="false">다음세대별</button>
-        </div>
+        <label for="printMemberModeSelect">인쇄 나눠 하기</label>
+        <select id="printMemberModeSelect" aria-label="교적 인쇄 항목 고르기">
+          <option value="all">전체 명단</option>
+          <option value="small">소그룹별</option>
+          <option value="district">구역별</option>
+          <option value="role">직분별</option>
+          <option value="education">다음세대별</option>
+        </select>
         <button class="btn" id="printMembersBtn" type="button">교적 명단 인쇄</button>
       </div>
     </div>
@@ -1280,11 +1336,10 @@ function statCard(label, value){
 
 /* ================= 교적 ================= */
 var MEMBER_VIEW_MODES = [
-  { key:"all", label:"전체" },
-  { key:"small", label:"소그룹별" },
-  { key:"district", label:"구역별" },
-  { key:"role", label:"직분별" },
-  { key:"education", label:"다음세대별" },
+  { key:"all", label:"전체 명단" },
+  { key:"small", label:"소그룹" },
+  { key:"role", label:"직분" },
+  { key:"education", label:"다음세대" },
   { key:"total", label:"총인원" }
 ];
 function memberEducation(m){
@@ -1384,98 +1439,66 @@ function memberCategories(list, mode){
 function memberTotalSummaryHtml(){
   var next = state.members.filter(function(m){ return !!memberEducation(m); }).length;
   var officers = state.members.length - next;
-  return '<div class="member-summary-row"><span>총인원</span><div class="chips">' +
-    '<button type="button" class="chip" data-jump-mode="total" data-jump-value="직분자" aria-pressed="false">직분자 · ' + officers + '명</button>' +
-    '<span style="align-self:center;font-weight:800">+</span>' +
-    '<button type="button" class="chip" data-jump-mode="total" data-jump-value="다음세대" aria-pressed="false">다음세대 · ' + next + '명</button>' +
-    '<span style="align-self:center;font-weight:800">= 총인원 ' + state.members.length + '명</span>' +
-    '</div></div>';
+  return '<div class="member-total-line">직분자 ' + officers + '명 + 다음세대 ' + next +
+    '명 = 총인원 ' + state.members.length + '명</div>';
 }
 function setPrintMemberMode(mode){
   printMemberMode = ["all","small","district","role","education"].indexOf(mode) !== -1 ? mode : "all";
-  var box = $("printMemberModes");
-  if(!box) return;
-  box.querySelectorAll("[data-print-mode]").forEach(function(b){
-    b.setAttribute("aria-pressed", String(b.dataset.printMode === printMemberMode));
-  });
+  var sel = $("printMemberModeSelect");
+  if(sel && sel.value !== printMemberMode) sel.value = printMemberMode;
 }
 function bindPrintMemberModes(){
-  var box = $("printMemberModes");
-  if(!box || box.dataset.bound) return;
-  box.dataset.bound = "1";
-  box.querySelectorAll("[data-print-mode]").forEach(function(b){
-    b.addEventListener("click", function(){ setPrintMemberMode(b.dataset.printMode); });
-  });
+  var sel = $("printMemberModeSelect");
+  if(!sel || sel.dataset.bound) return;
+  sel.dataset.bound = "1";
+  sel.addEventListener("change", function(){ setPrintMemberMode(sel.value); });
   setPrintMemberMode(printMemberMode);
-}
-function bindMemberJumpChips(){
-  $("memberGroupSummary").querySelectorAll("[data-jump-mode]").forEach(function(c){
-    c.addEventListener("click", function(){
-      memberViewMode = c.dataset.jumpMode;
-      memberGroupFilter = c.dataset.jumpValue;
-      setPrintMemberMode(memberViewMode);
-      renderMembers();
-    });
-  });
 }
 function renderMemberBrowseControls(){
   var total = state.members.length;
-  $("memberViewChips").innerHTML = MEMBER_VIEW_MODES.map(function(mode){
-    var label = mode.key === "all" ? "전체 " + total + "명" : mode.label;
-    return '<button type="button" class="chip" data-member-view="' + mode.key +
-      '" aria-pressed="' + (memberViewMode === mode.key) + '">' + esc(label) + '</button>';
-  }).join("");
-  $("memberViewChips").querySelectorAll("[data-member-view]").forEach(function(c){
-    c.addEventListener("click", function(){
-      memberViewMode = c.dataset.memberView;
-      memberGroupFilter = "";
-      setPrintMemberMode(memberViewMode);
-      renderMembers();
-    });
-  });
-
+  var sel = $("memberViewSelect");
+  if(sel){
+    if(sel.value !== memberViewMode) sel.value = memberViewMode;
+    if(!sel.dataset.bound){
+      sel.dataset.bound = "1";
+      sel.addEventListener("change", function(){
+        memberViewMode = sel.value;
+        memberGroupFilter = "";
+        setPrintMemberMode(memberViewMode);
+        renderMembers();
+      });
+    }
+  }
   if(memberViewMode === "all"){
     memberGroupFilter = "";
-    function summaryRow(mode, label){
-      var cats = memberCategories(state.members, mode).filter(function(cat){
-        return !/ 없음$/.test(cat.name);
-      });
-      if(!cats.length) return "";
-      return '<div class="member-summary-row"><span>' + esc(label) + '</span><div class="chips">' +
-        cats.map(function(cat){
-          return '<button type="button" class="chip" data-jump-mode="' + mode +
-            '" data-jump-value="' + esc(cat.name) + '" aria-pressed="false">' +
-            esc(cat.name) + ' · ' + cat.members.length + '명</button>';
-        }).join("") + '</div></div>';
-    }
-    var summary = summaryRow("small", "소그룹") + summaryRow("role", "직분") +
-      summaryRow("education", "다음세대") + memberTotalSummaryHtml();
-    $("memberGroupSummary").innerHTML = summary ||
-      '<p class="member-browse-note" style="margin:16px 0 0">성도 정보에 소그룹·구역·직분·다음세대를 고르면 항목마다 인원수가 여기에 나옵니다.</p>';
-    bindMemberJumpChips();
+    $("memberGroupSummary").innerHTML = memberTotalSummaryHtml();
     return;
   }
-
   var categories = memberCategories(state.members, memberViewMode);
   if(memberGroupFilter && !categories.some(function(cat){ return cat.name === memberGroupFilter; })){
     memberGroupFilter = "";
   }
-  var allLabels = { district:"모든 구역", small:"모든 소그룹", role:"모든 직분", education:"다음세대 전체", status:"모든 상태", total:"총인원" };
-  $("memberGroupSummary").innerHTML = '<div class="chips member-group-chips">' +
-    '<button type="button" class="chip" data-member-group="" aria-pressed="' +
-      (memberGroupFilter === "") + '">' + esc(allLabels[memberViewMode]) + ' · ' + total + '명</button>' +
-    categories.map(function(cat){
-      return '<button type="button" class="chip" data-member-group="' + esc(cat.name) +
-        '" aria-pressed="' + (memberGroupFilter === cat.name) + '">' +
-        esc(cat.name) + ' · ' + cat.members.length + '명</button>';
-    }).join("") + '</div>' + memberTotalSummaryHtml();
-  $("memberGroupSummary").querySelectorAll("[data-member-group]").forEach(function(c){
-    c.addEventListener("click", function(){
-      memberGroupFilter = c.dataset.memberGroup;
-      renderMembers();
-    });
+  var pickLabels = { small:"소그룹 고르기", role:"직분 고르기",
+    education:"다음세대 고르기", total:"총인원 고르기" };
+  var allLabels = { small:"모든 소그룹", role:"모든 직분",
+    education:"다음세대 전체", total:"총인원 전체" };
+  $("memberGroupSummary").innerHTML =
+    '<div class="member-select-row"><label for="memberGroupSelect">' +
+      esc(pickLabels[memberViewMode] || "항목 고르기") + '</label>' +
+      '<select id="memberGroupSelect" aria-label="' + esc(pickLabels[memberViewMode] || "항목 고르기") + '">' +
+      '<option value=""' + (memberGroupFilter === "" ? " selected" : "") + '>' +
+        esc(allLabels[memberViewMode] || "전체") + ' · ' + total + '명</option>' +
+      categories.map(function(cat){
+        return '<option value="' + esc(cat.name) + '"' +
+          (memberGroupFilter === cat.name ? " selected" : "") + '>' +
+          esc(cat.name) + ' · ' + cat.members.length + '명</option>';
+      }).join("") + '</select></div>' +
+    (memberViewMode === "total" ? memberTotalSummaryHtml() : "");
+  var groupSel = $("memberGroupSelect");
+  if(groupSel) groupSel.addEventListener("change", function(){
+    memberGroupFilter = groupSel.value;
+    renderMembers();
   });
-  bindMemberJumpChips();
 }
 function sortedMembers(list){
   return list.slice().sort(function(a,b){
@@ -2433,27 +2456,27 @@ function openPersonOfferings(p, y){
         (o.memo ? '<div class="memo">' + esc(o.memo) + '</div>' : '') +
         '</div><span class="offer-amt">' + won(o.amount) + '</span></div>';
     }).join("") : '<div class="empty" style="padding:10px 4px">내역 없음</div>';
-    return '<div style="border:1px solid #E5E8EB;border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#FFFFFF">' +
-      '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">' +
-      '<b style="font-size:18px">' + esc(t) + ' 내역</b>' +
-      '<span style="color:var(--ink-soft);font-size:14px">' + rows.length + '건</span>' +
-      '<b style="font-size:18px;color:#2F5FE8">' + esc(t) + ' 합계 ' + won(sub) + '</b></div>' +
-      '<div class="offer-list" style="margin-top:8px">' + body + '</div></div>';
+    return '<div class="person-type-box">' +
+      '<div class="person-type-head">' +
+      '<b>' + esc(t) + ' 내역</b>' +
+      '<span class="cnt">' + rows.length + '건</span>' +
+      '<b class="sub">' + esc(t) + ' 합계 ' + won(sub) + '</b></div>' +
+      '<div class="offer-list">' + body + '</div></div>';
   }).join("");
   var yearOpts = yearList.map(function(yy){
     return '<option value="' + yy + '"' + (yy === y ? " selected" : "") + '>' + yy + '년</option>';
   }).join("");
   openSheet('<h3>' + esc(p.name) + (p.role ? ' ' + esc(p.role) : '') + '님 헌금 내역</h3>' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 4px">' +
-    '<label style="font-weight:800">해 고르기 <select id="personYear" style="font:inherit;font-weight:800;padding:8px 10px;border:1px solid #D6DBE3;border-radius:10px;background:#fff">' + yearOpts + '</select></label>' +
-    '<span style="color:var(--ink-soft)">' + y + '년 · ' + list.length + '건</span></div>' +
-    '<div style="text-align:center;background:#F2F5FB;border:2px solid #C7CEDA;border-radius:16px;padding:16px;margin:10px 0 16px">' +
-    '<div style="font-weight:800;color:#2F5FE8">' + y + '년 한 해 동안 낸 헌금 모두 합쳐</div>' +
-    '<div style="font-size:34px;font-weight:900;line-height:1.25">' + won(total) + '</div></div>' +
+    '<div class="person-year-row">' +
+    '<label for="personYear">해 고르기 <select id="personYear">' + yearOpts + '</select></label>' +
+    '<span style="color:var(--ink-soft);white-space:nowrap">' + y + '년 · ' + list.length + '건</span></div>' +
+    '<div class="person-total-box">' +
+    '<div class="t-label">' + y + '년 한 해 동안 낸 헌금 모두 합쳐</div>' +
+    '<div class="t-value">' + won(total) + '</div></div>' +
     sections +
-    '<div style="text-align:center;background:#2E2118;color:#FAF3E3;border-radius:16px;padding:16px;margin-top:4px">' +
+    '<div class="person-total-dark">' +
     '<div style="font-weight:800">' + esc(p.name) + '님 ' + y + '년 헌금 모두 합쳐</div>' +
-    '<div style="font-size:30px;font-weight:900;line-height:1.3">' + won(total) + '</div></div>' +
+    '<div class="t-value">' + won(total) + '</div></div>' +
     '<div class="sheet-actions"><button type="button" class="btn btn-primary" id="personClose">닫기</button></div>');
   $("personYear").addEventListener("change", function(){ openPersonOfferings(p, +this.value); });
   $("personClose").addEventListener("click", closeSheet);
@@ -2844,12 +2867,12 @@ function openVisits(m, editing){
   var v = editing || { date: todayStr(), type: "가정심방", content: "", prayer: "", next: "" };
   var list = sortedVisits(m);
   var listHtml = list.length ? list.map(function(x){
-    return '<div class="card" style="margin-bottom:10px;padding:14px 16px">' +
-      '<div><b>' + fmtDate(x.date) + '</b> · ' + esc(x.type) + '</div>' +
-      (x.content ? '<div style="margin-top:6px;white-space:pre-wrap">' + esc(x.content) + '</div>' : '') +
-      (x.prayer ? '<div style="margin-top:6px">기도제목: ' + esc(x.prayer) + '</div>' : '') +
-      (x.next ? '<div style="margin-top:6px">다음 심방 예정: <b>' + fmtDate(x.next) + '</b></div>' : '') +
-      '<div class="member-actions" style="margin-top:10px">' +
+    return '<div class="card visit-record">' +
+      '<div class="v-head"><b>' + fmtDate(x.date) + '</b> · ' + esc(x.type) + '</div>' +
+      (x.content ? '<div class="v-body">' + esc(x.content) + '</div>' : '') +
+      (x.prayer ? '<div class="v-body">기도제목: ' + esc(x.prayer) + '</div>' : '') +
+      (x.next ? '<div class="v-body">다음 심방 예정: <b>' + fmtDate(x.next) + '</b></div>' : '') +
+      '<div class="member-actions">' +
       '<button type="button" class="btn btn-edit" data-edit-visit="' + x.id + '">수정</button>' +
       '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-del-visit="' + x.id + '">삭제</button>' +
       '</div></div>';
@@ -2857,7 +2880,7 @@ function openVisits(m, editing){
   openSheet(
     '<h3>' + esc(m.name) + ' 성도 심방기록 (' + list.length + '회)</h3>' +
     listHtml +
-    '<h3 style="margin-top:18px">' + (editing ? "심방기록 고치기" : "새 심방기록 적기") + '</h3>' +
+    '<h3 id="visitFormTitle" style="margin-top:22px">' + (editing ? "심방기록 고치기" : "새 심방기록 적기") + '</h3>' +
     '<form id="visitForm">' +
     dateFieldHtml("vDate", "심방 날짜", v.date, false, false) +
     '<div class="field"><label for="vType">심방 종류</label><select id="vType">' + options(VISIT_TYPES, v.type) + '</select></div>' +
@@ -2871,6 +2894,10 @@ function openVisits(m, editing){
       '<button type="button" class="btn btn-primary" id="vfSave">' + (editing ? "저장하기" : "기록하기") + '</button>' +
     '</div></form>');
   bindDatePair("vDate", false); bindDatePair("vNext", false);
+  if(editing) setTimeout(function(){
+    var t = $("visitFormTitle");
+    if(t) t.scrollIntoView({ behavior:"smooth", block:"start" });
+  }, 80);
   $("vfClose").addEventListener("click", closeSheet);
   function saveVisit(){
     try{
@@ -3048,7 +3075,7 @@ function openGuide(){
     guideStep(1, "교회 이름 정하기",
       "오른쪽 위 ‘자료 보관’에서 우리 교회 이름을 적어 주세요. 인쇄물에도 그 이름이 나옵니다.") +
     guideStep(2, "성도 등록하기",
-      "‘교적’ 화면에서 ‘성도 등록하기’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 됩니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 다음세대(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 전체·소그룹별·구역별·직분별·다음세대별·총인원으로 나눠 볼 수 있고 항목마다 인원수도 나옵니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
+      "‘교적’ 화면에서 ‘성도 등록하기’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 됩니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 다음세대(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단에서 보기 항목(전체 명단·소그룹·직분·다음세대·총인원)을 골라 그 명단만 볼 수 있고, 인쇄도 전체 명단·소그룹별·구역별·직분별·다음세대별 항목에서 골라 할 수 있습니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
       "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 헌금 종류에는 이자가 있고, ‘기타 (직접 넣기)’를 고르면 종류 이름을 직접 적을 수 있으며 적은 이름 그대로 통계와 기부금 영수증에 나옵니다. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
