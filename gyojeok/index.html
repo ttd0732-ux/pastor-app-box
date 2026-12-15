@@ -144,7 +144,9 @@
   .badge-전출{background:var(--gray-bg);color:#7A6F5C}
   .badge-type{background:var(--gray-bg);color:var(--ink-soft)}
   .badge-attend{background:#C62828;color:#fff;border:1px solid #B71C1C}
-  .badge-receipt{background:#E3F2E7;color:#1E6B3A;border:1px solid #9CC7AA}
+  .badge-receipt{background:#1E7A3A;color:#fff;border:2px solid #145C2B;font-size:14px;padding:5px 14px;box-shadow:0 2px 8px rgba(30,122,58,.35)}
+  tr.receipt-issued-row td{background:#EAF6ED}
+  tr.receipt-issued-row td:first-child{box-shadow:inset 5px 0 0 #1E7A3A}
   .receipt-year-block{border:1px solid var(--line,#E7DCC8);border-radius:18px;padding:14px 16px;margin:14px 0;background:rgba(255,255,255,.55)}
   .receipt-year-block .stats-subhead{margin-top:0}
   .card{background:var(--paper);border:1px solid var(--line-soft);border-radius:26px;
@@ -633,9 +635,9 @@
     </div>
     <div id="offeringList"></div>
     <div id="offerFilterSummary" class="card" style="margin-top:16px;text-align:center;font-size:17px"></div>
-    <div class="card" style="margin-top:16px">
-      <h3>기부금 영수증 발급 기록</h3>
-      <p class="sec-note" style="margin-bottom:8px">저장한 영수증이 해마다 남습니다. 같은 분 같은 해 영수증은 최종본 하나만 남고, ‘수정하기’와 다시 열어 인쇄하기를 할 수 있습니다. 주민등록번호는 저장하지 않습니다.</p>
+    <div class="card" id="receiptApplicants" style="margin-top:16px;border:2px solid #1E7A3A">
+      <h3>기부금 신청한 사람 목록</h3>
+      <p class="sec-note" style="margin-bottom:8px">기부금 영수증을 신청해 저장한 분만 해마다 따로 나옵니다. 같은 분 같은 해는 최종본 하나만 남고, 금액이 바뀌면 최종 금액으로 보입니다. 이 목록에서 바로 ‘수정하기’와 ‘인쇄하기’를 할 수 있습니다. 주민등록번호는 저장하지 않습니다.</p>
       <div class="toolbar" style="margin:0 0 12px"><button class="btn btn-primary" id="newReceiptBtn" type="button">기부금 영수증 끊기</button></div>
       <div id="receiptHistory"></div>
     </div>
@@ -1670,7 +1672,7 @@ function renderReceiptHistory(){
       String(b.serial || "").localeCompare(String(a.serial || ""));
   });
   if(!list.length){
-    $("receiptHistory").innerHTML = '<div class="empty">아직 저장된 기부금 영수증이 없습니다.<br>위 ‘기부금 영수증 끊기’ 버튼을 누르고 저장하면 여기에 해마다 남습니다.</div>';
+    $("receiptHistory").innerHTML = '<div class="empty">아직 기부금 신청한 사람이 없습니다.<br>위 ‘기부금 영수증 끊기’ 버튼을 누르고 저장하면 신청한 사람 목록에 해마다 남습니다.</div>';
     return;
   }
   var years = [];
@@ -1681,7 +1683,7 @@ function renderReceiptHistory(){
     var people = {};
     rows.forEach(function(r){ people[r.memberId || ("name:" + (r.name || "무명"))] = true; });
     return '<div class="receipt-year-block"><h4 class="stats-subhead">' + year + '년 항목 · ' + Object.keys(people).length + '명 · 모두 합쳐 ' + won(total) + '</h4>' +
-      '<table class="plain"><thead><tr><th>번호</th><th>끊어 준 분</th><th class="num">금액</th><th>발급일</th><th>일련번호</th><th>영수증</th></tr></thead><tbody>' +
+      '<table class="plain"><thead><tr><th>번호</th><th>신청한 분</th><th class="num">최종 금액</th><th>발급일</th><th>일련번호</th><th>수정 · 인쇄</th></tr></thead><tbody>' +
       rows.map(function(r, i){
         return '<tr><td><b>' + (i + 1) + '번</b></td><td><b>' + esc(r.name || "무명") + '</b>' +
           (r.role ? ' <span class="badge badge-role">' + esc(r.role) + '</span>' : '') +
@@ -1691,11 +1693,11 @@ function renderReceiptHistory(){
           '<td>' + fmtDate(r.issuedAt) + '</td>' +
           '<td>' + esc(r.serial || "") + '</td>' +
           '<td><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm btn-primary" data-receipt-edit="' + esc(r.id || "") + '">수정하기</button>' +
-          '<button type="button" class="btn btn-sm" data-receipt-view="' + esc(r.id || "") + '">영수증 다시 보기</button></div></td></tr>';
+          '<button type="button" class="btn btn-sm" data-receipt-print="' + esc(r.id || "") + '">🖨 인쇄하기</button></div></td></tr>';
       }).join("") + '</tbody></table></div>';
   }).join("");
-  $("receiptHistory").querySelectorAll("[data-receipt-view]").forEach(function(b){
-    b.addEventListener("click", function(){ openSavedReceipt(b.dataset.receiptView); });
+  $("receiptHistory").querySelectorAll("[data-receipt-print]").forEach(function(b){
+    b.addEventListener("click", function(){ openSavedReceipt(b.dataset.receiptPrint); });
   });
   $("receiptHistory").querySelectorAll("[data-receipt-edit]").forEach(function(b){
     b.addEventListener("click", function(){ openEditSavedReceipt(b.dataset.receiptEdit); });
@@ -1843,7 +1845,7 @@ function renderStats(){
 
     '<div class="card stats-card"><span class="stats-eyebrow">성도별 헌금</span>' +
       '<h3>' + y + '년 교인·성도 헌금 현황</h3>' +
-      '<p class="sec-note">성도 전원의 이름·횟수·한 해 합계가 한눈에 다 나옵니다. 이름을 누르면 그 성도님이 낸 헌금이 종류마다 나오고, 연말에는 성도마다 ‘기부금 영수증’ 버튼으로 영수증을 끊을 수 있습니다.</p>' +
+      '<p class="sec-note">성도 전원의 이름·횟수·한 해 합계가 한눈에 다 나옵니다. 이름을 누르면 그 성도님이 낸 헌금이 종류마다 나오고, 연말에는 성도마다 ‘기부금 영수증’ 버튼으로 영수증을 끊을 수 있습니다. 영수증을 저장한 분은 이름 옆에 초록색 ‘✓ 영수증 끊어 줌’ 표시가 나오고, 저장하지 않은 분은 표시가 없습니다.</p>' +
       '<div id="personStats"></div></div>' +
 
     '<div class="card stats-card stats-att-red"><span class="stats-eyebrow">주일 출석</span>' +
@@ -1883,8 +1885,10 @@ function renderPersonList(){
   var people = personCache;
   var peopleTotal = people.reduce(function(sum,p){ return sum + p.total; }, 0);
   var peopleCount = people.reduce(function(sum,p){ return sum + p.count; }, 0);
+  var issuedCount = people.filter(function(p){ return receiptsForPerson(p, statsYear).length; }).length;
   $("personStats").innerHTML =
-    '<p class="sec-note" style="margin-bottom:8px">' + statsYear + '년 성도 ' + people.length + '명 전원 · 모두 합쳐 <b>' + won(peopleTotal) + '</b> (' + peopleCount + '회)</p>' +
+    '<p class="sec-note" style="margin-bottom:8px">' + statsYear + '년 성도 ' + people.length + '명 전원 · 모두 합쳐 <b>' + won(peopleTotal) + '</b> (' + peopleCount + '회)<br>' +
+    '<b style="color:#145C2B">✓ 영수증 끊어 준 분 ' + issuedCount + '명</b> · 아직 안 끊어 준 분 ' + (people.length - issuedCount) + '명</p>' +
     (people.length ?
     '<table class="plain"><thead><tr><th>이름</th><th class="num">횟수</th>' +
     '<th class="num">한 해 합계</th><th></th></tr></thead><tbody>' +
@@ -1892,13 +1896,13 @@ function renderPersonList(){
       var idx = personCache.indexOf(p);
       var issued = receiptsForPerson(p, statsYear);
       var issuedBadge = issued.length ?
-        ' <span class="badge badge-receipt">영수증 끊어 줌 · ' + fmtDateShort(issued[0].issuedAt) + '</span>' : '';
-      return '<tr><td><button type="button" data-person="' + idx + '" style="background:none;border:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + esc(p.name) + '</button>' +
+        ' <span class="badge badge-receipt">✓ 영수증 끊어 줌 · ' + fmtDateShort(issued[0].issuedAt) + ' · 최종 ' + won(issued[0].amount) + '</span>' : '';
+      return '<tr' + (issued.length ? ' class="receipt-issued-row"' : '') + '><td><button type="button" data-person="' + idx + '" style="background:none;border:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + esc(p.name) + '</button>' +
         (p.role ? ' <span class="badge badge-role">' + esc(p.role) + '</span>' : '') + issuedBadge + '</td>' +
         '<td class="num">' + p.count + '회</td>' +
         '<td class="num"><b>' + won(p.total) + '</b></td>' +
         '<td class="num"><button type="button" class="btn btn-sm" data-person="' + idx + '">내역 보기</button> ' +
-        (p.name === "무명" && !p.memberId ? '' : '<button type="button" class="btn btn-sm" data-cert="' + idx + '">기부금 영수증</button>') + '</td></tr>';
+        (p.name === "무명" && !p.memberId ? '' : '<button type="button" class="btn btn-sm" data-cert="' + idx + '">' + (issued.length ? '영수증 다시 보기·수정' : '기부금 영수증') + '</button>') + '</td></tr>';
     }).join("") +
     '<tr style="border-top:2px solid var(--line)"><td><b>합계 · ' + people.length + '명</b></td>' +
     '<td class="num"><b>' + peopleCount + '회</b></td><td class="num"><b>' + won(peopleTotal) + '</b></td><td></td></tr>' +
@@ -3336,7 +3340,7 @@ function openDonationReceipt(person, year, idx){
       '<input type="text" id="rcptAddr" value="' + esc(member ? (member.address || "") : "") + '" placeholder="기부자 주소" autocomplete="off" /></div>' +
     (alreadyIssued.length ?
       '<div class="warn-box"><b>이미 끊어 준 영수증이 있습니다.</b> ' + esc(person.name) + '님 ' + year + '년 영수증을 ' +
-      fmtDate(alreadyIssued[0].issuedAt) + '에 끊어 줬습니다(일련번호 ' + esc(alreadyIssued[0].serial || "") + '). 다시 저장하면 새 영수증을 또 만들지 않고, 마지막 내용으로 바꿔 최종본 하나만 남습니다. 저장된 영수증은 헌금 기록 아래 ‘기부금 영수증 발급 기록’에서 다시 열어 인쇄할 수 있습니다.</div>' : '') +
+      fmtDate(alreadyIssued[0].issuedAt) + '에 끊어 줬습니다(일련번호 ' + esc(alreadyIssued[0].serial || "") + '). 다시 저장하면 새 영수증을 또 만들지 않고, 마지막 내용으로 바꿔 최종본 하나만 남습니다. 저장된 영수증은 헌금 기록 아래 ‘기부금 신청한 사람 목록’에서 수정하고 인쇄할 수 있습니다.</div>' : '') +
     ((!info.bizNo || !info.address) ?
       '<div class="warn-box">교회 사업자등록번호·주소가 비어 있습니다. ‘설정 · 백업’에서 한 번 적어 두면 영수증에 자동으로 들어갑니다. 지금은 비워 둔 채 인쇄해 손으로 적어도 됩니다.</div>' : '') +
     '<div class="privacy-box"><b class="privacy-title">알아 두세요</b>홈택스 전자기부금영수증으로 이미 발급한 분은 종이 영수증을 또 끊으면 안 됩니다. 종이로 발급하면 기부자별 발급명세를 5년간 보관해야 합니다. 성도가 연말정산에 낼 때는 영수증과 함께 소속 총회·중앙회 등록을 증명하는 서류가 필요할 수 있습니다.</div>' +
@@ -3348,7 +3352,7 @@ function openDonationReceipt(person, year, idx){
     var addr = $("rcptAddr").value.trim();
     saveDonationReceipt(person, year, addr);
     closeSheet();
-    toast(person.name + "님 " + year + "년 기부금 영수증을 저장했습니다. 헌금 기록 아래 ‘기부금 영수증 발급 기록’에서 다시 볼 수 있습니다.");
+    toast(person.name + "님 " + year + "년 기부금 영수증을 저장했습니다. 헌금 기록 아래 ‘기부금 신청한 사람 목록’에서 수정하고 인쇄할 수 있습니다.");
   });
   $("rcptPrint").addEventListener("click", function(){
     var rrn = $("rcptRrn").value.trim(), addr = $("rcptAddr").value.trim();
