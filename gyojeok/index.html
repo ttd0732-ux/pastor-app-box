@@ -363,6 +363,10 @@
   #printOverlay.open{display:block}
   .print-bar{max-width:820px;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap}
   .print-bar .btn{flex:1;min-width:150px;background:var(--paper)}
+  .print-bar .btn-print{flex:2;min-width:220px;background:#B3261E;color:#fff;
+    font-size:20px;font-weight:900;padding:18px 28px;border:0;cursor:pointer;
+    box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .print-bar .btn-print:active{transform:scale(.98)}
   .print-hint{max-width:820px;margin:0 auto 12px;color:#fff;font-size:14px;text-align:center}
   #printSheet{background:#fff;color:#111;max-width:820px;margin:0 auto;padding:44px 40px;
     border-radius:8px;font-size:14px}
@@ -381,12 +385,28 @@
   #printSheet .rcpt-note{margin-top:18px;font-size:13px;line-height:1.9;color:#333}
   @media(max-width:560px){#printSheet{padding:28px 18px}
     .card{padding:23px}}
+  @page{size:A4 portrait;margin:12mm}
   @media print{
-    body{background:#fff;padding:0}
-    .app,#toast,.overlay{display:none!important}
-    #printOverlay{position:static;display:block!important;background:#fff;padding:0;overflow:visible}
+    html,body{background:#fff!important;padding:0!important;margin:0!important;height:auto!important}
+    body>*:not(#printOverlay){display:none!important}
+    #printOverlay{position:static!important;display:block!important;background:#fff!important;
+      padding:0!important;margin:0!important;overflow:visible!important;height:auto!important}
     .print-bar,.print-hint{display:none!important}
-    #printSheet{box-shadow:none;max-width:none;padding:10px}
+    #printSheet{box-shadow:none!important;max-width:none!important;width:100%!important;
+      margin:0!important;padding:0!important;border-radius:0!important;
+      font-size:12pt!important;line-height:1.55!important;color:#000!important;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printSheet h1{font-size:22pt!important;margin:0 0 4px!important}
+    #printSheet .p-sub{margin:0 0 14px!important}
+    #printSheet table{width:100%!important}
+    #printSheet thead{display:table-header-group}
+    #printSheet tr{page-break-inside:avoid;break-inside:avoid}
+    #printSheet th,#printSheet td{border:1px solid #888!important;padding:5px 7px!important}
+    #printSheet .rcpt-sec{margin:14px 0 5px!important;font-size:12.5pt!important}
+    #printSheet .rcpt-table td{height:auto!important}
+    #printSheet .rcpt-note{font-size:10.5pt!important;line-height:1.7!important;margin-top:12px!important}
+    #printSheet .cert-sign{margin-top:28px!important;line-height:2!important}
+    #printSheet .p-total{font-size:13pt!important}
   }
   .birthday-alert{background:var(--paper);border:1px solid var(--line-soft);border-radius:26px;
     padding:26px 28px;margin:0 0 16px;box-shadow:var(--shadow)}
@@ -632,9 +652,10 @@
 <!-- 인쇄 미리보기 -->
 <div id="printOverlay" role="dialog" aria-modal="true" aria-label="인쇄 미리보기">
   <div class="print-bar">
+    <button class="btn btn-print" id="doPrintBtn" type="button">🖨 인쇄하기</button>
     <button class="btn" id="closePrintBtn" type="button">닫기</button>
   </div>
-  <p class="print-hint">인쇄하려면 컴퓨터는 Ctrl+P, 핸드폰은 브라우저 메뉴(⋮ 또는 공유 버튼)에서 ‘인쇄’를 눌러 주세요. 아래 문서만 인쇄됩니다.</p>
+  <p class="print-hint">빨간 ‘인쇄하기’ 버튼을 누르면 프린터 고르는 창이 열립니다. 아래 문서만 A4 종이에 인쇄되고, 앱 화면은 나오지 않습니다.</p>
   <div id="printSheet"></div>
 </div>
 
@@ -2120,6 +2141,10 @@ function showPrint(html){
 }
 function closePrint(){ $("printOverlay").classList.remove("open"); }
 $("closePrintBtn").addEventListener("click", closePrint);
+$("doPrintBtn").addEventListener("click", function(){
+  /* 인쇄 창을 엽니다. @media print 규칙으로 아래 문서만 A4에 나옵니다. */
+  setTimeout(function(){ window.print(); }, 50);
+});
 
 function printMembers(){
   var list = sortedMembers(state.members);
