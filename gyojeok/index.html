@@ -1649,6 +1649,17 @@ function weeklyLedgerRows(){
     if(e.kind === "지출") r.expense += (+e.amount || 0);
     else r.income += (+e.amount || 0);
   });
+  /* 기록이 없는 주도 빠지지 않게, 첫 기록 주부터 이번 주까지 매주 남깁니다. */
+  var starts = Object.keys(weeks).sort();
+  if(starts.length){
+    var last = starts[starts.length-1];
+    /* 총금액을 가지고 한 주씩 52주가 이어지게, 마지막 주부터 거꾸로 52주를 모두 남깁니다.
+       그보다 오래된 기록이 있으면 그 주부터 함께 남깁니다. */
+    var first = starts[0], fiftyTwoStart = addDaysStr(last, -51 * 7);
+    if(fiftyTwoStart < first) first = fiftyTwoStart;
+    var cur = first, guard = 0;
+    while(cur <= last && guard < 1040){ rowFor(cur); cur = addDaysStr(cur, 7); guard++; }
+  }
   var rows = Object.keys(weeks).sort().map(function(k){ return weeks[k]; });
   var carry = 0;
   rows.forEach(function(r){
@@ -1668,7 +1679,7 @@ function ledgerSummaryHtml(r){
   }
   return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">' +
     cell("지난주 남은 금액", r.before) + cell("이번 주 헌금", r.offeringTotal) +
-    cell("수입", r.income) + cell("지출", r.expense) +
+    cell("이주의 수입", r.income) + cell("이주의 지출", r.expense) +
     cell("남은 금액 · 다음 주로", r.after, true) + '</div>';
 }
 function renderWeeklyLedger(){
@@ -1682,7 +1693,7 @@ function renderWeeklyLedger(){
   var html = '<div class="card" style="margin-top:22px">' +
     '<h3 style="margin-top:0">수입 · 지출 장부</h3>' +
     '<p class="sec-note">헌금은 자동으로 수입에 더해집니다. 수입 란에는 헌금 말고 들어온 돈만 적으세요. ' +
-    '지난주 남은 금액에 이번 주 헌금과 수입을 더하고 지출을 빼면 남은 금액이 나오고, 그 금액이 다음 주로 이어집니다.</p>' +
+    '지난주 남은 금액에 이번 주 헌금과 수입을 더하고 지출을 빼면 남은 금액이 나오고, 그 총금액을 가지고 한 주씩 52주를 지나 다음 해까지 이어집니다.</p>' +
     '<div class="toolbar" style="margin:0;align-items:flex-end">' +
       '<div><label for="ledgerDate" style="font-weight:700;display:block;margin-bottom:6px">날짜</label>' +
       '<input type="date" id="ledgerDate" value="' + esc(keep.ledgerDate || todayStr()) + '" /></div>' +
@@ -1696,10 +1707,15 @@ function renderWeeklyLedger(){
       '<button type="button" class="btn btn-primary" id="addLedgerBtn">적기</button>' +
     '</div>';
   rows.forEach(function(r){
-    html += '<section style="border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px">' +
-      '<h4 style="margin:0;font-size:18px">' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>' +
+    var isEmptyWeek = !r.offerings.length && !r.entries.length && r.start !== weekStartStr(todayStr());
+    html += isEmptyWeek
+      ? '<details style="border-top:1px solid var(--line-soft);margin-top:14px;padding-top:12px"><summary style="font-weight:800;cursor:pointer">' +
+        fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 남은 금액 ' + won(r.after) + '</summary>'
+      : '<section style="border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px">' +
+        '<h4 style="margin:0;font-size:18px">' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
+    html +=
       ledgerSummaryHtml(r) +
-      '<b>헌금 기록한 사람</b>';
+      '<b>헌금한 사람</b>';
     if(r.offerings.length){
       html += '<div class="offer-list">' + r.offerings.map(function(o){
         return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(offeringName(o)) + '</span> ' +
@@ -1710,21 +1726,24 @@ function renderWeeklyLedger(){
     }else{
       html += '<p class="sec-note" style="margin:8px 0">이 주에는 헌금 기록이 없습니다.</p>';
     }
-    html += '<b>수입 · 지출 기록</b>';
-    if(r.entries.length){
-      html += '<div class="offer-list">' + r.entries.map(function(e){
-        var isOut = e.kind === "지출";
-        return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(e.content) + '</span> ' +
-          '<span class="badge badge-type" style="' + (isOut ? 'background:#F6DDD8;color:#8A2D1F' : 'background:#DDEBD8;color:#2F5D2A') + '">' + esc(e.kind) + '</span>' +
-          '<div class="memo">' + fmtDate(e.date) + '</div></div>' +
-          '<span class="offer-amt" style="color:' + (isOut ? '#B3261E' : '#2F5D2A') + '">' + (isOut ? '-' : '+') + won(e.amount) + '</span>' +
-          '<button type="button" class="btn btn-edit" data-edit-ledger="' + e.id + '">수정</button>' +
-          '<button type="button" class="btn btn-danger" style="flex:none;min-height:48px;padding:9px 14px" data-del-ledger="' + e.id + '">삭제</button></div>';
-      }).join("") + '</div>';
-    }else{
-      html += '<p class="sec-note" style="margin:8px 0 0">이 주에는 수입·지출 기록이 없습니다.</p>';
-    }
-    html += '</section>';
+    ["수입","지출"].forEach(function(kind){
+      var isOut = kind === "지출";
+      var list = r.entries.filter(function(e){ return (e.kind === "지출") === isOut; });
+      html += '<b style="display:block;margin-top:14px">' + kind + ' 목록 · ' + won(isOut ? r.expense : r.income) + '</b>';
+      if(list.length){
+        html += '<div class="offer-list">' + list.map(function(e){
+          return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(e.content) + '</span> ' +
+            '<span class="badge badge-type" style="' + (isOut ? 'background:#F6DDD8;color:#8A2D1F' : 'background:#DDEBD8;color:#2F5D2A') + '">' + esc(e.kind) + '</span>' +
+            '<div class="memo">' + fmtDate(e.date) + '</div></div>' +
+            '<span class="offer-amt" style="color:' + (isOut ? '#B3261E' : '#2F5D2A') + '">' + (isOut ? '-' : '+') + won(e.amount) + '</span>' +
+            '<button type="button" class="btn btn-edit" data-edit-ledger="' + e.id + '">수정</button>' +
+            '<button type="button" class="btn btn-danger" style="flex:none;min-height:48px;padding:9px 14px" data-del-ledger="' + e.id + '">삭제</button></div>';
+        }).join("") + '</div>';
+      }else{
+        html += '<p class="sec-note" style="margin:8px 0 0">이 주에는 ' + kind + ' 기록이 없습니다.</p>';
+      }
+    });
+    html += isEmptyWeek ? '</details>' : '</section>';
   });
   html += '</div>';
   box.innerHTML = html;
