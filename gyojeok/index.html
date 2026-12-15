@@ -431,6 +431,20 @@
   #printSheet th,#printSheet td{border:1px solid #bbb;padding:7px 9px;text-align:left}
   #printSheet th{background:#F2F4F6}
   #printSheet td.num,#printSheet th.num{text-align:right;font-variant-numeric:tabular-nums}
+  /* 교적 인쇄 표: 이름·직분·상태·전화번호가 세로로 꺾이지 않게 칸 너비를 고정합니다 */
+  #printSheet table.member-print{table-layout:fixed;font-size:12.5px;line-height:1.45}
+  #printSheet table.member-print th,#printSheet table.member-print td{padding:6px 5px;vertical-align:top;word-break:keep-all;overflow-wrap:break-word}
+  #printSheet table.member-print th{white-space:nowrap;text-align:center}
+  #printSheet table.member-print .c-no{width:5%}
+  #printSheet table.member-print .c-name{width:11%}
+  #printSheet table.member-print .c-role{width:9%}
+  #printSheet table.member-print .c-status{width:9%}
+  #printSheet table.member-print .c-birth{width:20%}
+  #printSheet table.member-print .c-phone{width:15%}
+  #printSheet table.member-print .c-group{width:12%}
+  #printSheet table.member-print .c-address{width:19%}
+  #printSheet table.member-print td.c-no,#printSheet table.member-print td.c-role,#printSheet table.member-print td.c-status{text-align:center}
+  #printSheet table.member-print td.c-name,#printSheet table.member-print td.c-role,#printSheet table.member-print td.c-status,#printSheet table.member-print td.c-phone{white-space:nowrap}
   #printSheet .p-total{margin-top:16px;text-align:right;font-size:16px;font-weight:700}
   #printSheet .p-group{margin-top:28px}
   #printSheet .p-group:first-of-type{margin-top:8px}
@@ -473,6 +487,8 @@
     #printSheet thead{display:table-header-group}
     #printSheet tr{page-break-inside:avoid;break-inside:avoid}
     #printSheet th,#printSheet td{border:1px solid #888!important;padding:5px 7px!important}
+    #printSheet table.member-print{font-size:10pt!important;line-height:1.4!important}
+    #printSheet table.member-print th,#printSheet table.member-print td{padding:4px 4px!important}
     #printSheet .rcpt-sec{margin:14px 0 5px!important;font-size:12.5pt!important}
     #printSheet .rcpt-table td{height:auto!important}
     #printSheet .rcpt-note{font-size:10.5pt!important;line-height:1.7!important;margin-top:12px!important}
@@ -3739,12 +3755,13 @@ $("doPrintBtn").addEventListener("click", function(){
 
 function printMemberTable(list){
   var rows = list.map(function(m, i){
-    return "<tr><td>" + (i+1) + "</td><td><b>" + esc(m.name) + "</b></td><td>" + esc(m.role) +
-      "</td><td>" + esc(m.status) + "</td><td>" + (m.birth ? birthDisplay(m) : "") +
-      "</td><td>" + esc(m.phone) + "</td><td>" + esc([memberGroupParts(m).district, memberGroupParts(m).small, memberGroupParts(m).education].filter(Boolean).join(" · ")) + "</td><td>" + esc(m.address) + "</td></tr>";
+    return '<tr><td class="c-no">' + (i+1) + '</td><td class="c-name"><b>' + esc(m.name) + '</b></td><td class="c-role">' + esc(m.role) +
+      '</td><td class="c-status">' + esc(m.status) + '</td><td class="c-birth">' + (m.birth ? birthDisplay(m) : "") +
+      '</td><td class="c-phone">' + esc(m.phone) + '</td><td class="c-group">' + esc([memberGroupParts(m).district, memberGroupParts(m).small, memberGroupParts(m).education].filter(Boolean).join(" · ")) + '</td><td class="c-address">' + esc(m.address) + "</td></tr>";
   }).join("");
-  return "<table><thead><tr><th>번호</th><th>이름</th><th>직분</th><th>상태</th><th>생년월일</th>" +
-    "<th>전화번호</th><th>구역·소그룹·다음세대</th><th>주소</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  return '<table class="member-print"><colgroup><col class="c-no"><col class="c-name"><col class="c-role"><col class="c-status"><col class="c-birth"><col class="c-phone"><col class="c-group"><col class="c-address"></colgroup>' +
+    '<thead><tr><th class="c-no">번호</th><th class="c-name">이름</th><th class="c-role">직분</th><th class="c-status">상태</th><th class="c-birth">생년월일</th>' +
+    '<th class="c-phone">전화번호</th><th class="c-group">구역·소그룹·다음세대</th><th class="c-address">주소</th></tr></thead><tbody>' + rows + "</tbody></table>";
 }
 function printMembers(){
   var list = sortedMembers(state.members);
