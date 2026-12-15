@@ -286,8 +286,15 @@
   table.plain th{color:var(--muted);font-size:13px;font-weight:800;letter-spacing:.1em}
   table.plain td.num,table.plain th.num{text-align:right;font-variant-numeric:tabular-nums}
   table.plain .btn{white-space:nowrap}
-  .year-bar{display:flex;align-items:center;gap:12px;margin:22px 0 6px;flex-wrap:wrap}
-  .year-bar select{width:auto;min-width:170px;border-radius:999px}
+  .year-bar{display:flex;align-items:center;gap:12px;margin:22px 0 6px;flex-wrap:wrap;
+    padding:18px;border:2px solid rgba(166,124,68,.5);border-radius:24px;
+    background:linear-gradient(135deg,#FFFDF8,#FBF0D9);box-shadow:var(--shadow)}
+  .year-bar select{width:auto;min-width:190px;min-height:54px;border-radius:999px;font-size:17px;font-weight:900}
+  .year-bar .print-stats-btn{min-height:56px;padding:14px 26px;font-size:17px;margin-left:auto}
+  .year-bar .year-help{flex-basis:100%;color:var(--ink-soft);font-size:14px;font-weight:700;line-height:1.55}
+  .stats-print-bottom{display:flex;justify-content:center;margin:34px 0 8px}
+  .stats-print-bottom .btn{min-width:min(100%,360px);min-height:60px;font-size:18px}
+  @media(max-width:640px){.year-bar .print-stats-btn{width:100%;margin-left:0}.year-bar select{flex:1}}
 
   .stats-eyebrow{display:inline-block;background:#2E2118;color:#FAF3E3;font-size:15px;font-weight:900;letter-spacing:.08em;margin:0 0 14px;padding:9px 18px;border-radius:999px}
   .stats-card{margin-top:34px;border:2px solid rgba(138,122,100,.45);border-top:10px solid var(--accent);background:var(--paper)}
@@ -631,12 +638,13 @@
   <!-- 통계 -->
   <section class="panel" id="panel-stats" role="tabpanel">
     <h2 class="sec">통계 · 인쇄</h2>
-    <p class="sec-note">헌금 합계를 한눈에 봅니다. 위에서 해를 고르면 아래 숫자가 모두 그 해 것으로 바뀝니다.</p>
+    <p class="sec-note">통계는 올해 것이 먼저 나옵니다. 전년도 것은 아래 항목에서 연도를 고르면 보이고, 인쇄도 고른 해 통계만 나옵니다.</p>
     <div class="year-bar">
-      <label for="statsYear" style="font-weight:700">몇 년 것을 볼까요?</label>
-      <select id="statsYear"></select>
+      <label for="statsYear" style="font-weight:900;font-size:17px">볼 해 · 인쇄할 해 고르기</label>
+      <select id="statsYear" aria-label="볼 해와 인쇄할 해 고르기"></select>
       <span class="money" id="yearTotal" style="font-size:18px"></span>
-      <button class="btn" id="printStatsBtn" type="button">🖨 통계 인쇄</button>
+      <button class="btn btn-primary print-stats-btn" id="printStatsBtn" type="button">🖨 고른 해 통계 인쇄</button>
+      <span class="year-help">올해부터 5년 전까지 고를 수 있고, 기록이 있는 해는 그보다 오래돼도 함께 나옵니다. 해가 바뀌어도 지난 해 자료는 지워지지 않습니다.</span>
     </div>
 
     <div class="card stats-card stats-1">
@@ -681,8 +689,8 @@
     </div>
 
     <div class="card stats-card stats-6">
-      <p class="stats-eyebrow">6번 항목 · 연도별 성도헌금현황</p>
-      <h3 id="personStatsTitle">올해 성도헌금현황</h3>
+      <p class="stats-eyebrow">6번 항목 · 교인·성도 헌금 현황</p>
+      <h3 id="personStatsTitle">올해 교인·성도 헌금현황</h3>
       <p class="sec-note" style="margin-bottom:8px">위에서 해를 고르면 지난 해도 볼 수 있습니다. 이름을 누르면 그 성도님이 낸 헌금이 종류마다 나옵니다.</p>
       <p class="sec-note" style="margin-bottom:8px">연말에는 성도마다 ‘기부금 영수증’ 버튼을 누르면 그 해 헌금을 합산해 영수증으로 인쇄할 수 있습니다.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
@@ -734,6 +742,9 @@
       <h3>기부금 영수증 발급 기록</h3>
       <p class="sec-note" style="margin-bottom:8px">저장 버튼을 누르면 영수증 양식 그대로 해마다 저장됩니다. 같은 분 같은 해 영수증은 마지막에 끊어 준 최종본 하나만 남고, 아래에 2026년 항목·2027년 항목처럼 해마다 나눠 보입니다. 저장된 영수증은 ‘수정하기’를 눌러 고쳐 저장하거나, 다시 열어 같은 양식으로 보고 인쇄할 수 있습니다. 해가 지나도 지난 해 영수증은 지워지지 않습니다. 주민등록번호는 저장하지 않습니다.</p>
       <div id="receiptHistory"></div>
+    </div>
+    <div class="stats-print-bottom">
+      <button class="btn btn-primary" id="printStatsBottomBtn" type="button">🖨 고른 해 통계 인쇄</button>
     </div>
   </section>
 </div>
@@ -950,6 +961,12 @@ var attPeopleCache = [], attExpanded = false, attSundaysExpanded = false;
 var offerPeriod = "month";
 
 function switchTab(tab){
+  /* 통계는 열 때마다 올해 것이 먼저 나오고, 전년도 것은 연도를 골라 봅니다. */
+  if(tab === "stats"){
+    statsYear = new Date().getFullYear();
+    statsMonth = thisMonthStr();
+    renderStats();
+  }
   curTab = tab;
   var tabs = document.querySelectorAll(".tab");
   tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.tab === tab ? "true" : "false"); });
@@ -1657,10 +1674,12 @@ function renderOfferings(){
 function yearOfferings(y){
   return state.offerings.filter(function(o){ return (o.date||"").slice(0,4) === String(y); });
 }
-/* 고를 수 있는 연도: 2020년부터 2040년까지 넉넉히 + 자료가 있는 해는 범위 밖이어도 포함 */
+/* 고를 수 있는 연도: 올해부터 5년 전까지 + 기록이 있는 해는 범위 밖이어도 모두 포함.
+   해가 바뀌어도 지난 해 자료는 그대로 남아 있어 작년·5년 전 것도 볼 수 있다. */
 function availableYears(){
   var years = {};
-  for(var y = 2020; y <= 2040; y++) years[y] = true;
+  var thisYear = new Date().getFullYear();
+  for(var y = thisYear - 5; y <= thisYear; y++) years[y] = true;
   state.offerings.forEach(function(o){ if(o.date) years[+o.date.slice(0,4)] = true; });
   attendanceList().forEach(function(a){ if(a.date) years[+a.date.slice(0,4)] = true; });
   receiptList().forEach(function(r){ if(r.year) years[+r.year] = true; });
@@ -1771,9 +1790,16 @@ function renderReceiptHistory(){
 function renderStats(){
   var yearList = availableYears();
   if(yearList.indexOf(statsYear) === -1) statsYear = new Date().getFullYear();
+  var thisYearLabel = new Date().getFullYear();
   $("statsYear").innerHTML = yearList.map(function(y){
-    return '<option value="' + y + '"' + (y === statsYear ? " selected" : "") + '>' + y + '년</option>';
+    var suffix = y === thisYearLabel ? " (올해)" :
+      y === thisYearLabel - 1 ? " (작년)" :
+      y === thisYearLabel - 5 ? " (5년 전)" : "";
+    return '<option value="' + y + '"' + (y === statsYear ? " selected" : "") + '>' + y + '년' + suffix + '</option>';
   }).join("");
+  $("printStatsBtn").textContent = "🖨 " + statsYear + "년 통계 인쇄";
+  var printBottomBtn = $("printStatsBottomBtn");
+  if(printBottomBtn) printBottomBtn.textContent = "🖨 " + statsYear + "년 통계 인쇄";
 
   var list = yearOfferings(statsYear);
   var total = list.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
@@ -1794,7 +1820,7 @@ function renderStats(){
     churchTile("지금까지 모든 해 합계", churchAllTotal, state.offerings.length) +
     churchTile("이번 달 " + (+nmp[1]) + "월 합계", nowMonthTotal, nowMonthList.length) +
     '</div>';
-  $("personStatsTitle").textContent = statsYear + "년 성도헌금현황";
+  $("personStatsTitle").textContent = statsYear + "년 교인·성도 헌금현황";
 
   /* 이 달 종류별 */
   $("statsMonth").value = statsMonth;
@@ -3506,16 +3532,58 @@ function printMonth(){
     (summary ? '<p style="margin-top:14px">' + summary + "</p>" : "") +
     '<p class="p-total">합계 ' + won(total) + "</p>");
 }
-/* 통계 인쇄: 화면의 1번~8번 항목을 순서·제목·숫자 그대로 복사해 인쇄합니다.
+/* 통계 인쇄: 고른 해 통계만 1번~8번 항목 순서·제목·숫자 그대로 인쇄합니다.
    누르는 버튼·고르는 칸만 빼고, 해마다 합계처럼 버튼 안에 든 숫자는 글자로 바꿔 남깁니다. */
 function printStats(){
   var keepPerson = personExpanded, keepAtt = attExpanded, keepSundays = attSundaysExpanded;
+  var keepStatsMonth = statsMonth;
+  var printYear = statsYear;
+  /* 5번 항목도 인쇄할 해의 같은 달로 맞춰 다른 해 숫자가 섞이지 않게 합니다. */
+  statsMonth = printYear + "-" + (String(keepStatsMonth).split("-")[1] || "12");
   personExpanded = true; attExpanded = true; attSundaysExpanded = true;
   renderStats();
   var cards = document.querySelectorAll("#panel-stats .stats-card");
   var body = "";
-  cards.forEach(function(card){
+  cards.forEach(function(card, cardIndex){
     var clone = card.cloneNode(true);
+    if(cardIndex === 0){
+      /* 1번은 고른 해 합계만 남깁니다. */
+      clone.querySelectorAll(".stats-tile").forEach(function(tile, tileIndex){
+        if(tileIndex > 0) tile.remove();
+      });
+      var note1 = clone.querySelector(".sec-note");
+      if(note1) note1.textContent = printYear + "년 합계를 큰 숫자로 봅니다.";
+    }
+    if(cardIndex === 1){
+      /* 2번은 고른 해 줄만 남깁니다. */
+      var keptYearRow = false;
+      clone.querySelectorAll(".bar-row").forEach(function(row){
+        if((row.textContent || "").trim().indexOf(printYear + "년") === 0) keptYearRow = true;
+        else row.remove();
+      });
+      if(!keptYearRow){
+        var compare = clone.querySelector("#yearCompare");
+        if(compare) compare.innerHTML = '<div class="empty">' + printYear + '년 헌금 기록이 없습니다.</div>';
+      }
+    }
+    if(cardIndex === 6){
+      /* 7번 해마다 출석도 고른 해 줄만 남깁니다. */
+      clone.querySelectorAll(".attend-year").forEach(function(row){
+        if((row.textContent || "").trim().indexOf(printYear + "년") !== 0) row.remove();
+      });
+    }
+    if(cardIndex === 7){
+      /* 8번 영수증 기록은 고른 해 항목만 남깁니다. */
+      var keptReceipt = false;
+      clone.querySelectorAll(".receipt-year-block").forEach(function(block){
+        if((block.textContent || "").trim().indexOf(printYear + "년 항목") === 0) keptReceipt = true;
+        else block.remove();
+      });
+      if(!keptReceipt){
+        var history = clone.querySelector("#receiptHistory");
+        if(history) history.innerHTML = '<div class="empty">' + printYear + '년에 저장된 기부금 영수증이 없습니다.</div>';
+      }
+    }
     clone.querySelectorAll("input, select, textarea, label").forEach(function(el){ el.remove(); });
     clone.querySelectorAll("button").forEach(function(b){
       var t = (b.textContent || "").trim();
@@ -3533,9 +3601,10 @@ function printStats(){
     body += clone.outerHTML;
   });
   personExpanded = keepPerson; attExpanded = keepAtt; attSundaysExpanded = keepSundays;
+  statsMonth = keepStatsMonth;
   renderStats();
-  showPrint("<h1>" + esc(churchLabel()) + " 통계</h1>" +
-    '<p class="p-sub">' + statsYear + "년 기준 · " + fmtDate(todayStr()) + " 인쇄 · 1번부터 8번 항목</p>" +
+  showPrint("<h1>" + esc(churchLabel()) + " " + printYear + "년 통계</h1>" +
+    '<p class="p-sub">' + printYear + "년 통계만 인쇄 · " + fmtDate(todayStr()) + " 인쇄 · 1번부터 8번 항목</p>" +
     '<div class="print-stats">' + body + "</div>");
 }
 function openDonationReceipt(person, year, idx){
@@ -4334,6 +4403,7 @@ $("addOfferingBtn").addEventListener("click", function(){ openOfferingForm(null)
 $("printMembersBtn").addEventListener("click", printMembers);
 $("printMonthBtn").addEventListener("click", printMonth);
 $("printStatsBtn").addEventListener("click", printStats);
+$("printStatsBottomBtn").addEventListener("click", printStats);
 
 renderAll();
 initSync();
