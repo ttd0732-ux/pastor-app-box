@@ -676,8 +676,6 @@
           <button type="button" class="chip" data-print-mode="district" aria-pressed="false">구역별</button>
           <button type="button" class="chip" data-print-mode="role" aria-pressed="false">직분별</button>
           <button type="button" class="chip" data-print-mode="education" aria-pressed="false">다음세대별</button>
-          <button type="button" class="chip" data-print-mode="status" aria-pressed="false">상태별</button>
-          <button type="button" class="chip" data-print-mode="total" aria-pressed="false">총인원</button>
         </div>
         <button class="btn" id="printMembersBtn" type="button">교적 명단 인쇄</button>
       </div>
@@ -1287,7 +1285,6 @@ var MEMBER_VIEW_MODES = [
   { key:"district", label:"구역별" },
   { key:"role", label:"직분별" },
   { key:"education", label:"다음세대별" },
-  { key:"status", label:"상태별" },
   { key:"total", label:"총인원" }
 ];
 function memberEducation(m){
@@ -1395,7 +1392,7 @@ function memberTotalSummaryHtml(){
     '</div></div>';
 }
 function setPrintMemberMode(mode){
-  printMemberMode = mode || "all";
+  printMemberMode = ["all","small","district","role","education"].indexOf(mode) !== -1 ? mode : "all";
   var box = $("printMemberModes");
   if(!box) return;
   box.querySelectorAll("[data-print-mode]").forEach(function(b){
@@ -1451,8 +1448,8 @@ function renderMemberBrowseControls(){
             esc(cat.name) + ' · ' + cat.members.length + '명</button>';
         }).join("") + '</div></div>';
     }
-    var summary = memberTotalSummaryHtml() + summaryRow("small", "소그룹") + summaryRow("district", "구역") +
-      summaryRow("role", "직분") + summaryRow("education", "다음세대") + summaryRow("status", "상태");
+    var summary = summaryRow("small", "소그룹") + summaryRow("role", "직분") +
+      summaryRow("education", "다음세대") + memberTotalSummaryHtml();
     $("memberGroupSummary").innerHTML = summary ||
       '<p class="member-browse-note" style="margin:16px 0 0">성도 정보에 소그룹·구역·직분·다음세대를 고르면 항목마다 인원수가 여기에 나옵니다.</p>';
     bindMemberJumpChips();
@@ -1464,14 +1461,14 @@ function renderMemberBrowseControls(){
     memberGroupFilter = "";
   }
   var allLabels = { district:"모든 구역", small:"모든 소그룹", role:"모든 직분", education:"다음세대 전체", status:"모든 상태", total:"총인원" };
-  $("memberGroupSummary").innerHTML = memberTotalSummaryHtml() + '<div class="chips member-group-chips">' +
+  $("memberGroupSummary").innerHTML = '<div class="chips member-group-chips">' +
     '<button type="button" class="chip" data-member-group="" aria-pressed="' +
       (memberGroupFilter === "") + '">' + esc(allLabels[memberViewMode]) + ' · ' + total + '명</button>' +
     categories.map(function(cat){
       return '<button type="button" class="chip" data-member-group="' + esc(cat.name) +
         '" aria-pressed="' + (memberGroupFilter === cat.name) + '">' +
         esc(cat.name) + ' · ' + cat.members.length + '명</button>';
-    }).join("") + '</div>';
+    }).join("") + '</div>' + memberTotalSummaryHtml();
   $("memberGroupSummary").querySelectorAll("[data-member-group]").forEach(function(c){
     c.addEventListener("click", function(){
       memberGroupFilter = c.dataset.memberGroup;
@@ -3942,8 +3939,8 @@ function printMemberTable(list){
 function printMembers(){
   var list = sortedMembers(state.members);
   if(!list.length){ toast("등록된 성도가 없습니다. 먼저 성도를 등록해 주세요."); return; }
-  var mode = printMemberMode || "all";
-  var modeLabels = { all:"전체 명단", small:"소그룹별", district:"구역별", role:"직분별", education:"다음세대별", status:"상태별", total:"총인원" };
+  var mode = ["all","small","district","role","education"].indexOf(printMemberMode) !== -1 ? printMemberMode : "all";
+  var modeLabels = { all:"전체 명단", small:"소그룹별", district:"구역별", role:"직분별", education:"다음세대별" };
   var body = "", sub = fmtDate(todayStr()) + " 기준 · 전체 " + list.length + "명 모두";
   if(mode === "all"){
     body = printMemberTable(list);
