@@ -739,6 +739,13 @@
   .stats-tile .t-value{white-space:nowrap}
   .sheet{border-radius:28px 28px 0 0}
   @media(min-width:760px){.sheet{border-radius:28px}}
+
+.trend-card{background:#fff;border:1px solid var(--line-soft);border-radius:20px;padding:18px;margin-top:14px}
+.trend-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:120px;margin-top:12px}
+.trend-col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.trend-bar{width:100%;max-width:34px;background:linear-gradient(180deg,#C9A227,#8A6D2F);border-radius:8px 8px 3px 3px;min-height:3px}
+.trend-col span{font-size:12px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+.budget-input{width:130px;text-align:right}
 </style>
 </head>
 <body>
@@ -967,7 +974,7 @@ function allOfferTypes(byType){
 var VISIT_TYPES = ["대심방","가정심방","병원심방","전화심방","상담","기타"];
 
 function emptyState(){
-  return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], receipts:[], ledger:[], visitPlans:[], seenGuide:false };
+  return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], receipts:[], ledger:[], visitPlans:[], budgets:{}, seenGuide:false };
 }
 function normalizeState(d, name){
   if(!d || typeof d !== "object") d = {};
@@ -980,6 +987,7 @@ function normalizeState(d, name){
     receipts: Array.isArray(d.receipts) ? d.receipts : [],
     ledger: Array.isArray(d.ledger) ? d.ledger : [],
     visitPlans: Array.isArray(d.visitPlans) ? d.visitPlans : [],
+    budgets: (d.budgets && typeof d.budgets === "object") ? d.budgets : {},
     seenGuide: !!d.seenGuide
   };
 }
@@ -1440,7 +1448,7 @@ function renderHome(){
     '<button type="button" class="btn" data-home-act="visit">심방 잡기</button>' +
     '<button type="button" class="btn" data-home-act="attendance">출석 체크하기</button>' +
     '</div></div>' +
-    '<div class="home-birth-card"><h3>이번 달 생일</h3>' + birthHtml + '</div>';
+    '<div class="home-birth-card"><h3>이번 달 생일</h3>' + birthHtml + '</div>' + homeTrendHtml(year);
   $("homeExtra").querySelectorAll("[data-home-act]").forEach(function(b){
     b.addEventListener("click", function(){
       var act = b.dataset.homeAct;
@@ -1450,6 +1458,20 @@ function renderHome(){
       else if(act === "attendance"){ switchTab("attendance-stats"); }
     });
   });
+}
+
+function homeTrendHtml(year){
+  var months=[0,0,0,0,0,0,0,0,0,0,0,0], allTime=0, balance=0;
+  state.offerings.forEach(function(o){ var amt=+o.amount||0; allTime+=amt; balance+=amt;
+    if(String(o.date||"").slice(0,4)===year) months[+String(o.date).slice(5,7)-1]+=amt; });
+  ledgerList().forEach(function(e){ balance += e.kind==="지출" ? -(+e.amount||0) : (+e.amount||0); });
+  var max=Math.max.apply(null, months.concat([1]));
+  var bars=months.map(function(v,i){
+    return '<div class="trend-col" title="'+(i+1)+'월 '+won(v)+'"><div class="trend-bar" style="height:'+Math.max(3,Math.round(v/max*86))+'px"></div><span>'+(i+1)+'월</span></div>';
+  }).join("");
+  return '<div class="trend-card"><h3 style="margin:0">'+year+'년 월별 헌금 추이</h3>' +
+    '<p class="sec-note" style="margin:6px 0 0">지금까지 모든 해 헌금 합계 <b>'+won(allTime)+'</b> · 현재 잔액 <b>'+won(balance)+'</b></p>' +
+    '<div class="trend-bars">'+bars+'</div></div>';
 }
 function statCard(label, value){
   return '<div class="stat"><div class="label">' + esc(label) + '</div>' +
@@ -2040,9 +2062,33 @@ function settlementHtml(){
     '<input type="date" id="settlementDate" value="'+esc(settlementState.date||todayStr())+'" /></div>'+
     '<button type="button" class="btn btn-primary" id="printSettlementBtn">🖨 돈 계산 보고서 인쇄</button></div>'+
     '<h4 style="margin:16px 0 8px">'+esc(d.range.label)+' · '+fmtDate(d.range.start)+' ~ '+fmtDate(d.range.end)+'</h4>'+
-    settlementReportHtml(false)+'</section>';
+    settlementReportHtml(false)+budgetHtml()+'</section>';
 }
 
+
+function budgetHtml(){
+  var year=(settlementState.date||todayStr()).slice(0,4);
+  if(!state.budgets || typeof state.budgets!=="object") state.budgets={};
+  var b=state.budgets[year]||{income:{},expense:{}};
+  var actualIn={}, actualOut={};
+  state.offerings.forEach(function(o){ if(String(o.date||"").slice(0,4)===year){ var t=o.type||"헌금"; actualIn[t]=(actualIn[t]||0)+(+o.amount||0);} });
+  ledgerList().forEach(function(e){ if(String(e.date||"").slice(0,4)!==year) return; var c=e.category||e.content||"기타";
+    if(e.kind==="지출") actualOut[c]=(actualOut[c]||0)+(+e.amount||0); else actualIn[c]=(actualIn[c]||0)+(+e.amount||0); });
+  function rows(kind, actual, saved){
+    var keys={}; Object.keys(actual).forEach(function(k){keys[k]=1;}); Object.keys(saved||{}).forEach(function(k){keys[k]=1;});
+    var list=Object.keys(keys).sort();
+    if(!list.length) return '<tr><td colspan="4">기록이 없습니다.</td></tr>';
+    return list.map(function(k){
+      var budget=+(saved||{})[k]||0, act=actual[k]||0;
+      var pct=budget?Math.round(act/budget*100)+"%":"-";
+      return '<tr><td>'+esc(k)+'</td><td class="num"><input type="number" class="budget-input" min="0" step="10000" inputmode="numeric" data-budget-kind="'+kind+'" data-budget-cat="'+esc(k)+'" value="'+(budget||"")+'" placeholder="예산액" /></td><td class="num">'+won(act)+'</td><td class="num">'+pct+'</td></tr>';
+    }).join("");
+  }
+  return '<h3 style="margin:22px 0 6px">'+year+'년 예결산</h3>' +
+    '<p class="sec-note" style="margin:0 0 10px">예산 칸에 숫자를 넣으면 자동 저장되고, 결산은 헌금·장부에서 자동 집계됩니다.</p>' +
+    '<h4 style="margin:14px 0 8px">세입 (수입) · 달성률</h4><table><thead><tr><th>계정과목</th><th class="num">예산액</th><th class="num">결산액</th><th class="num">달성률</th></tr></thead><tbody>'+rows("income",actualIn,b.income)+'</tbody></table>' +
+    '<h4 style="margin:14px 0 8px">세출 (지출) · 집행률</h4><table><thead><tr><th>계정과목</th><th class="num">예산액</th><th class="num">결산액</th><th class="num">집행률</th></tr></thead><tbody>'+rows("expense",actualOut,b.expense)+'</tbody></table>';
+}
 function ledgerSummaryHtml(r){
   function cell(label, value, strong){
     return '<div style="background:var(--paper-soft,#FBF7EE);border:1px solid var(--line-soft);border-radius:16px;padding:12px 14px">' +
@@ -2138,6 +2184,15 @@ function renderWeeklyLedger(){
   });
   $("printSettlementBtn").addEventListener("click", function(){
     showPrint(settlementReportHtml(true));
+  });
+  box.querySelectorAll("[data-budget-kind]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var year=(settlementState.date||todayStr()).slice(0,4);
+      if(!state.budgets) state.budgets={};
+      if(!state.budgets[year]) state.budgets[year]={income:{},expense:{}};
+      state.budgets[year][inp.dataset.budgetKind][inp.dataset.budgetCat]=Math.round(+inp.value||0);
+      save(); renderWeeklyLedger(); toast("예산을 저장했습니다.");
+    });
   });
   $("addLedgerBtn").addEventListener("click", function(){
     var parsed = parseDateInput($("ledgerDate").value, false);
@@ -2767,6 +2822,10 @@ function openMemberForm(m){
       dateFieldHtml("fBirth", "생년월일", m.birth, true, false) +
       '<div class="field"><label for="fBirthType">생일 구분</label><select id="fBirthType">' + options(["양력","음력"], m.birthType === "음력" ? "음력" : "양력") + '</select>' +
       '<div class="hint">음력 생일이면 음력을 고르세요. 양력 날짜로 바꿔 보여 줍니다.</div></div></div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label for="fGender">성별</label><select id="fGender"><option value=""' + (m.gender ? "" : " selected") + '>해당 없음</option>' + options(["남","여"], m.gender) + '</select></div>' +
+      '<div class="field"><label for="fFaith">신급</label><select id="fFaith"><option value=""' + (m.faith ? "" : " selected") + '>해당 없음</option>' + options(["세례","입교","학습","유아세례","원입"], m.faith) + '</select></div>' +
+    '</div>' +
     '<div class="field"><label for="fPhone">전화번호</label><input type="tel" id="fPhone" value="' + esc(m.phone) + '" placeholder="010-0000-0000" /></div>' +
     '<div class="field-row">' +
       '<div class="field"><label for="fEducation">다음세대</label><select id="fEducation">' +
@@ -2819,6 +2878,7 @@ function openMemberForm(m){
       birth: birth, birthType: $("fBirthType").value, phone: $("fPhone").value.trim(),
       group: [$("fDistrict").value.trim(), $("fSmallGroup").value.trim()].filter(Boolean).join(", "),
       education: $("fEducation").value, joined: joined,
+      gender: $("fGender").value, faith: $("fFaith").value,
       family: $("fFamily").value.trim(), address: $("fAddress").value.trim(),
       memo: $("fMemo").value.trim()
     };
@@ -3029,7 +3089,7 @@ function renderVisits(){
       return '<div class="card" style="margin:12px 0 0;padding:16px 18px">' +
         '<div><b>' + fmtDate(x.date) + '</b> · ' + esc(x.type || "기타") + '</div>' +
         (x.content ? '<div style="margin-top:8px;white-space:pre-wrap"><b>내용</b><br>' + esc(x.content) + '</div>' : '') +
-        (x.prayer ? '<div style="margin-top:8px;white-space:pre-wrap"><b>기도제목</b><br>' + esc(x.prayer) + '</div>' : '') +
+        (x.scripture ? '<div style="margin-top:8px"><b>말씀 · 찬송</b> ' + esc(x.scripture) + '</div>' : '') + (x.prayer ? '<div style="margin-top:8px;white-space:pre-wrap"><b>기도제목</b><br>' + esc(x.prayer) + '</div>' : '') +
         (x.next ? '<div style="margin-top:8px">다음 심방 예정일: <b>' + fmtDate(x.next) + '</b></div>' : '') +
         '<div class="member-actions" style="margin-top:12px">' +
         '<button type="button" class="btn btn-edit" data-visit-edit-member="' + m.id + '" data-visit-edit="' + x.id + '">수정</button>' +
@@ -3102,6 +3162,8 @@ function openVisits(m, editing){
     '<div class="field"><label for="vType">심방 종류</label><select id="vType">' + options(VISIT_TYPES, v.type) + '</select></div>' +
     '<div class="field"><label for="vContent">심방 내용</label>' +
       '<textarea id="vContent" placeholder="나눈 말씀, 가정 형편 등">' + esc(v.content) + '</textarea></div>' +
+    '<div class="field"><label for="vScripture">말씀 · 찬송</label>' +
+      '<input type="text" id="vScripture" value="' + esc(v.scripture || "") + '" placeholder="예: 시편 23편, 찬송가 384장" /></div>' +
     '<div class="field"><label for="vPrayer">기도제목</label>' +
       '<textarea id="vPrayer" placeholder="기도 제목을 적어 주세요">' + esc(v.prayer) + '</textarea></div>' +
     dateFieldHtml("vNext", "다음 심방 예정일 (선택)", v.next, false, false) +
@@ -3121,7 +3183,7 @@ function openVisits(m, editing){
     var vNext = getDateValue("vNext", false, "다음 심방 예정일"); if(vNext === null) return;
     var data = {
       date: vDate || todayStr(), type: $("vType").value,
-      content: $("vContent").value.trim(), prayer: $("vPrayer").value.trim(),
+      content: $("vContent").value.trim(), scripture: $("vScripture").value.trim(), prayer: $("vPrayer").value.trim(),
       next: vNext
     };
     if(editing){ Object.assign(editing, data); toast("심방기록을 저장했습니다."); }
@@ -3189,6 +3251,8 @@ function openOfferingForm(o){
       '</div><div class="amt-preview" id="amtPreview"></div></div>' +
     '<div class="field"><button type="button" class="attend-toggle" id="oAttend" role="checkbox" aria-checked="false">' +
       '<span class="box">✓</span><span>주일 출석<small>이 성도님이 이 날 예배에 출석하셨으면 눌러 표시하세요</small></span></button></div>' +
+    '<div class="field"><label for="oPay">낸 방법</label><select id="oPay">' +
+      options(["현금","계좌이체","카드"], o.payMethod || "현금") + '</select></div>' +
     '<div class="field"><label for="oMemo">메모</label>' +
       '<input type="text" id="oMemo" value="' + esc(o.memo) + '" placeholder="예: 생일 감사, 자녀 입학 감사" /></div>' +
     '<div class="sheet-actions">' +
@@ -3257,7 +3321,7 @@ function openOfferingForm(o){
     var oldOffering = isNew ? null : { id:o.id, date:o.date, memberId:o.memberId || null, name:o.name || "" };
     var data = { date:date, memberId:memberId, name:name,
                  type:offerType, typeCustom:(chosenType === "기타" ? customName : ""),
-                 amount:amount, memo:$("oMemo").value.trim(),
+                 amount:amount, payMethod:$("oPay").value, memo:$("oMemo").value.trim(),
                  attend:attendChecked };
     if(isNew){
       data.id = uid();
