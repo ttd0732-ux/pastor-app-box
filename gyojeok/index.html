@@ -759,6 +759,21 @@
 .trend-col span{font-size:12px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
 .budget-input{width:130px;text-align:right}
 
+
+  /* 이주의 헌금 새 구성: 수입·지출 적기 칸 */
+  .entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+  @media(max-width:820px){.entry-grid{grid-template-columns:1fr}}
+  .entry-card{border-radius:20px;padding:18px;background:#fff}
+  .entry-card.income{border:2px solid #7FA873}
+  .entry-card.expense{border:2px solid #D98C7E}
+  .entry-card h3{margin:0 0 14px;font-size:23px;white-space:nowrap}
+  .entry-card.income h3{color:#2F5D2A}
+  .entry-card.expense h3{color:#8A2D1F}
+  .entry-card .field{margin-bottom:12px}
+  .entry-card label{font-weight:800;display:block;margin-bottom:6px;font-size:16px;white-space:nowrap}
+  .entry-card input,.entry-card select{width:100%;box-sizing:border-box;min-height:56px;font-size:18px}
+  .entry-card .btn{width:100%;min-height:62px;font-size:19px;white-space:nowrap}
+
   /* 재정 출납 장부: 수입란·지출란 표 */
   .ledger-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;font-size:16px}
   .ledger-table th{text-align:left;padding:12px 14px;font-size:14px;letter-spacing:.04em;background:rgba(166,124,68,.10);white-space:nowrap}
@@ -879,70 +894,12 @@
     <div id="visitList"></div>
   </section>
 
-  <!-- 이주의 헌금 -->
+  <!-- 이주의 헌금: 재정 출납 장부 (새 구성) -->
   <section class="panel" id="panel-offerings" role="tabpanel">
     <h2 class="sec">이주의 헌금 · 재정 출납 장부</h2>
-    <p class="sec-note" style="text-align:center;font-size:17px"><b>1.</b> 헌금을 기록하면 수입란에 쌓입니다 &nbsp; <b>2.</b> 지출을 적으면 지출란에 쌓입니다 &nbsp; <b>3.</b> 최종 금액이 다음 주 이월금이 됩니다</p>
-    <div class="toolbar" style="justify-content:center;margin:16px 0 18px;gap:12px">
-      <button class="btn btn-primary" id="addOfferingBtn" type="button" style="min-width:220px;min-height:64px;font-size:19px">＋ 헌금 기록하기 (수입)</button>
-      <button class="btn" id="gotoLedgerEntryBtn" type="button" style="min-width:220px;min-height:64px;font-size:19px">＋ 지출 적기</button>
-    </div>
+    <p class="sec-note" style="text-align:center;font-size:17px">위에 적으면 아래 장부에 쌓입니다. 최종 금액은 다음 주 이월금이 됩니다.</p>
+    <div id="quickEntry"></div>
     <div id="weeklyLedger"></div>
-    <h3 style="margin:34px 0 0;text-align:center;font-size:24px">달별 헌금 목록</h3>
-    <div class="month-bar">
-      <button class="month-nav" id="prevMonth" type="button" aria-label="지난달">‹</button>
-      <div class="m-title" id="monthTitle"></div>
-      <button class="month-nav" id="nextMonth" type="button" aria-label="다음달">›</button>
-    </div>
-    <div class="month-total">
-      <div class="label" id="monthTotalLabel">이번 달 헌금 합계</div>
-      <div class="value" id="monthTotal">0원</div>
-    </div>
-    <div class="type-summary" id="monthTypeSummary"></div>
-    <div class="card" style="margin-top:18px">
-      <h3 style="margin-top:0">헌금 목록 골라 보기</h3>
-      <p class="sec-note" style="margin-bottom:10px">성도 이름, 헌금 종류, 달을 고르면 그 목록만 나옵니다. 기간에서 고른 해 전체나 모든 해를 고르면 지난 해·지난 달 목록도 모두 나열해 볼 수 있습니다. 예: 종류에서 ‘십일조’를 고르면 십일조 목록만 보입니다.</p>
-      <div class="toolbar" style="margin:0">
-        <div class="grow">
-          <label for="offerNameFilter" style="font-weight:700;display:block;margin-bottom:6px">성도 이름</label>
-          <input type="text" id="offerNameFilter" placeholder="이름으로 찾기 (비우면 전체)" aria-label="성도 이름으로 거르기" autocomplete="off" />
-        </div>
-        <div>
-          <label for="offerTypeFilter" style="font-weight:700;display:block;margin-bottom:6px">헌금 종류</label>
-          <select id="offerTypeFilter" aria-label="헌금 종류로 거르기">
-            <option value="">전체 종류</option>
-            <option>주일헌금</option><option>십일조</option><option>감사헌금</option>
-            <option>선교헌금</option><option>건축헌금</option><option>구제헌금</option><option>헌물</option><option>찬조</option><option>이자</option><option value="기타">기타 (직접 넣기)</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-weight:700;display:block;margin-bottom:6px">달 고르기</label>
-          <div style="display:flex;gap:8px;align-items:center">
-            <select id="offerYearFilter" aria-label="해 고르기" style="white-space:nowrap"></select>
-            <select id="offerMonthSelect" aria-label="달 고르기" style="white-space:nowrap">
-              <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option>
-              <option value="04">4월</option><option value="05">5월</option><option value="06">6월</option>
-              <option value="07">7월</option><option value="08">8월</option><option value="09">9월</option>
-              <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label for="offerPeriod" style="font-weight:700;display:block;margin-bottom:6px">기간</label>
-          <select id="offerPeriod" aria-label="헌금 목록 기간 고르기">
-            <option value="month">고른 달 목록</option>
-            <option value="year">고른 해 전체 목록</option>
-            <option value="all">모든 해 목록</option>
-          </select>
-        </div>
-        <button class="btn" id="offerFilterReset" type="button" style="align-self:flex-end">전체 보기</button>
-      </div>
-    </div>
-    <div class="toolbar" style="justify-content:center;margin-top:18px">
-      <button class="btn" id="printMonthBtn" type="button">이 달 내역 인쇄</button>
-    </div>
-    <div id="offeringList"></div>
-    <div id="offerFilterSummary" class="card" style="margin-top:16px;text-align:center;font-size:17px"></div>
   </section>
 
   <!-- 출석 통계 -->
@@ -1900,130 +1857,131 @@ function renderMembers(){
 }
 $("memberSearch").addEventListener("input", function(){ memberShowCount = LIST_PAGE; renderMembers(); });
 
-/* ================= 헌금 ================= */
-function shiftMonth(ym, diff){
-  var p = ym.split("-"), d = new Date(+p[0], +p[1]-1+diff, 1);
-  return d.getFullYear() + "-" + pad(d.getMonth()+1);
+/* ================= 이주의 헌금 (새 구성) =================
+   화면 순서: ① 수입(헌금) 적기 · 지출 적기 칸 (맨 위, 바로 보임)
+              ② 주별 재정 출납 장부 (수입란·지출란·이월) */
+var quickKeep = {};
+function quickMemberOpts(selected){
+  var members = sortedMembers(state.members);
+  return '<option value="">— 성도 고르기 —</option>' + members.map(function(m){
+    return '<option value="' + m.id + '"' + (selected === m.id ? " selected" : "") + '>' +
+      esc(m.name) + ' (' + esc(m.role) + ')</option>';
+  }).join("") + '<option value="__direct"' + (selected === "__direct" ? " selected" : "") +
+    '>이름 직접 입력 (교적에 없는 분·무명)</option>';
 }
-$("prevMonth").addEventListener("click", function(){ curMonth = shiftMonth(curMonth,-1); renderOfferings(); });
-$("nextMonth").addEventListener("click", function(){ curMonth = shiftMonth(curMonth, 1); renderOfferings(); });
-
-function filterOfferings(list){
-  return list.filter(function(o){
-    if(offerTypeF === "기타"){ if(OFFER_TYPES.indexOf(o.type) !== -1 && o.type !== "기타") return false; }
-    else if(offerTypeF && o.type !== offerTypeF) return false;
-    if(offerNameQ && offeringName(o).indexOf(offerNameQ) === -1) return false;
-    return true;
+function renderQuickEntry(){
+  var box = $("quickEntry");
+  if(!box) return;
+  ["qDate","qMember","qName","qType","qTypeCustom","qAmount","qPay",
+   "xDate","xCategory","xContent","xPerson","xAmount"].forEach(function(id){
+    if($(id)) quickKeep[id] = $(id).value;
   });
-}
-$("offerNameFilter").addEventListener("input", function(){ offerNameQ = this.value.trim(); renderOfferings(); });
-$("offerTypeFilter").addEventListener("change", function(){ offerTypeF = this.value; renderOfferings(); });
-/* 달 고르기: 이상한 달력 칸 대신 '2026년'과 '12월'을 골라 누릅니다. */
-function syncOfferMonthSelects(){
-  var p = curMonth.split("-");
-  var yearSel = $("offerYearFilter"), monthSel = $("offerMonthSelect");
-  var years = selectableYears();
-  if(years.indexOf(+p[0]) === -1){ years.push(+p[0]); years.sort(function(a,b){ return a-b; }); }
-  var html = years.map(function(y){ return '<option value="' + y + '">' + y + '년</option>'; }).join("");
-  if(yearSel.innerHTML !== html) yearSel.innerHTML = html;
-  yearSel.value = p[0];
-  monthSel.value = p[1];
-}
-function pickOfferMonth(){
-  curMonth = $("offerYearFilter").value + "-" + $("offerMonthSelect").value;
-  offerPeriod = "month";
-  $("offerPeriod").value = "month";
-  renderOfferings();
-}
-$("offerYearFilter").addEventListener("change", pickOfferMonth);
-$("offerMonthSelect").addEventListener("change", pickOfferMonth);
-$("offerPeriod").addEventListener("change", function(){ offerPeriod = this.value; renderOfferings(); });
-$("offerFilterReset").addEventListener("click", function(){
-  offerNameQ = ""; offerTypeF = "";
-  $("offerNameFilter").value = ""; $("offerTypeFilter").value = "";
-  renderOfferings();
-});
-function monthOfferings(ym){
-  return state.offerings.filter(function(o){ return (o.date||"").slice(0,7) === ym; })
-    .sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); });
+  var k = quickKeep;
+  var typeOpts = OFFER_TYPES.map(function(t){
+    return '<option value="' + esc(t) + '"' + ((k.qType || "주일헌금") === t ? " selected" : "") + '>' +
+      esc(t === "기타" ? "기타 (직접 넣기)" : t) + '</option>';
+  }).join("");
+  box.innerHTML =
+  '<div class="entry-grid">' +
+    '<div class="entry-card income">' +
+      '<h3>1. 수입 적기 (헌금)</h3>' +
+      '<div class="field"><label for="qMember">성도 고르기</label>' +
+        '<select id="qMember">' + quickMemberOpts(k.qMember || "") + '</select></div>' +
+      '<div class="field" id="qNameField" style="display:' + (k.qMember === "__direct" ? "" : "none") + '">' +
+        '<label for="qName">이름 직접 입력</label>' +
+        '<input type="text" id="qName" value="' + esc(k.qName || "") + '" placeholder="예: 무명, 방문하신 분" autocomplete="off" /></div>' +
+      '<div class="field"><label for="qType">헌금 종류</label>' +
+        '<select id="qType">' + typeOpts + '</select></div>' +
+      '<div class="field" id="qTypeCustomField" style="display:' + (k.qType === "기타" ? "" : "none") + '">' +
+        '<label for="qTypeCustom">기타 종류 직접 넣기</label>' +
+        '<input type="text" id="qTypeCustom" value="' + esc(k.qTypeCustom || "") + '" placeholder="예: 성탄헌금, 특별헌금" autocomplete="off" /></div>' +
+      '<div class="field"><label for="qAmount">금액 (원)</label>' +
+        '<input type="number" id="qAmount" inputmode="numeric" min="0" step="1000" value="' + esc(k.qAmount || "") + '" placeholder="예: 50000" />' +
+        '<div class="quick-amt">' +
+          '<button type="button" class="chip" data-qadd="10000">+1만원</button>' +
+          '<button type="button" class="chip" data-qadd="50000">+5만원</button>' +
+          '<button type="button" class="chip" data-qadd="100000">+10만원</button>' +
+          '<button type="button" class="chip" data-qadd="0">지우기</button>' +
+        '</div></div>' +
+      '<div class="field"><label for="qDate">날짜</label>' +
+        '<input type="date" id="qDate" value="' + esc(k.qDate || todayStr()) + '" /></div>' +
+      '<div class="field"><label for="qPay">낸 방법</label>' +
+        '<select id="qPay">' + options(["현금","계좌이체","카드"], k.qPay || "현금") + '</select></div>' +
+      '<button type="button" class="btn btn-primary" id="qSaveBtn">수입 저장하기</button>' +
+    '</div>' +
+    '<div class="entry-card expense">' +
+      '<h3>2. 지출 적기</h3>' +
+      '<div class="field"><label for="xDate">날짜</label>' +
+        '<input type="date" id="xDate" value="' + esc(k.xDate || todayStr()) + '" /></div>' +
+      '<div class="field"><label for="xCategory">지출 항목</label>' +
+        '<select id="xCategory">' + ledgerCategoryOptions("지출", k.xCategory) + '</select></div>' +
+      '<div class="field"><label for="xContent">내용</label>' +
+        '<input type="text" id="xContent" value="' + esc(k.xContent || "") + '" placeholder="예: 전기요금, 식재료" autocomplete="off" /></div>' +
+      '<div class="field"><label for="xPerson">지출한 사람</label>' +
+        '<input type="text" id="xPerson" value="' + esc(k.xPerson || "") + '" placeholder="예: 김집사" autocomplete="off" /></div>' +
+      '<div class="field"><label for="xAmount">금액 (원)</label>' +
+        '<input type="number" id="xAmount" inputmode="numeric" min="0" step="1000" value="' + esc(k.xAmount || "") + '" placeholder="예: 30000" /></div>' +
+      '<button type="button" class="btn btn-primary" id="xSaveBtn">지출 저장하기</button>' +
+    '</div>' +
+  '</div>';
+
+  $("qMember").addEventListener("change", function(){
+    $("qNameField").style.display = this.value === "__direct" ? "" : "none";
+    if(this.value === "__direct") $("qName").focus();
+  });
+  $("qType").addEventListener("change", function(){
+    $("qTypeCustomField").style.display = this.value === "기타" ? "" : "none";
+    if(this.value === "기타") $("qTypeCustom").focus();
+  });
+  box.querySelectorAll("[data-qadd]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var add = +b.dataset.qadd, amt = $("qAmount");
+      amt.value = add === 0 ? "" : ((+amt.value || 0) + add);
+      amt.focus();
+    });
+  });
+  $("qSaveBtn").addEventListener("click", function(){
+    var date = $("qDate").value;
+    var amount = Math.floor(+$("qAmount").value || 0);
+    if(!date){ toast("날짜를 골라 주세요."); $("qDate").focus(); return; }
+    if(amount <= 0){ toast("금액을 적어 주세요."); $("qAmount").focus(); return; }
+    var memberId = null, name = "";
+    if($("qMember").value === "__direct"){
+      name = $("qName").value.trim();
+      if(!name){ toast("이름을 적어 주세요. (무명이면 ‘무명’이라고 적어 주세요)"); $("qName").focus(); return; }
+    }else if($("qMember").value){
+      memberId = $("qMember").value;
+      name = memberById(memberId).name;
+    }else{ toast("성도를 골라 주세요."); $("qMember").focus(); return; }
+    var chosen = $("qType").value, custom = $("qTypeCustom").value.trim();
+    if(chosen === "기타" && !custom){ toast("기타 종류를 직접 적어 주세요."); $("qTypeCustom").focus(); return; }
+    var type = chosen === "기타" ? custom : chosen;
+    state.offerings.push({ id:uid(), date:date, memberId:memberId, name:name, type:type,
+      typeCustom:(chosen === "기타" ? custom : ""), amount:amount,
+      payMethod:$("qPay").value, memo:"" });
+    quickKeep.qAmount = ""; quickKeep.qName = "";
+    save(); renderAll();
+    toast(name + " 님 " + type + " " + won(amount) + " 수입란에 적었습니다.");
+  });
+  $("xSaveBtn").addEventListener("click", function(){
+    var date = $("xDate").value;
+    var amount = Math.round(+$("xAmount").value || 0);
+    if(!date){ toast("날짜를 골라 주세요."); $("xDate").focus(); return; }
+    if(amount <= 0){ toast("금액을 적어 주세요."); $("xAmount").focus(); return; }
+    if(!$("xPerson").value.trim()){ toast("지출한 사람을 적어 주세요."); $("xPerson").focus(); return; }
+    var category = $("xCategory").value;
+    ledgerList().push({ id:uid(), date:date, kind:"지출", category:category,
+      content:$("xContent").value.trim() || category,
+      person:$("xPerson").value.trim(), amount:amount });
+    quickKeep.xAmount = ""; quickKeep.xContent = "";
+    save(); renderAll();
+    toast("지출란에 적었습니다.");
+  });
 }
 function renderOfferings(){
-  var p = curMonth.split("-");
-  $("monthTitle").textContent = (+p[0]) + "년 " + (+p[1]) + "월";
-  $("monthTotalLabel").textContent = (+p[1]) + "월 헌금 합계";
-  syncOfferMonthSelects();
-  var monthList = monthOfferings(curMonth);
-  var baseList = offerPeriod === "all" ? state.offerings.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); })
-    : offerPeriod === "year" ? state.offerings.filter(function(o){ return (o.date||"").slice(0,4) === p[0]; })
-        .sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); })
-    : monthList;
-  var periodLabel = offerPeriod === "all" ? "모든 해" : offerPeriod === "year" ? (+p[0]) + "년 전체" : (+p[0]) + "년 " + (+p[1]) + "월";
-  if(offerPeriod !== "month"){
-    $("monthTitle").textContent = periodLabel + " 헌금 목록";
-    $("monthTotalLabel").textContent = periodLabel + " 헌금 합계";
-  }
-  var total = baseList.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
-  $("monthTotal").textContent = won(total);
-  var list = filterOfferings(baseList);
-  var fTotal = list.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
-  var cond = [];
-  if(offerNameQ) cond.push("‘" + offerNameQ + "’ 성도");
-  if(offerTypeF) cond.push(offerTypeF);
-  $("offerFilterSummary").innerHTML = periodLabel +
-    (cond.length ? " · " + esc(cond.join(" · ")) : " · 전체") +
-    " 목록 <b>" + list.length + "건</b> · 합계 <b>" + won(fTotal) + "</b>";
-
-  var byType = {};
-  baseList.forEach(function(o){ byType[o.type] = (byType[o.type] || 0) + (+o.amount || 0); });
-  $("monthTypeSummary").innerHTML = allOfferTypes(byType).filter(function(t){ return byType[t]; })
-    .map(function(t){
-      return '<span class="type-pill">' + esc(t) + ' <b>' + won(byType[t]) + '</b></span>';
-    }).join("");
-
+  renderQuickEntry();
   renderWeeklyLedger();
-  if(!list.length){
-    $("offeringList").innerHTML = '<div class="card empty" style="margin-top:18px">' +
-      '<span class="big">' + (baseList.length ? "고른 조건에 맞는 헌금 기록이 없습니다" : "이 기간에는 헌금 기록이 없습니다") + '</span>' +
-      (baseList.length ? '이름이나 종류를 바꿔 보시거나 ‘전체 보기’를 눌러 주세요.' : '기간을 바꾸거나 ‘헌금 기록하기’ 버튼을 눌러 기록해 보세요.') + '</div>';
-    return;
-  }
-  var html = "", curDay = "";
-  list.forEach(function(o){
-    if(o.date !== curDay){
-      if(curDay) html += "</div>";
-      curDay = o.date;
-      var daySum = list.filter(function(x){ return x.date === curDay; })
-        .reduce(function(s,x){ return s + (+x.amount || 0); }, 0);
-      html += '<div class="day-head">' + fmtDate(curDay) + ' · ' + won(daySum) + '</div><div class="offer-list">';
-    }
-    html += '<div class="offer-row"><div class="offer-main">' +
-      '<span class="who">' + esc(offeringName(o)) + '</span> ' +
-      '<span class="badge badge-type">' + esc(o.type) + '</span>' +
-      (o.memo ? '<div class="memo">' + esc(o.memo) + '</div>' : '') +
-      '</div><span class="offer-amt">' + won(o.amount) + '</span>' +
-      '<button type="button" class="btn btn-edit" data-edit-offer="' + o.id + '">수정</button>' +
-      '<button type="button" class="btn btn-danger" style="flex:none;min-height:48px;padding:9px 14px" data-del-offer="' + o.id + '">삭제</button></div>';
-  });
-  html += "</div>";
-  $("offeringList").innerHTML = html;
-  $("offeringList").querySelectorAll("[data-edit-offer]").forEach(function(b){
-    b.addEventListener("click", function(){
-      openOfferingForm(state.offerings.filter(function(o){ return o.id === b.dataset.editOffer; })[0]);
-    });
-  });
-  $("offeringList").querySelectorAll("[data-del-offer]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var o = state.offerings.filter(function(x){ return x.id === b.dataset.delOffer; })[0];
-      confirmModal("헌금 기록을 삭제할까요?",
-        fmtDate(o.date) + " · " + offeringName(o) + " · " + o.type + " " + won(o.amount) + " 기록을 지웁니다.",
-        "삭제하기", function(){
-          state.offerings = state.offerings.filter(function(x){ return x.id !== o.id; });
-          save(); renderAll(); toast("헌금 기록을 삭제했습니다.");
-        });
-    });
-  });
 }
-
 
 /* ================= 수입·지출 장부 =================
    헌금은 자동으로 수입에 더해집니다. 수입 란에는 헌금 말고 들어온 돈만 적습니다.
@@ -2293,10 +2251,6 @@ function ledgerYearSummaryHtml(rowsAll, year){
 function renderWeeklyLedger(){
   var box = $("weeklyLedger");
   if(!box) return;
-  var keep = {};
-  ["ledgerDate","ledgerKind","ledgerCategory","ledgerContent","ledgerPerson","ledgerAmount"].forEach(function(id){
-    if($(id)) keep[id] = $(id).value;
-  });
   var allRows = weeklyLedgerRows();
   var ledgerYears = uniqueValues(allRows, function(r){ return r.end.slice(0,4); });
   var thisYear = String(new Date().getFullYear());
@@ -2322,25 +2276,7 @@ function renderWeeklyLedger(){
       }).join("") + '</select></div>' +
       '<p class="sec-note" style="margin:0">' + ledgerYearSel + '년 장부 <b>' + rowsAll.length + '주차</b>가 쌓여 있습니다.' +
       (pickedWeek ? ' 지금 <b>' + pickedWeek.weekLabel + '</b>를 보고 있습니다.' : ' 최근 <b>' + rows.length + '주차</b>를 먼저 봅니다.') + '</p></div>' +
-    '<div id="ledgerEntryBox" style="border:2px solid var(--accent);border-radius:18px;padding:16px;margin:14px 0;background:#fff">' +
-    '<h4 style="margin:0 0 4px;font-size:20px">지출 적기 · 헌금 말고 다른 수입 적기</h4>' +
-    '<p class="sec-note" style="margin:0 0 12px">헌금은 위 ‘헌금 기록하기’로 넣으면 아래 <b>수입란</b>에 자동으로 들어갑니다. 여기서는 헌금 말고 들어온 돈과 쓴 돈(지출)만 골라 적으세요. 적은 내역은 그 주 장부에 쌓이고, 최종 금액이 다음 주 이월금이 됩니다.</p>' +
-    '<div class="toolbar" style="margin:0;align-items:flex-end">' +
-      '<div><label for="ledgerDate" style="font-weight:700;display:block;margin-bottom:6px">날짜</label>' +
-      '<input type="date" id="ledgerDate" value="' + esc(keep.ledgerDate || todayStr()) + '" /></div>' +
-      '<div><label for="ledgerKind" style="font-weight:700;display:block;margin-bottom:6px">수입 / 지출 구분</label>' +
-      '<select id="ledgerKind"><option' + (keep.ledgerKind === "수입" ? " selected" : "") + '>수입</option>' +
-      '<option' + (keep.ledgerKind === "지출" ? " selected" : "") + '>지출</option></select></div>' +
-      '<div><label for="ledgerCategory" style="font-weight:700;display:block;margin-bottom:6px">항목</label>' +
-      '<select id="ledgerCategory">' + ledgerCategoryOptions(keep.ledgerKind || "수입", keep.ledgerCategory) + '</select></div>' +
-      '<div class="grow"><label for="ledgerContent" style="font-weight:700;display:block;margin-bottom:6px">내용</label>' +
-      '<input type="text" id="ledgerContent" value="' + esc(keep.ledgerContent || "") + '" placeholder="상세 내용 (예: 전기요금)" autocomplete="off" /></div>' +
-      '<div><label for="ledgerPerson" style="font-weight:700;display:block;margin-bottom:6px">지출한 사람 (담당자)</label>' +
-      '<input type="text" id="ledgerPerson" value="' + esc(keep.ledgerPerson || "") + '" placeholder="예: 김집사" autocomplete="off" /></div>' +
-      '<div><label for="ledgerAmount" style="font-weight:700;display:block;margin-bottom:6px">금액</label>' +
-      '<input type="number" id="ledgerAmount" min="0" step="1" inputmode="numeric" value="' + esc(keep.ledgerAmount || "") + '" placeholder="0" /></div>' +
-      '<button type="button" class="btn btn-primary" id="addLedgerBtn" style="min-height:60px;font-size:18px">장부에 적기</button>' +
-    '</div></div>';
+    '';
   var weeksHtml = "";
   rows.forEach(function(r, idx){
     /* 최근 한 주만 다 보이고, 그 이전 주는 감춰 두었다가 누르면 나옵니다. */
@@ -2362,13 +2298,15 @@ function renderWeeklyLedger(){
       weeksHtml += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">' + Object.keys(byType).map(function(k){
         return '<span class="badge" style="background:#DDEBD8;color:#2F5D2A;font-size:15px;padding:8px 12px">' + esc(k) + ' ' + byType[k].n + '건 · ' + won(byType[k].sum) + '</span>';
       }).join("") + '</div>';
-      weeksHtml += '<table class="ledger-table"><thead><tr><th>날짜</th><th>누가</th><th>어떤 헌금</th><th>낸 방법</th><th class="num">얼마</th></tr></thead><tbody>' +
+      weeksHtml += '<table class="ledger-table"><thead><tr><th>날짜</th><th>누가</th><th>어떤 헌금</th><th>낸 방법</th><th class="num">얼마</th><th></th></tr></thead><tbody>' +
         r.offerings.map(function(o){
           return '<tr><td style="white-space:nowrap">' + fmtDateShort(o.date) + '</td>' +
             '<td class="who">' + esc(offeringName(o)) + '</td>' +
             '<td>' + esc(o.type) + (o.memo ? ' <span style="color:var(--muted)">· ' + esc(o.memo) + '</span>' : '') + '</td>' +
             '<td style="white-space:nowrap">' + esc(o.payMethod || '현금') + '</td>' +
-            '<td class="num">' + won(o.amount) + '</td></tr>';
+            '<td class="num">' + won(o.amount) + '</td>' +
+            '<td style="white-space:nowrap;text-align:right"><button type="button" class="btn btn-edit" data-edit-offer="' + o.id + '">수정</button> ' +
+            '<button type="button" class="btn btn-danger" style="min-height:48px;padding:9px 14px" data-del-offer="' + o.id + '">삭제</button></td></tr>';
         }).join("") + '</tbody></table>';
     }else{
       weeksHtml += '<p class="sec-note" style="margin:8px 0">이 주에는 헌금 기록이 없습니다.</p>';
@@ -2409,11 +2347,8 @@ function renderWeeklyLedger(){
   var firstWeekEnd = weeksHtml.indexOf("</section>");
   var firstWeek = firstWeekEnd === -1 ? weeksHtml : weeksHtml.slice(0, firstWeekEnd + 10);
   var restWeeks = firstWeekEnd === -1 ? "" : weeksHtml.slice(firstWeekEnd + 10);
-  var entryStart = html.indexOf('<div id="ledgerEntryBox"');
-  var entryHtml = entryStart === -1 ? "" : html.slice(entryStart);
-  if(entryStart !== -1) html = html.slice(0, entryStart);
-  html = html + firstWeek + entryHtml + restWeeks + ledgerYearSummaryHtml(rowsAll, ledgerYearSel) +
-    monthFinanceHtml() + settlementHtml();
+  html = html + firstWeek + restWeeks + ledgerYearSummaryHtml(rowsAll, ledgerYearSel) +
+    settlementHtml();
   if(!pickedWeek && rowsAll.length > 12){
     html += '<div class="more-row">' +
       (rows.length < rowsAll.length
@@ -2438,37 +2373,21 @@ function renderWeeklyLedger(){
   if(ledgerLessBtn) ledgerLessBtn.addEventListener("click", function(){
     ledgerShowCount = 12; renderWeeklyLedger();
   });
-  $("ledgerKind").addEventListener("change", function(){
-    $("ledgerCategory").innerHTML = ledgerCategoryOptions(this.value);
-  });
-  $("settlementPeriod").addEventListener("change", function(){
-    settlementState.period = this.value; renderWeeklyLedger();
-  });
-  $("settlementDate").addEventListener("change", function(){
-    settlementState.date = this.value; renderWeeklyLedger();
-  });
-  $("printSettlementBtn").addEventListener("click", function(){
-    showPrint(settlementReportHtml(true));
-  });
-  box.querySelectorAll("[data-budget-kind]").forEach(function(inp){
-    inp.addEventListener("change", function(){
-      var year=(settlementState.date||todayStr()).slice(0,4);
-      if(!state.budgets) state.budgets={};
-      if(!state.budgets[year]) state.budgets[year]={income:{},expense:{}};
-      state.budgets[year][inp.dataset.budgetKind][inp.dataset.budgetCat]=Math.round(+inp.value||0);
-      save(); renderWeeklyLedger(); toast("예산을 저장했습니다.");
+  box.querySelectorAll("[data-edit-offer]").forEach(function(b){
+    b.addEventListener("click", function(){
+      openOfferingForm(state.offerings.filter(function(o){ return o.id === b.dataset.editOffer; })[0]);
     });
   });
-  $("addLedgerBtn").addEventListener("click", function(){
-    var parsed = parseDateInput($("ledgerDate").value, false);
-    var content = $("ledgerContent").value.trim();
-    var amount = Math.round(+$("ledgerAmount").value || 0);
-    if(parsed.error || !parsed.value){ toast("날짜를 확인해 주세요."); return; }
-    var category = $("ledgerCategory").value;
-    if(amount <= 0){ toast("금액을 적어 주세요."); $("ledgerAmount").focus(); return; }
-    if($("ledgerKind").value === "지출" && !$("ledgerPerson").value.trim()){ toast("지출한 사람을 적어 주세요."); $("ledgerPerson").focus(); return; }
-    ledgerList().push({ id:uid(), date:parsed.value, kind:$("ledgerKind").value, category:category, content:content || category, person:$("ledgerPerson").value.trim(), amount:amount });
-    save(); renderAll(); toast("수입·지출 장부에 적었습니다.");
+  box.querySelectorAll("[data-del-offer]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var o = state.offerings.filter(function(x){ return x.id === b.dataset.delOffer; })[0];
+      confirmModal("헌금 기록을 삭제할까요?",
+        fmtDate(o.date) + " · " + offeringName(o) + " · " + o.type + " " + won(o.amount) + " 기록을 지웁니다.",
+        "삭제하기", function(){
+          state.offerings = state.offerings.filter(function(x){ return x.id !== o.id; });
+          save(); renderAll(); toast("헌금 기록을 삭제했습니다.");
+        });
+    });
   });
   box.querySelectorAll("[data-edit-ledger]").forEach(function(b){
     b.addEventListener("click", function(){
@@ -4894,25 +4813,6 @@ function printMembers(){
     (mode === "all" ? "" : " (" + modeLabels[mode] + ")") + "</h1>" +
     '<p class="p-sub">' + sub + "</p>" + body);
 }
-function printMonth(){
-  var list = monthOfferings(curMonth).slice().reverse();
-  var p = curMonth.split("-");
-  var total = list.reduce(function(s,o){ return s + (+o.amount || 0); }, 0);
-  var byType = {};
-  list.forEach(function(o){ byType[o.type] = (byType[o.type] || 0) + (+o.amount || 0); });
-  var rows = list.length ? list.map(function(o){
-    return "<tr><td>" + fmtDate(o.date) + "</td><td><b>" + esc(offeringName(o)) + "</b></td><td>" +
-      esc(o.type) + '</td><td class="num">' + won(o.amount) + "</td><td>" + esc(o.memo) + "</td></tr>";
-  }).join("") : '<tr><td colspan="5" style="text-align:center">이 달에는 헌금 기록이 없습니다.</td></tr>';
-  var summary = allOfferTypes(byType).filter(function(t){ return byType[t]; })
-    .map(function(t){ return esc(t) + " " + won(byType[t]); }).join(" · ");
-  showPrint("<h1>" + esc(churchLabel()) + " 헌금 내역</h1>" +
-    '<p class="p-sub">' + (+p[0]) + "년 " + (+p[1]) + "월 · " + list.length + "건</p>" +
-    "<table><thead><tr><th>날짜</th><th>이름</th><th>종류</th><th class=\"num\">금액</th><th>메모</th></tr></thead>" +
-    "<tbody>" + rows + "</tbody></table>" +
-    (summary ? '<p style="margin-top:14px">' + summary + "</p>" : "") +
-    '<p class="p-total">합계 ' + won(total) + "</p>");
-}
 /* 출석 통계, 헌금 통계, 기부금 영수증 목록을 따로 인쇄합니다. 누르는 버튼·고르는 칸은 뺍니다. */
 function printYearScreen(kind){
   var isAttendance = kind === "attendance";
@@ -6060,17 +5960,8 @@ function renderAll(){
 $("guideBtn").addEventListener("click", openGuide);
 $("settingsBtn").addEventListener("click", openSettings);
 $("addMemberBtn").addEventListener("click", function(){ openMemberForm(null); });
-$("addOfferingBtn").addEventListener("click", function(){ openOfferingForm(null); });
-$("gotoLedgerEntryBtn").addEventListener("click", function(){
-  var box = $("ledgerEntryBox"); if(!box) return;
-  var kind = $("ledgerKind");
-  if(kind && kind.value !== "지출"){ kind.value = "지출"; $("ledgerCategory").innerHTML = ledgerCategoryOptions("지출"); }
-  box.scrollIntoView({behavior:"smooth", block:"center"});
-  var amt = $("ledgerContent"); if(amt) setTimeout(function(){ amt.focus(); }, 450);
-});
 bindPrintMemberModes();
 $("printMembersBtn").addEventListener("click", printMembers);
-$("printMonthBtn").addEventListener("click", printMonth);
 
 renderAll();
 initSync();
