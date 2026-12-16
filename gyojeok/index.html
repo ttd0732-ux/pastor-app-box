@@ -1188,7 +1188,7 @@ var personShowCount = LIST_PAGE, personSearchQ = "", personSmallF = "", personRo
 var attShowCount = LIST_PAGE, attPeopleShowCount = LIST_PAGE;
 var attSearchQ = "", attSmallF = "", attRoleF = "";
 var visitShowCount = LIST_PAGE;
-var ledgerYearSel = "", ledgerShowCount = 12;
+var ledgerYearSel = "", ledgerShowCount = 12, ledgerWeekSel = "";
 var receiptSearchQ = "", receiptShowCount = LIST_PAGE;
 function uniqueValues(list, fn){
   var seen = {}, out = [];
@@ -2006,7 +2006,7 @@ function ledgerWeekLabel(start){
   var firstStart = weekStartStr(year + "-01-01");
   var a = firstStart.split("-"), b = start.split("-");
   var days = Math.round((new Date(+b[0],+b[1]-1,+b[2]) - new Date(+a[0],+a[1]-1,+a[2])) / 86400000);
-  return year + "년 " + (Math.floor(days / 7) + 1) + "주";
+  return year + "년 " + (Math.floor(days / 7) + 1) + "주차";
 }
 function weeklyLedgerRows(){
   var weeks = {};
@@ -2199,11 +2199,11 @@ function ledgerSummaryHtml(r){
     '<div style="font-size:15px;font-weight:800;letter-spacing:.04em">현재 잔액</div>' +
     '<div style="font-size:32px;font-weight:900;margin-top:2px;white-space:nowrap">' + won(r.after) + '</div>' +
     '<div style="font-size:14px;font-weight:700;margin-top:4px">지난주 이월금 ' + won(r.before) +
-    ' + 수입 ' + won(r.incomeTotal) + ' − 지출 ' + won(r.expense) + ' = 현재 잔액</div>' +
+    ' + 수입(헌금) ' + won(r.incomeTotal) + ' − 지출 ' + won(r.expense) + ' = 현재 잔액</div>' +
     '<div style="font-size:14px;font-weight:800;margin-top:2px">이 잔액은 다음 주 이월금으로 자동 이월됩니다.</div></div>' +
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0">' +
     cell("지난주 이월금", r.before) +
-    cell("이주의 수입 합계", r.incomeTotal) + cell("이주의 지출 합계", r.expense) +
+    cell("이주의 수입(헌금) 합계", r.incomeTotal) + cell("이주의 지출 합계", r.expense) +
     cell("현재 잔액 · 다음 주로 이월되는 돈", r.after, true) + '</div>';
 }
 function renderWeeklyLedger(){
@@ -2219,19 +2219,25 @@ function renderWeeklyLedger(){
   if(!ledgerYearSel || ledgerYears.indexOf(ledgerYearSel) === -1)
     ledgerYearSel = ledgerYears[0] || String(new Date().getFullYear());
   var rowsAll = allRows.filter(function(r){ return r.end.slice(0,4) === ledgerYearSel; });
-  var rows = rowsAll.slice(0, ledgerShowCount);
+  var pickedWeek = rowsAll.filter(function(r){ return r.start === ledgerWeekSel; })[0];
+  var rows = pickedWeek ? [pickedWeek] : rowsAll.slice(0, ledgerShowCount);
   var html = '<div class="card" style="margin-top:22px">' +
     '<h3 style="margin-top:0">수입 · 지출 장부</h3>' +
-    '<p class="sec-note">주마다 헌금한 사람 명단, 이주의 수입내역, 이주의 지출내역이 모두 저장됩니다. ' +
-    '지난주에서 넘겨받은 돈에 이번 주 헌금과 수입을 더하고 지출을 빼면 총금액이 나오고, 그 총금액이 다음 주로 넘길 돈으로 이어집니다. 수입 란에는 헌금 말고 들어온 돈만 적으세요. ' +
-    '주별 장부는 해마다 쌓이니, 아래에서 연도를 골라 지난 주도 그대로 볼 수 있습니다.</p>' +
+    '<p class="sec-note">헌금이 곧 수입입니다. <b>수입(헌금)</b> 칸에는 누가 어떤 헌금을 얼마 했는지, <b>지출</b> 칸에는 어떤 항목을 누가 지출했는지가 나옵니다. ' +
+    '2026년 1주차·2주차·3주차 식으로 주차마다 장부가 계속 쌓이고, 지난주 이월금에 수입을 더하고 지출을 빼면 현재 잔액이 되며 다음 주로 이월됩니다. ' +
+    '아래에서 연도와 주차를 골라 지난 주도 그대로 볼 수 있습니다. 헌금 말고 들어온 돈만 아래 적기 칸에서 수입으로 적으세요.</p>' +
     '<div class="toolbar" style="margin:0 0 6px;align-items:flex-end">' +
       '<div><label for="ledgerYear" style="font-weight:700;display:block;margin-bottom:6px">장부 연도 고르기 (지난 해도 봅니다)</label>' +
       '<select id="ledgerYear">' + ledgerYears.map(function(yy){
         return '<option value="' + yy + '"' + (yy === ledgerYearSel ? " selected" : "") + '>' + yy + '년</option>';
       }).join("") + '</select></div>' +
-      '<p class="sec-note" style="margin:0">' + ledgerYearSel + '년 장부 <b>' + rowsAll.length + '주</b> 중 먼저 <b>' +
-      rows.length + '주</b>를 보고 있습니다.</p></div>' +
+      '<div><label for="ledgerWeek" style="font-weight:700;display:block;margin-bottom:6px">주차 골라 보기</label>' +
+      '<select id="ledgerWeek"><option value="">최근 주차부터 보기</option>' + rowsAll.map(function(r){
+        return '<option value="' + r.start + '"' + (r.start === ledgerWeekSel ? " selected" : "") + '>' +
+          r.weekLabel + ' (' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ')</option>';
+      }).join("") + '</select></div>' +
+      '<p class="sec-note" style="margin:0">' + ledgerYearSel + '년 장부 <b>' + rowsAll.length + '주차</b>가 쌓여 있습니다.' +
+      (pickedWeek ? ' 지금 <b>' + pickedWeek.weekLabel + '</b>를 보고 있습니다.' : ' 최근 <b>' + rows.length + '주차</b>를 먼저 봅니다.') + '</p></div>' +
     monthFinanceHtml() + settlementHtml() +
     '<div class="toolbar" style="margin:0;align-items:flex-end">' +
       '<div><label for="ledgerDate" style="font-weight:700;display:block;margin-bottom:6px">날짜</label>' +
@@ -2254,12 +2260,14 @@ function renderWeeklyLedger(){
     var isCollapsedWeek = idx > 0;
     html += isCollapsedWeek
       ? '<details style="border-top:1px solid var(--line-soft);margin-top:14px;padding-top:12px"><summary style="font-weight:800;cursor:pointer">' +
-        r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 헌금 ' + won(r.offeringTotal) + ' · 수입 ' + won(r.incomeTotal) + ' · 지출 ' + won(r.expense) + ' · 다음 주 이월금 ' + won(r.after) + ' · 눌러서 보기</summary>'
+        r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 수입(헌금) ' + won(r.incomeTotal) + ' · 지출 ' + won(r.expense) + ' · 다음 주 이월금 ' + won(r.after) + ' · 눌러서 보기</summary>'
       : '<section style="border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px">' +
         '<h4 style="margin:0;font-size:18px">' + r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
     html +=
       ledgerSummaryHtml(r) +
-      '<b>수입 · 누가 어떤 헌금을 얼마 했는지 · 헌금 합계 ' + won(r.offeringTotal) + '</b>';
+      '<div style="border:2px solid #B9D3B2;background:#F2F8EF;border-radius:18px;padding:14px 16px;margin:14px 0">' +
+      '<h5 style="margin:0;font-size:19px;color:#2F5D2A">수입 (헌금) · 합계 ' + won(r.incomeTotal) + '</h5>' +
+      '<b style="display:block;margin-top:10px">헌금 · 누가 어떤 헌금을 얼마 했는지 · 헌금 합계 ' + won(r.offeringTotal) + '</b>';
     if(r.offerings.length){
       html += '<div class="offer-list">' + r.offerings.map(function(o){
         return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(offeringName(o)) + '</span> ' +
@@ -2273,8 +2281,10 @@ function renderWeeklyLedger(){
     ["수입","지출"].forEach(function(kind){
       var isOut = kind === "지출";
       var list = r.entries.filter(function(e){ return (e.kind === "지출") === isOut; });
-      html += '<b style="display:block;margin-top:14px">' + (isOut ? '지출 · 어떤 항목을 누가 지출했는지 · 지출 합계 ' + won(r.expense)
-        : '헌금 말고 다른 수입내역 · 다른 수입 합계 ' + won(r.income)) + '</b>';
+      if(isOut) html += '</div><div style="border:2px solid #E8B7B0;background:#FDF1EF;border-radius:18px;padding:14px 16px;margin:14px 0">' +
+        '<h5 style="margin:0;font-size:19px;color:#8A2D1F">지출 · 합계 ' + won(r.expense) + '</h5>';
+      html += '<b style="display:block;margin-top:10px">' + (isOut ? '어떤 항목을 누가 지출했는지'
+        : '헌금 말고 다른 수입 · 합계 ' + won(r.income)) + '</b>';
       if(list.length){
         html += '<div class="offer-list">' + list.map(function(e){
           return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(e.content) + '</span> ' +
@@ -2288,9 +2298,9 @@ function renderWeeklyLedger(){
         html += '<p class="sec-note" style="margin:8px 0 0">이 주에는 ' + (isOut ? '지출' : '헌금 말고 다른 수입') + ' 기록이 없습니다.</p>';
       }
     });
-    html += isCollapsedWeek ? '</details>' : '</section>';
+    html += '</div>' + (isCollapsedWeek ? '</details>' : '</section>');
   });
-  if(rowsAll.length > 12){
+  if(!pickedWeek && rowsAll.length > 12){
     html += '<div class="more-row">' +
       (rows.length < rowsAll.length
         ? '<button type="button" class="btn btn-primary" id="ledgerMoreBtn">지난 주 더 보기 · 남은 ' +
@@ -2302,7 +2312,10 @@ function renderWeeklyLedger(){
   html += '</div>';
   box.innerHTML = html;
   $("ledgerYear").addEventListener("change", function(){
-    ledgerYearSel = this.value; ledgerShowCount = 12; renderWeeklyLedger();
+    ledgerYearSel = this.value; ledgerShowCount = 12; ledgerWeekSel = ""; renderWeeklyLedger();
+  });
+  $("ledgerWeek").addEventListener("change", function(){
+    ledgerWeekSel = this.value; renderWeeklyLedger();
   });
   var ledgerMoreBtn = $("ledgerMoreBtn"), ledgerLessBtn = $("ledgerLessBtn");
   if(ledgerMoreBtn) ledgerMoreBtn.addEventListener("click", function(){
