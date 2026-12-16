@@ -2229,6 +2229,34 @@ function ledgerSummaryHtml(r){
     cell("이주의 수입(헌금) 합계", r.incomeTotal) + cell("이주의 지출 합계", r.expense) +
     cell("현재 잔액 · 다음 주로 이월되는 돈", r.after, true) + '</div>';
 }
+/* 한 주마다 항목화: 그 주 수입·지출을 항목별로 나눠 합계를 보여 줍니다. */
+function ledgerWeekItemsHtml(r){
+  var inBy = {}, outBy = {};
+  r.offerings.forEach(function(o){
+    var k = o.type || "헌금";
+    inBy[k] = (inBy[k] || 0) + (+o.amount || 0);
+  });
+  r.entries.forEach(function(e){
+    var k = e.category || e.content || "기타";
+    if(e.kind === "지출") outBy[k] = (outBy[k] || 0) + (+e.amount || 0);
+    else inBy[k] = (inBy[k] || 0) + (+e.amount || 0);
+  });
+  function rows(obj, color){
+    var keys = Object.keys(obj).sort(function(a,b){ return obj[b] - obj[a]; });
+    if(!keys.length) return '<p class="sec-note" style="margin:6px 0 0">기록이 없습니다.</p>';
+    return keys.map(function(k){
+      return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line-soft)">' +
+        '<span style="font-weight:700">' + esc(k) + '</span>' +
+        '<span style="font-weight:900;white-space:nowrap;color:' + color + '">' + won(obj[k]) + '</span></div>';
+    }).join("");
+  }
+  return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0">' +
+    '<div style="border:1px solid #B9D3B2;border-radius:16px;padding:12px 14px;background:#fff">' +
+      '<b style="color:#2F5D2A">이 주 수입 항목별 · 합계 ' + won(r.incomeTotal) + '</b>' + rows(inBy, "#2F5D2A") + '</div>' +
+    '<div style="border:1px solid #E8B7B0;border-radius:16px;padding:12px 14px;background:#fff">' +
+      '<b style="color:#8A2D1F">이 주 지출 항목별 · 합계 ' + won(r.expense) + '</b>' + rows(outBy, "#B3261E") + '</div>' +
+  '</div>';
+}
 function renderWeeklyLedger(){
   var box = $("weeklyLedger");
   if(!box) return;
@@ -2290,6 +2318,7 @@ function renderWeeklyLedger(){
         '<h4 style="margin:0;font-size:18px">' + r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
     html +=
       ledgerSummaryHtml(r) +
+      ledgerWeekItemsHtml(r) +
       '<div style="border:2px solid #B9D3B2;background:#F2F8EF;border-radius:18px;padding:14px 16px;margin:14px 0">' +
       '<h5 style="margin:0;font-size:19px;color:#2F5D2A">수입 (헌금) · 합계 ' + won(r.incomeTotal) + '</h5>' +
       '<b style="display:block;margin-top:10px">헌금 · 누가 어떤 헌금을 얼마 했는지 · 헌금 합계 ' + won(r.offeringTotal) + '</b>';
