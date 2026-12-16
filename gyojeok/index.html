@@ -840,7 +840,7 @@
   <!-- 심방 -->
   <section class="panel" id="panel-visits" role="tabpanel">
     <h2 class="sec">심방</h2>
-    <p class="sec-note">성도별로 심방 날짜·종류·내용·기도제목·다음 심방 예정일을 모아 봅니다.</p>
+    <p class="sec-note">연도를 고르면 그 해 심방한 성도와 횟수를 한눈에 보고, 성도별 심방 날짜·종류·내용·기도제목·다음 심방 예정일도 모아 봅니다. 지난 해 기록도 그대로 남습니다.</p>
     <div class="card" style="margin-bottom:18px">
       <h3 style="margin-top:0">이주에 심방할 성도</h3>
       <p class="sec-note">심방할 성도와 심방 종류·날짜·시간·장소·내용을 잡아 두면 연도·월·몇 주차(일~일)로 기록되고 홈의 ‘이주에 심방할 성도’에도 나옵니다. 주가 바뀌면 자동으로 바뀝니다.</p>
@@ -1186,6 +1186,7 @@ var memberShowCount = LIST_PAGE;
 var personShowCount = LIST_PAGE, personSearchQ = "", personSmallF = "", personRoleF = "";
 var attShowCount = LIST_PAGE, attPeopleShowCount = LIST_PAGE;
 var attSearchQ = "", attSmallF = "", attRoleF = "";
+var visitShowCount = LIST_PAGE;
 function uniqueValues(list, fn){
   var seen = {}, out = [];
   list.forEach(function(x){ var v = fn(x); if(v && !seen[v]){ seen[v] = true; out.push(v); } });
@@ -2536,7 +2537,7 @@ function renderSplitScreens(){
       (yy === thisYear ? " (올해)" : "") + '</option>';
   }).join("");
   function yearBar(kind, printLabel){
-    return '<div class="year-bar"><b style="font-size:17px">연도 고르기</b>' +
+    return '<div class="year-bar"><b style="font-size:17px">연도 고르기 (지난 해도 그대로 봅니다)</b>' +
       '<div class="year-quick">' + quick + '</div>' +
       '<select class="year-select" aria-label="연도 고르기">' + yearOpts + '</select>' +
       '<button type="button" class="btn btn-primary print-stats-btn" data-print-kind="' + kind + '">🖨 ' + printLabel + '</button></div>';
@@ -2713,19 +2714,23 @@ function renderSplitScreens(){
       receiptListHtml + '</div>' +
     bottomPrint("receipt", y + '년 기부금 영수증 목록 인쇄');
 
+  function setYearAndRender(yy){
+    selectedYear = yy;
+    personExpanded = false;
+    personShowCount = LIST_PAGE; attShowCount = LIST_PAGE; attPeopleShowCount = LIST_PAGE;
+    if(yy === new Date().getFullYear()) attCheckDate = lastSundayStr();
+    else{
+      var d = new Date(yy, 11, 31);
+      d.setDate(d.getDate() - d.getDay());
+      attCheckDate = yy + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+    }
+    renderSplitScreens();
+  }
   document.querySelectorAll("[data-year-choice]").forEach(function(b){
-    b.addEventListener("click", function(){
-      selectedYear = +b.dataset.yearChoice;
-      personExpanded = false;
-      renderSplitScreens();
-    });
+    b.addEventListener("click", function(){ setYearAndRender(+b.dataset.yearChoice); });
   });
   document.querySelectorAll(".year-select").forEach(function(sel){
-    sel.addEventListener("change", function(){
-      selectedYear = +this.value;
-      personExpanded = false;
-      renderSplitScreens();
-    });
+    sel.addEventListener("change", function(){ setYearAndRender(+this.value); });
   });
   document.querySelectorAll("[data-print-kind]").forEach(function(b){
     b.addEventListener("click", function(){ printYearScreen(b.dataset.printKind); });
@@ -3298,8 +3303,28 @@ function renderVisits(){
   var yearVisits = allVisits.filter(function(r){ return String(r.visit.date || "").slice(0, 4) === visitYear; });
   var upcoming = allVisits.filter(function(r){ return r.visit.next && r.visit.next >= todayStr(); })
     .sort(function(a,b){ return a.visit.next.localeCompare(b.visit.next); });
+  var visitedMap = {};
+  yearVisits.forEach(function(r){
+    var key = r.member.id;
+    if(!visitedMap[key]) visitedMap[key] = { member:r.member, count:0, last:"", types:{} };
+    visitedMap[key].count += 1;
+    if((r.visit.date || "") > visitedMap[key].last) visitedMap[key].last = r.visit.date || "";
+    var vt = r.visit.type || "기타";
+    visitedMap[key].types[vt] = (visitedMap[key].types[vt] || 0) + 1;
+  });
+  var visitedPeople = Object.keys(visitedMap).map(function(k){ return visitedMap[k]; })
+    .sort(function(a,b){ return b.count - a.count || a.member.name.localeCompare(b.member.name, "ko"); });
+  var typeCounts = {};
+  yearVisits.forEach(function(r){
+    var vt = r.visit.type || "기타";
+    typeCounts[vt] = (typeCounts[vt] || 0) + 1;
+  });
+  var typeSummary = VISIT_TYPES.filter(function(t){ return typeCounts[t]; })
+    .map(function(t){ return t + " " + typeCounts[t] + "회"; }).join(" · ");
   summaryEl.innerHTML = '<div class="stat-grid" style="margin-top:6px">' +
-    '<div class="stat"><div class="label">' + visitYear + '년 심방기록</div><div class="value">' + yearVisits.length + '<small>회</small></div></div>' +
+    '<div class="stat"><div class="label">' + visitYear + '년 심방한 성도</div><div class="value">' + visitedPeople.length + '<small>명</small></div></div>' +
+    '<div class="stat"><div class="label">' + visitYear + '년 심방기록</div><div class="value">' + yearVisits.length + '<small>회</small></div>' +
+    (typeSummary ? '<div style="margin-top:8px;font-weight:700">' + esc(typeSummary) + '</div>' : '') + '</div>' +
     '<div class="stat"><div class="label">다음 심방 예정</div><div class="value">' + upcoming.length + '<small>건</small></div>' +
     (upcoming.length ? '<div style="margin-top:8px;font-weight:700">' + esc(upcoming[0].member.name) + ' · ' + fmtDate(upcoming[0].visit.next) + '</div>' : '') +
     '</div></div>';
@@ -3321,7 +3346,27 @@ function renderVisits(){
     listEl.innerHTML = '<div class="card empty"><span class="big">' + visitYear + '년 심방 기록이 없습니다</span>연도를 바꾸거나 성도 이름을 검색해 새 심방기록을 적어 주세요.</div>';
     return;
   }
-  listEl.innerHTML = displayMembers.map(function(m){
+  var summaryRows = visitedPeople.filter(function(vp){
+    return members.some(function(m){ return m.id === vp.member.id; });
+  });
+  var shownSummary = summaryRows.slice(0, visitShowCount);
+  var visitSummaryHtml = summaryRows.length
+    ? '<section class="card" style="margin-bottom:16px"><h3 style="margin-top:0">' + visitYear +
+      '년 심방한 성도 한눈에 (' + summaryRows.length + '명 · 모두 ' +
+      summaryRows.reduce(function(a,vp){ return a + vp.count; }, 0) + '회)</h3>' +
+      '<table class="plain"><thead><tr><th>이름</th><th>소그룹</th><th class="num">횟수</th><th>마지막 심방</th><th>종류</th></tr></thead><tbody>' +
+      shownSummary.map(function(vp){
+        var gp = memberGroupParts(vp.member);
+        return '<tr><td><b>' + esc(vp.member.name) + '</b>' +
+          (vp.member.role ? ' <span class="badge badge-role">' + esc(vp.member.role) + '</span>' : '') + '</td>' +
+          '<td>' + esc(gp.small || "소그룹 없음") + '</td>' +
+          '<td class="num"><b>' + vp.count + '회</b></td>' +
+          '<td>' + fmtDate(vp.last) + '</td>' +
+          '<td>' + esc(Object.keys(vp.types).map(function(t){ return t + " " + vp.types[t] + "회"; }).join(" · ")) + '</td></tr>';
+      }).join("") + '</tbody></table>' +
+      moreRowHtml("visits", shownSummary.length, summaryRows.length) + '</section>'
+    : "";
+  listEl.innerHTML = visitSummaryHtml + displayMembers.map(function(m){
     var list = sortedVisits(m).filter(function(x){ return String(x.date || "").slice(0, 4) === visitYear; });
     var records = list.length ? list.map(function(x){
       return '<div class="card" style="margin:12px 0 0;padding:16px 18px">' +
@@ -3343,6 +3388,12 @@ function renderVisits(){
       '<button type="button" class="btn btn-primary" data-visit-new-member="' + m.id + '">＋ 새 심방기록 적기</button>' +
       '</div></article>';
   }).join("");
+  listEl.querySelectorAll("[data-more-list]").forEach(function(b){
+    b.addEventListener("click", function(){ visitShowCount += LIST_PAGE; renderVisits(); });
+  });
+  listEl.querySelectorAll("[data-less-list]").forEach(function(b){
+    b.addEventListener("click", function(){ visitShowCount = LIST_PAGE; renderVisits(); });
+  });
   listEl.querySelectorAll("[data-visit-new-member]").forEach(function(b){
     b.addEventListener("click", function(){ openVisits(memberById(b.dataset.visitNewMember)); });
   });
@@ -3366,8 +3417,8 @@ function renderVisits(){
     });
   });
 }
-$("visitSearch").addEventListener("input", renderVisits);
-$("visitYear").addEventListener("change", function(){ visitYearSel = this.value; renderVisits(); });
+$("visitSearch").addEventListener("input", function(){ visitShowCount = LIST_PAGE; renderVisits(); });
+$("visitYear").addEventListener("change", function(){ visitYearSel = this.value; visitShowCount = LIST_PAGE; renderVisits(); });
 $("addVisitPlanBtn").addEventListener("click", function(){ openVisitPlanForm(); });
 
 function sortedVisits(m){
