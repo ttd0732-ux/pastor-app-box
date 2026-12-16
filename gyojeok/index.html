@@ -685,6 +685,27 @@
     .member>.member-actions .btn{font-size:16.5px}
   }
   /* 재배포 2026-12-16 */
+
+  /* 새 교회관리앱 장점 보완 */
+  .home-extra{margin-top:18px;display:grid;gap:14px}
+  .home-quick-card,.home-birth-card{background:var(--paper,#fff);border:1px solid var(--line-soft,#e7dcc8);border-radius:20px;padding:20px}
+  .home-quick-card h3,.home-birth-card h3{margin:0 0 6px;font-size:22px}
+  .home-quick-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .home-quick-btns .btn{min-height:58px;font-size:17px;white-space:nowrap}
+  .home-birth-list{margin:10px 0 0;padding:0;list-style:none;font-size:17px;line-height:1.9}
+  .home-birth-list b{white-space:nowrap}
+  .att-check-names{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .att-name-btn{min-height:54px;padding:10px 20px;border-radius:999px;border:2px solid var(--line,#d8c9a8);background:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .att-name-btn.is-on{background:#B42318;border-color:#B42318;color:#fff}
+  .att-check-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .att-check-nav .btn{min-height:52px;font-size:16px;white-space:nowrap}
+  .att-check-date{font-size:19px;font-weight:900;white-space:nowrap}
+  .sort-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .sort-row button{min-height:48px;padding:8px 18px;border-radius:999px;border:2px solid var(--line,#d8c9a8);background:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .sort-row button.is-sel{background:#2E2118;color:#FAF3E3;border-color:#2E2118}
+  .badge-noreceipt{background:#F3E9D2;color:#7A5A1E}
+  .visit-done-badge{background:#145C2B;color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:800;white-space:nowrap}
+  .member-actions .btn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -732,6 +753,7 @@
   <section class="panel active" id="panel-home" role="tabpanel">
     <h2 class="home-week-title" id="homeWeekTitle"></h2>
     <div class="stat-grid" id="homeStats"></div>
+    <div class="home-extra" id="homeExtra"></div>
   </section>
 
   <!-- 교적 -->
@@ -1101,6 +1123,8 @@ var offerTypeF = "";
 var selectedYear = new Date().getFullYear();
 var personCache = [], personExpanded = false;
 var attPeopleCache = [];
+var attCheckDate = "";
+var personSort = "이름순";
 var offerPeriod = "month";
 
 function resetYearToThisYear(){
@@ -1339,7 +1363,7 @@ function renderHome(){
   });
   visitPlanList().forEach(function(p){
     var date = String(p.date || "");
-    if(date >= weekStart && date <= weekEnd) weekVisits.push({ name:p.name, next:date, time:p.time || "", place:p.place || "", content:p.content || "" });
+    if(date >= weekStart && date <= weekEnd) weekVisits.push({ name:p.name, next:date, time:p.time || "", place:p.place || "", content:p.content || "", done:!!p.done });
   });
   weekVisits.sort(function(a,b){ return (a.next + " " + (a.time||"")).localeCompare(b.next + " " + (b.time||"")); });
   var visitNames = weekVisits.length
@@ -1358,6 +1382,41 @@ function renderHome(){
     statCard("이주의 출석교인", weekAttendanceCount + "<small> 명</small>") +
     statCard("이주의 새가족 등록", weekNewFamily + "<small> 명</small>") +
     statCard("이주에 심방할 성도", weekVisits.length + "<small> 명</small>" + visitNames);
+  /* 새 앱 장점: 무엇을 하시겠어요 빠른 버튼 + 이번 달 생일 + 지난 주일 출석 */
+  var lastSun = lastSundayStr();
+  var lastSunSet = {};
+  attendanceList().forEach(function(a){ if(a.date === lastSun) lastSunSet[attendancePerson(a).key] = true; });
+  var doneVisits = weekVisits.filter(function(v){ return v.done; }).length;
+  var births = state.members.map(function(m){
+    var d = birthdayInMonth(m, now.getFullYear(), now.getMonth()+1);
+    return d ? { m:m, d:d } : null;
+  }).filter(Boolean).sort(function(a,b){ return a.d - b.d; });
+  var birthHtml = births.length
+    ? '<ul class="home-birth-list">' + births.map(function(x){
+        return '<li><b>' + (x.d.getMonth()+1) + '월 ' + x.d.getDate() + '일</b> · ' + esc(x.m.name) +
+          (x.m.role ? ' ' + esc(x.m.role) : '') + (isLunar(x.m) ? ' (음력)' : '') + '</li>';
+      }).join("") + '</ul>'
+    : '<p class="sec-note" style="margin:8px 0 0">이번 달 생일인 성도가 없습니다.</p>';
+  $("homeExtra").innerHTML =
+    '<div class="home-quick-card"><h3>무엇을 하시겠어요?</h3>' +
+    '<p class="sec-note" style="margin:0">지난 주일(' + fmtDateShort(lastSun) + ') 출석 ' + Object.keys(lastSunSet).length + '명' +
+    (weekVisits.length ? ' · 이주 심방 완료 ' + doneVisits + '명 / ' + weekVisits.length + '명' : '') + '</p>' +
+    '<div class="home-quick-btns">' +
+    '<button type="button" class="btn btn-primary" data-home-act="offering">헌금 기록하기</button>' +
+    '<button type="button" class="btn" data-home-act="member">성도 등록하기</button>' +
+    '<button type="button" class="btn" data-home-act="visit">심방 잡기</button>' +
+    '<button type="button" class="btn" data-home-act="attendance">출석 체크하기</button>' +
+    '</div></div>' +
+    '<div class="home-birth-card"><h3>이번 달 생일</h3>' + birthHtml + '</div>';
+  $("homeExtra").querySelectorAll("[data-home-act]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var act = b.dataset.homeAct;
+      if(act === "offering"){ switchTab("offerings"); openOfferingForm(null); }
+      else if(act === "member"){ switchTab("members"); openMemberForm(null); }
+      else if(act === "visit"){ switchTab("visits"); openVisitPlanForm(); }
+      else if(act === "attendance"){ switchTab("attendance-stats"); }
+    });
+  });
 }
 function statCard(label, value){
   return '<div class="stat"><div class="label">' + esc(label) + '</div>' +
@@ -1909,10 +1968,11 @@ function settlementData(){
 function settlementRowsHtml(title, obj, totalLabel, total){
   var keys=Object.keys(obj).sort(function(a,b){return obj[b]-obj[a];});
   var rows=keys.length?keys.map(function(k){
-    return '<tr><td>'+esc(k)+'</td><td class="num">'+won(obj[k])+'</td></tr>';
-  }).join(""):'<tr><td colspan="2">기록이 없습니다.</td></tr>';
-  return '<h3 style="margin:18px 0 8px">'+title+'</h3><table><tbody>'+rows+
-    '<tr><td><b>'+totalLabel+'</b></td><td class="num"><b>'+won(total)+'</b></td></tr></tbody></table>';
+    var pct=total?Math.round(obj[k]/total*100):0;
+    return '<tr><td>'+esc(k)+'</td><td class="num">'+won(obj[k])+'</td><td class="num">'+pct+'%</td></tr>';
+  }).join(""):'<tr><td colspan="3">기록이 없습니다.</td></tr>';
+  return '<h3 style="margin:18px 0 8px">'+title+'</h3><table><thead><tr><th>항목</th><th class="num">금액</th><th class="num">비중</th></tr></thead><tbody>'+rows+
+    '<tr><td><b>'+totalLabel+'</b></td><td class="num"><b>'+won(total)+'</b></td><td class="num"><b>100%</b></td></tr></tbody></table>';
 }
 function settlementReportHtml(forPrint){
   var d=settlementData(), r=d.range;
@@ -1929,7 +1989,8 @@ function settlementReportHtml(forPrint){
   if(forPrint){
     return '<h1>'+esc(churchLabel())+' '+esc(r.label)+'</h1>'+
       '<p class="p-sub">'+fmtDate(r.start)+' ~ '+fmtDate(r.end)+'</p>'+body+
-      '<p class="p-total">남은 금액 · 다음 주로 넘길 돈 '+won(d.after)+'</p>';
+      '<p class="p-total">남은 금액 · 다음 주로 넘길 돈 '+won(d.after)+'</p>'+
+      '<p style="margin-top:36px;font-size:16px">담당자 확인: ____________________</p>';
   }
   return body;
 }
@@ -2340,7 +2401,29 @@ function renderSplitScreens(){
       '</td><td class="num"><b>' + (att.byDate[ds] || 0) + '명</b></td></tr>';
     sun.setDate(sun.getDate() + 7);
   }
-  attendanceBody.innerHTML =
+  if(!attCheckDate) attCheckDate = lastSundayStr();
+  var attMembers = sortedMembers(state.members);
+  var attChecked = attMembers.filter(function(m){ return attendedOn(m.id, m.name, attCheckDate); }).length;
+  var attCheckHtml =
+    '<div class="card stats-card stats-attendance"><span class="stats-eyebrow">주일 출석 체크</span>' +
+    '<h3>이름을 눌러 출석 체크</h3>' +
+    '<p class="sec-note">이름을 누르면 출석으로 표시됩니다. 다시 누르면 지워집니다.</p>' +
+    '<div class="att-check-nav">' +
+    '<button type="button" class="btn" data-att-nav="-7">← 지난 주일</button>' +
+    '<span class="att-check-date">' + fmtDate(attCheckDate) + ' 주일 · 출석 ' + attChecked + '명</span>' +
+    '<button type="button" class="btn" data-att-nav="7">다음 주일 →</button>' +
+    '<button type="button" class="btn" id="attAllOn">모두 출석</button>' +
+    '<button type="button" class="btn" id="attAllOff">모두 지우기</button></div>' +
+    (attMembers.length
+      ? '<div class="att-check-names">' + attMembers.map(function(m){
+          var on = attendedOn(m.id, m.name, attCheckDate);
+          return '<button type="button" class="att-name-btn' + (on ? ' is-on' : '') + '" data-att-check="' + esc(m.id) + '">' +
+            (on ? '✓ ' : '') + esc(m.name) + (m.role ? ' ' + esc(m.role) : '') + '</button>';
+        }).join("") + '</div>'
+      : '<div class="empty">등록된 성도가 없습니다. 교적에서 먼저 등록해 주세요.</div>') +
+    '</div>';
+  var bestSunday = att.dates.slice().sort(function(a,b){ return att.byDate[b] - att.byDate[a]; })[0];
+  attendanceBody.innerHTML = attCheckHtml +
     yearBar("attendance", y + '년 출석 통계 인쇄') +
     '<div class="card stats-card stats-attendance stats-att-red"><span class="stats-eyebrow">주일 출석</span>' +
       '<h3>' + y + '년 주일 출석</h3>' +
@@ -2354,7 +2437,10 @@ function renderSplitScreens(){
         (y === thisYear ? '올해 평균출석' : y + '년 평균출석') + '</div>' +
         '<div class="t-value">' + (att.dates.length ? att.average.toFixed(1) + '명' : '0명') + '</div>' +
         '<div class="t-sub">출석 기록이 있는 주일 ' + att.dates.length + '주 · 모두 합쳐 ' +
-        att.total + '명 ÷ ' + att.dates.length + '주</div></div></div></div>' +
+        att.total + '명 ÷ ' + att.dates.length + '주</div></div>' +
+        '<div class="stats-tile"><div class="t-label">가장 많이 온 주일</div>' +
+        '<div class="t-value">' + (bestSunday ? att.byDate[bestSunday] + '명' : '0명') + '</div>' +
+        '<div class="t-sub">' + (bestSunday ? fmtDate(bestSunday) : '기록 없음') + ' · 모두 합쳐 ' + att.total + '명</div></div></div></div>' +
     bottomPrint("attendance", y + '년 출석 통계 인쇄');
 
   var receiptRows = receiptList().filter(function(r){ return +r.year === y; })
@@ -2409,17 +2495,50 @@ function renderSplitScreens(){
   receiptBody.querySelectorAll("[data-receipt-print]").forEach(function(b){
     b.addEventListener("click", function(){ openSavedReceipt(b.dataset.receiptPrint); });
   });
+  attendanceBody.querySelectorAll("[data-att-check]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var m = memberById(b.dataset.attCheck); if(!m) return;
+      setAttendance(m.id, m.name, attCheckDate, !attendedOn(m.id, m.name, attCheckDate));
+      save(); renderAll();
+    });
+  });
+  attendanceBody.querySelectorAll("[data-att-nav]").forEach(function(b){
+    b.addEventListener("click", function(){
+      attCheckDate = addDaysStr(attCheckDate, +b.dataset.attNav);
+      renderSplitScreens();
+    });
+  });
+  var attAllOn = $("attAllOn"), attAllOff = $("attAllOff");
+  if(attAllOn) attAllOn.addEventListener("click", function(){
+    state.members.forEach(function(m){ setAttendance(m.id, m.name, attCheckDate, true); });
+    save(); renderAll(); toast("모두 출석으로 표시했습니다.");
+  });
+  if(attAllOff) attAllOff.addEventListener("click", function(){
+    state.members.forEach(function(m){ setAttendance(m.id, m.name, attCheckDate, false); });
+    save(); renderAll(); toast("출석 표시를 모두 지웠습니다.");
+  });
   renderPersonList();
   renderAttendancePeople();
 }
 function renderPersonList(){
-  var people = personCache;
+  var people = personCache.slice();
+  if(personSort === "합계순") people.sort(function(a,b){ return b.total - a.total || a.name.localeCompare(b.name,"ko"); });
+  else if(personSort === "횟수순") people.sort(function(a,b){ return b.count - a.count || a.name.localeCompare(b.name,"ko"); });
+  else people.sort(function(a,b){
+    var aLast = (!a.memberId && a.name === "무명") ? 1 : 0;
+    var bLast = (!b.memberId && b.name === "무명") ? 1 : 0;
+    if(aLast !== bLast) return aLast - bLast;
+    return a.name.localeCompare(b.name, "ko");
+  });
   var peopleTotal = people.reduce(function(sum,p){ return sum + p.total; }, 0);
   var peopleCount = people.reduce(function(sum,p){ return sum + p.count; }, 0);
   var issuedCount = people.filter(function(p){ return receiptsForPerson(p, selectedYear).length; }).length;
   $("personStats").innerHTML =
     '<p class="sec-note" style="margin-bottom:8px">' + selectedYear + '년 성도 ' + people.length + '명 전원 · 모두 합쳐 <b>' + won(peopleTotal) + '</b> (' + peopleCount + '회)<br>' +
     '<b style="color:#145C2B">✓ 영수증 끊어 준 분 ' + issuedCount + '명</b> · 아직 안 끊어 준 분 ' + (people.length - issuedCount) + '명</p>' +
+    '<div class="sort-row">' + ["합계순","이름순","횟수순"].map(function(s){
+      return '<button type="button" data-person-sort="' + s + '"' + (personSort === s ? ' class="is-sel"' : '') + '>' + s + '</button>';
+    }).join("") + '</div>' +
     (people.length ?
     '<table class="plain"><thead><tr><th>이름</th><th class="num">횟수</th>' +
     '<th class="num">한 해 합계</th><th></th></tr></thead><tbody>' +
@@ -2427,9 +2546,12 @@ function renderPersonList(){
       var idx = personCache.indexOf(p);
       var issued = receiptsForPerson(p, selectedYear);
       var issuedBadge = issued.length ?
-        ' <span class="badge badge-receipt">✓ 영수증 끊어 줌 · ' + fmtDateShort(issued[0].issuedAt) + ' · 최종 ' + won(issued[0].amount) + '</span>' : '';
+        ' <span class="badge badge-receipt">✓ 영수증 끊어 줌 · ' + fmtDateShort(issued[0].issuedAt) + ' · 최종 ' + won(issued[0].amount) + '</span>'
+        : (p.count > 0 ? ' <span class="badge badge-noreceipt">영수증 미발급</span>' : '');
+      var lastBadge = p.count > 0 && p.last
+        ? '<div style="color:var(--ink-soft);font-size:13px;margin-top:3px">마지막 헌금 ' + fmtDateShort(p.last) + '</div>' : '';
       return '<tr' + (issued.length ? ' class="receipt-issued-row"' : '') + '><td><button type="button" data-person="' + idx + '" style="background:none;border:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + esc(p.name) + '</button>' +
-        (p.role ? ' <span class="badge badge-role">' + esc(p.role) + '</span>' : '') + issuedBadge + '</td>' +
+        (p.role ? ' <span class="badge badge-role">' + esc(p.role) + '</span>' : '') + issuedBadge + lastBadge + '</td>' +
         '<td class="num">' + p.count + '회</td>' +
         '<td class="num"><b>' + won(p.total) + '</b></td>' +
         '<td class="num"><button type="button" class="btn btn-sm" data-person="' + idx + '">내역 보기</button> ' +
@@ -2439,6 +2561,9 @@ function renderPersonList(){
     '<td class="num"><b>' + peopleCount + '회</b></td><td class="num"><b>' + won(peopleTotal) + '</b></td><td></td></tr>' +
     '</tbody></table>'
     : '<div class="empty">등록된 성도가 없습니다.</div>');
+  $("personStats").querySelectorAll("[data-person-sort]").forEach(function(b){
+    b.addEventListener("click", function(){ personSort = b.dataset.personSort; renderPersonList(); });
+  });
   $("personStats").querySelectorAll("[data-person]").forEach(function(b){
     b.addEventListener("click", function(){ openPersonOfferings(personCache[+b.dataset.person], selectedYear); });
   });
@@ -2506,15 +2631,16 @@ function personTotals(y){
   });
   state.members.forEach(function(m){
     if(!m.name) return;
-    map[m.id] = { key:m.id, memberId:m.id, name:m.name, role:m.role || "", total:0, count:0, byType:{} };
+    map[m.id] = { key:m.id, memberId:m.id, name:m.name, role:m.role || "", total:0, count:0, byType:{}, last:"" };
   });
   yearOfferings(y).forEach(function(o){
     var memberId = o.memberId || (o.name ? memberIdByName[o.name] : null) || null;
     var key = memberId || ("name:" + (o.name || "무명"));
-    if(!map[key]) map[key] = { key:key, memberId:memberId, name:offeringName(o), role:"", total:0, count:0, byType:{} };
+    if(!map[key]) map[key] = { key:key, memberId:memberId, name:offeringName(o), role:"", total:0, count:0, byType:{}, last:"" };
     map[key].total += (+o.amount || 0);
     map[key].count += 1;
     map[key].byType[o.type] = (map[key].byType[o.type] || 0) + (+o.amount || 0);
+    if((o.date || "") > (map[key].last || "")) map[key].last = o.date || "";
   });
   var arr = Object.keys(map).map(function(k){
     var p = map[k];
@@ -2725,12 +2851,23 @@ function renderVisitPlans(){
     if(weekLabel !== lastWeekLabel) weekIndex = 0;
     lastWeekLabel = weekLabel;
     return weekHead + '<div class="card" style="margin:12px 0 0;padding:16px 18px' + (thisWeek ? ';border:2px solid #B42318' : '') + '">' +
-      '<div class="visit-plan-line">' + visitPlanLine(p, weekIndex++) + '</div>' +
+      '<div class="visit-plan-line">' + visitPlanLine(p, weekIndex++) +
+      (p.done ? ' <span class="visit-done-badge">완료</span>' : '') + '</div>' +
       '<div class="member-actions" style="margin-top:12px">' +
+      '<button type="button" class="btn" style="min-height:50px;font-size:16px" data-visit-plan-done="' + p.id + '">' + (p.done ? '완료 취소' : '완료 표시') + '</button>' +
       '<button type="button" class="btn btn-edit" data-visit-plan-edit="' + p.id + '">수정</button>' +
       '<button type="button" class="btn btn-danger" style="min-height:50px;font-size:16px" data-visit-plan-del="' + p.id + '">삭제</button>' +
       '</div></div>';
   }).join("");
+  el.querySelectorAll("[data-visit-plan-done]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = visitPlanList().filter(function(x){ return x.id === b.dataset.visitPlanDone; })[0];
+      if(!p) return;
+      p.done = !p.done;
+      save(); renderAll();
+      toast(p.done ? "심방 완료로 표시했습니다." : "완료 표시를 지웠습니다.");
+    });
+  });
   el.querySelectorAll("[data-visit-plan-edit]").forEach(function(b){
     b.addEventListener("click", function(){
       openVisitPlanForm(visitPlanList().filter(function(x){ return x.id === b.dataset.visitPlanEdit; })[0]);
