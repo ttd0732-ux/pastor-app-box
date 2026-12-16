@@ -4860,7 +4860,7 @@ function showPrint(html){
   $("printOverlay").classList.add("open");
   $("printOverlay").scrollTop = 0;
 }
-function closePrint(){ $("printOverlay").classList.remove("open"); }
+function closePrint(){ $("printOverlay").classList.remove("open"); $("printSheet").innerHTML = ""; }
 $("closePrintBtn").addEventListener("click", closePrint);
 $("doPrintBtn").addEventListener("click", function(){
   /* 인쇄 창을 엽니다. @media print 규칙으로 아래 문서만 A4에 나옵니다. */
