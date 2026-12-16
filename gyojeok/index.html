@@ -831,7 +831,7 @@
     <p class="sec-note">성도별로 심방 날짜·종류·내용·기도제목·다음 심방 예정일을 모아 봅니다.</p>
     <div class="card" style="margin-bottom:18px">
       <h3 style="margin-top:0">이주에 심방할 성도</h3>
-      <p class="sec-note">심방할 성도와 날짜·시간·장소·내용을 잡아 두면 연도·월·몇 주차(일~일)로 기록되고 홈의 ‘이주에 심방할 성도’에도 나옵니다. 주가 바뀌면 자동으로 바뀝니다.</p>
+      <p class="sec-note">심방할 성도와 심방 종류·날짜·시간·장소·내용을 잡아 두면 연도·월·몇 주차(일~일)로 기록되고 홈의 ‘이주에 심방할 성도’에도 나옵니다. 주가 바뀌면 자동으로 바뀝니다.</p>
       <button class="btn btn-primary" id="addVisitPlanBtn" type="button" style="min-height:58px;font-size:18px">＋ 이주에 심방할 성도 잡기</button>
       <div id="visitPlanList" style="margin-top:14px"></div>
     </div>
@@ -971,7 +971,7 @@ function allOfferTypes(byType){
   Object.keys(byType || {}).forEach(function(t){ if(t && out.indexOf(t) === -1) out.push(t); });
   return out;
 }
-var VISIT_TYPES = ["대심방","가정심방","병원심방","전화심방","상담","기타"];
+var VISIT_TYPES = ["가정심방","병원심방","전화심방","상담","대심방","기타"];
 
 function emptyState(){
   return { churchName:"", churchInfo:{}, members:[], offerings:[], attendance:[], receipts:[], ledger:[], visitPlans:[], budgets:{}, seenGuide:false };
@@ -1053,10 +1053,11 @@ function fmtDateShort(s){
   var p = s.split("-"); if(p.length !== 3) return s;
   return (+p[1]) + "월 " + (+p[2]) + "일";
 }
-/* 이주에 심방할 성도는 한 줄로 적습니다: 1. 이름: ○○ · 날짜: ○○ · 시간: ○○ · 장소: ○○ · 내용: ○○ */
+/* 이주에 심방할 성도는 한 줄로 적습니다: 1. 이름: ○○ · 종류: ○○ · 날짜: ○○ · 시간: ○○ · 장소: ○○ · 내용: ○○ */
 function visitPlanLine(v, i){
-  var parts = ["<strong>이름:</strong> " + esc(v.name || ""),
-               "<strong>날짜:</strong> " + esc(fmtDate(v.next || v.date || ""))];
+  var parts = ["<strong>이름:</strong> " + esc(v.name || "")];
+  if(v.type) parts.push("<strong>종류:</strong> " + esc(v.type));
+  parts.push("<strong>날짜:</strong> " + esc(fmtDate(v.next || v.date || "")));
   if(v.time) parts.push("<strong>시간:</strong> " + esc(v.time));
   if(v.place) parts.push("<strong>장소:</strong> " + esc(v.place));
   if(v.content) parts.push("<strong>내용:</strong> " + esc(v.content));
@@ -1090,17 +1091,24 @@ function attendedOn(memberId, name, date){
     return a.date === date && sameAttendancePerson(a, memberId, name);
   });
 }
+/* 헌금 기록의 '주일 출석'과 출석 통계의 출석 체크는 같은 출석 자료(state.attendance) 하나만 씁니다.
+   어느 한 곳에서 표시하거나 지우면 다른 곳에도 그대로 보이고, 같은 성도·같은 날짜는 한 번만 셉니다. */
 function setAttendance(memberId, name, date, on){
   var list = attendanceList();
-  var idx = -1;
-  for(var i=0;i<list.length;i++){
-    if(list[i].date === date && sameAttendancePerson(list[i], memberId, name)){ idx = i; break; }
+  var found = null;
+  for(var i=list.length-1;i>=0;i--){
+    if(list[i].date === date && sameAttendancePerson(list[i], memberId, name)){
+      if(on && !found) found = list[i];
+      else list.splice(i, 1);
+    }
   }
   if(on){
-    if(idx === -1) list.push({ id: uid(), memberId: memberId || null, name: name || "", date: date });
-    else { if(memberId) list[idx].memberId = memberId; if(name) list[idx].name = name; }
+    if(!found) list.push({ id: uid(), memberId: memberId || null, name: name || "", date: date });
+    else { if(memberId) found.memberId = memberId; if(name) found.name = name; }
   }
-  if(!on && idx !== -1) list.splice(idx, 1);
+  state.offerings.forEach(function(o){
+    if(o.date === date && sameAttendancePerson(o, memberId, name)) o.attend = !!on;
+  });
 }
 function attendancePerson(a){
   var m = a.memberId ? memberById(a.memberId) : null;
@@ -1114,13 +1122,6 @@ function attendancePerson(a){
     name: m ? m.name : (a.name || "무명"),
     role: m ? m.role : ""
   };
-}
-function otherOfferingMarkedAttendance(exceptId, memberId, name, date){
-  return state.offerings.some(function(o){
-    if(o.id === exceptId || o.date !== date) return false;
-    var same = (memberId && o.memberId) ? o.memberId === memberId : (!!name && (o.name || "") === name);
-    return same && o.attend === true;
-  });
 }
 function lastSundayStr(){
   var d = new Date(); d.setDate(d.getDate() - d.getDay());
@@ -2514,7 +2515,7 @@ function renderSplitScreens(){
   var attCheckHtml =
     '<div class="card stats-card stats-attendance"><span class="stats-eyebrow">주일 출석 체크</span>' +
     '<h3>이름을 눌러 출석 체크</h3>' +
-    '<p class="sec-note">이름을 누르면 출석으로 표시됩니다. 다시 누르면 지워집니다.</p>' +
+    '<p class="sec-note">이름을 누르면 출석으로 표시됩니다. 다시 누르면 지워집니다. 헌금 기록의 ‘주일 출석’과 같은 출석이라, 한 곳에서 표시하면 다른 곳에도 보이고 두 번 세지 않습니다.</p>' +
     '<div class="att-check-nav">' +
     '<button type="button" class="btn" data-att-nav="-7">← 지난 주일</button>' +
     '<span class="att-check-date">' + fmtDate(attCheckDate) + ' 주일 · 출석 ' + attChecked + '명</span>' +
@@ -2997,18 +2998,19 @@ function renderVisitPlans(){
   });
 }
 function openVisitPlanForm(editing){
-  var p = editing || { memberId:"", name:"", date:todayStr(), time:"", place:"", content:"" };
+  var p = editing || { memberId:"", name:"", type:"가정심방", date:todayStr(), time:"", place:"", content:"" };
   var members = sortedMembers(state.members);
   var memberOpts = '<option value="">— 교적에서 고르기 —</option>' + members.map(function(m){
     return '<option value="' + m.id + '"' + (p.memberId === m.id ? " selected" : "") + '>' + esc(m.name) + ' (' + esc(m.role) + ')</option>';
   }).join("");
   openSheet(
     '<h3>' + (editing ? "이주에 심방할 성도 고치기" : "이주에 심방할 성도 잡기") + '</h3>' +
-    '<p class="sheet-note">심방할 성도와 날짜·시간·장소·내용을 적어 주세요. 날짜를 고르면 연도·월·몇 주차(일~일)가 자동으로 나오고 홈에도 나옵니다.</p>' +
+    '<p class="sheet-note">심방할 성도와 심방 종류·날짜·시간·장소·내용을 적어 주세요. 날짜를 고르면 연도·월·몇 주차(일~일)가 자동으로 나오고 홈에도 나옵니다.</p>' +
     '<form id="visitPlanForm">' +
     '<div class="field"><label for="vpMember">심방할 성도</label><select id="vpMember">' + memberOpts + '</select></div>' +
     '<div class="field"><label for="vpName">이름 직접 적기 (교적에서 안 골랐을 때)</label>' +
       '<input type="text" id="vpName" value="' + esc(p.memberId ? "" : (p.name || "")) + '" placeholder="예: 김영심" autocomplete="off" /></div>' +
+    '<div class="field"><label for="vpType">심방 종류</label><select id="vpType">' + options(VISIT_TYPES, p.type || "가정심방") + '</select></div>' +
     dateFieldHtml("vpDate", "심방 날짜", p.date, false, true) +
     '<div class="hint" id="vpWeekLabel" style="font-size:17px;font-weight:900;margin:-6px 0 14px;text-align:center">' + esc(visitWeekLabel(p.date)) + '</div>' +
     '<div class="field"><label for="vpTime">몇 시</label><input type="time" id="vpTime" value="' + esc(p.time || "") + '" /></div>' +
@@ -3033,7 +3035,7 @@ function openVisitPlanForm(editing){
       var member = memberById($("vpMember").value);
       var name = member ? member.name : $("vpName").value.trim();
       if(!name){ toast("심방할 성도를 골라 주세요."); return; }
-      var data = { memberId: member ? member.id : "", name:name, date:date, weekLabel:visitWeekLabel(date), time:$("vpTime").value,
+      var data = { memberId: member ? member.id : "", name:name, type:$("vpType").value, date:date, weekLabel:visitWeekLabel(date), time:$("vpTime").value,
         place:$("vpPlace").value.trim(), content:$("vpContent").value.trim() };
       if(editing){ Object.assign(editing, data); toast("심방 일정을 저장했습니다."); }
       else { data.id = uid(); visitPlanList().push(data); toast(name + " 심방을 잡았습니다."); }
@@ -3269,7 +3271,7 @@ function openOfferingForm(o){
         '<button type="button" class="chip" data-add="0">지우기</button>' +
       '</div><div class="amt-preview" id="amtPreview"></div></div>' +
     '<div class="field"><button type="button" class="attend-toggle" id="oAttend" role="checkbox" aria-checked="false">' +
-      '<span class="box">✓</span><span>주일 출석<small>이 성도님이 이 날 예배에 출석하셨으면 눌러 표시하세요</small></span></button></div>' +
+      '<span class="box">✓</span><span>주일 출석<small>이 성도님이 이 날 예배에 출석하셨으면 눌러 표시하세요. 출석 통계의 출석 체크와 같은 출석이라 두 번 세지 않습니다.</small></span></button></div>' +
     '<div class="field"><label for="oPay">낸 방법</label><select id="oPay">' +
       options(["현금","계좌이체","카드"], o.payMethod || "현금") + '</select></div>' +
     '<div class="field"><label for="oMemo">메모</label>' +
@@ -3290,7 +3292,7 @@ function openOfferingForm(o){
   typeSel.addEventListener("change", function(){ syncTypeCustomField(true); });
   var attendBtn = $("oAttend");
   function setAttendUI(on){ attendBtn.setAttribute("aria-checked", on ? "true" : "false"); }
-  setAttendUI(isNew ? false : (typeof o.attend === "boolean" ? o.attend : attendedOn(o.memberId, o.name, o.date)));
+  setAttendUI(attendedOn(o.memberId, o.name, o.date));
   attendBtn.addEventListener("click", function(){
     setAttendUI(attendBtn.getAttribute("aria-checked") !== "true");
   });
@@ -3300,7 +3302,19 @@ function openOfferingForm(o){
   }
   if(!o.memberId && !o.name && !members.length) sel.value = "__direct";
   syncNameField();
-  sel.addEventListener("change", syncNameField);
+  /* 성도·날짜를 바꾸면 출석 체크가 그 성도·그 날짜의 같은 출석 자료를 그대로 보여 줍니다. */
+  function syncAttendFromState(){
+    var date = parseDateInput($("oDateText").value, false).value || "";
+    var memberId = (sel.value && sel.value !== "__direct") ? sel.value : null;
+    var member = memberId ? memberById(memberId) : null;
+    var name = member ? member.name : $("oName").value.trim();
+    setAttendUI(!!(date && name && attendedOn(memberId, name, date)));
+  }
+  sel.addEventListener("change", function(){ syncNameField(); syncAttendFromState(); });
+  $("oName").addEventListener("input", syncAttendFromState);
+  $("oDateText").addEventListener("input", syncAttendFromState);
+  $("oDate").addEventListener("change", syncAttendFromState);
+  syncAttendFromState();
 
   var amt = $("oAmount");
   function syncPreview(){
@@ -3337,7 +3351,6 @@ function openOfferingForm(o){
     if(chosenType === "기타" && !customName){ toast("기타 종류를 직접 적어 주세요."); $("oTypeCustom").focus(); return; }
     var offerType = chosenType === "기타" ? customName : chosenType;
     var attendChecked = attendBtn.getAttribute("aria-checked") === "true";
-    var oldOffering = isNew ? null : { id:o.id, date:o.date, memberId:o.memberId || null, name:o.name || "" };
     var data = { date:date, memberId:memberId, name:name,
                  type:offerType, typeCustom:(chosenType === "기타" ? customName : ""),
                  amount:amount, payMethod:$("oPay").value, memo:$("oMemo").value.trim(),
@@ -3351,10 +3364,7 @@ function openOfferingForm(o){
       Object.assign(o, data);
       toast("헌금 기록을 저장했습니다.");
     }
-    if(oldOffering && !otherOfferingMarkedAttendance(oldOffering.id, oldOffering.memberId, oldOffering.name, oldOffering.date)){
-      setAttendance(oldOffering.memberId, oldOffering.name, oldOffering.date, false);
-    }
-    if(attendChecked) setAttendance(memberId, name, date, true);
+    setAttendance(memberId, name, date, attendChecked);
     save(); closeSheet(); renderAll();
     }catch(err){ toast("기록하지 못했습니다: " + err.message); }
   }
