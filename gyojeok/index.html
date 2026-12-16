@@ -814,6 +814,19 @@
   @media(max-width:720px){.month-list{grid-template-columns:repeat(3,1fr);gap:8px}
     .month-item{padding:10px}.month-item .w-title{font-size:21px}
     .month-item .w-sum{font-size:13px}}
+  /* 이주의 헌금 제일 위: 올해 총 수입·총 지출·현재 남아 있는 돈 */
+  .offering-top-total{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+    background:#2F2A1E;color:#FFF8E7;border-radius:22px;padding:22px;margin:18px 0 14px;
+    box-shadow:0 14px 34px rgba(47,42,30,.18)}
+  .offering-top-total .ott-item{text-align:center;min-width:0}
+  .offering-top-total .ott-lab{display:block;font-size:17px;font-weight:900;opacity:.82;white-space:nowrap}
+  .offering-top-total .ott-val{display:block;font-size:clamp(27px,4vw,38px);line-height:1.2;font-weight:950;
+    white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:6px}
+  .offering-top-total .ott-income .ott-val{color:#BFE3B4}
+  .offering-top-total .ott-expense .ott-val{color:#FFC4B8}
+  .offering-top-total .ott-balance .ott-val{color:#F3D27A}
+  @media(max-width:760px){.offering-top-total{grid-template-columns:1fr;gap:16px;padding:20px 16px}
+    .offering-top-total .ott-val{font-size:34px}}
 </style>
 </head>
 <body>
@@ -923,6 +936,7 @@
   <!-- 이주의 헌금: 재정 출납 장부 (새 구성) -->
   <section class="panel" id="panel-offerings" role="tabpanel">
     <h2 class="sec">이주의 헌금 · 재정 출납 장부</h2>
+    <div id="offeringTopTotal"></div>
     <p class="sec-note" style="text-align:center;font-size:17px">위에 적으면 아래 장부에 쌓입니다. 최종 금액은 다음 주 이월금이 됩니다.</p>
     <div id="quickEntry"></div>
     <div id="weeklyLedger"></div>
@@ -2004,7 +2018,25 @@ function renderQuickEntry(){
     toast("지출란에 적었습니다.");
   });
 }
+function renderOfferingTopTotal(){
+  var box = $("offeringTopTotal");
+  if(!box) return;
+  var year = String(new Date().getFullYear());
+  var allRows = weeklyLedgerRows();
+  var rows = allRows.filter(function(r){ return r.end.slice(0,4) === year; });
+  var income = 0, expense = 0;
+  rows.forEach(function(r){ income += r.incomeTotal; expense += r.expense; });
+  var balance = rows.length ? rows[0].after : (allRows.length ? allRows[0].after : 0);
+  box.innerHTML = '<div class="offering-top-total" aria-label="' + year + '년 총 수입과 총 지출, 현재 남아 있는 돈">' +
+    '<div class="ott-item ott-income"><span class="ott-lab">' + year + '년 총 수입</span>' +
+      '<span class="ott-val">' + won(income) + '</span></div>' +
+    '<div class="ott-item ott-expense"><span class="ott-lab">' + year + '년 총 지출</span>' +
+      '<span class="ott-val">' + won(expense) + '</span></div>' +
+    '<div class="ott-item ott-balance"><span class="ott-lab">현재 남아 있는 돈</span>' +
+      '<span class="ott-val">' + won(balance) + '</span></div></div>';
+}
 function renderOfferings(){
+  renderOfferingTopTotal();
   renderQuickEntry();
   renderWeeklyLedger();
 }
@@ -2326,17 +2358,9 @@ function renderWeeklyLedger(){
         '<span class="w-sum" style="margin-top:2px">지출 ' + won(r.expense) + '</span>' +
         '<span class="w-open">' + (sel ? '지금 보고 있습니다' : '눌러서 목록 보기 ▼') + '</span></button>';
     }).join("") + '</div>';
-  var yearIncome = 0, yearExpense = 0;
-  rowsAll.forEach(function(r){ yearIncome += r.incomeTotal; yearExpense += r.expense; });
-  var yearBalance = rowsAll.length ? rowsAll[0].after : 0;
-  var yearTotalHtml = '<div class="year-total" aria-label="' + ledgerYearSel + '년 총금액">' +
-    '<span><span class="yt-lab">' + ledgerYearSel + '년 총수입</span><span class="yt-val">' + won(yearIncome) + '</span></span>' +
-    '<span><span class="yt-lab">' + ledgerYearSel + '년 총지출</span><span class="yt-val">' + won(yearExpense) + '</span></span>' +
-    '<span><span class="yt-lab">' + ledgerYearSel + '년 잔액</span><span class="yt-val">' + won(yearBalance) + '</span></span></div>';
   var html = '<div class="card" style="margin-top:22px">' +
     '<h3 style="margin-top:0">수입 · 지출 장부</h3>' +
     '<p class="sec-note">주차마다 장부가 쌓입니다. 연도 → 달 → 주차 순서로 누르면 몇 해 전 장부도 그대로 볼 수 있습니다.</p>' +
-    yearTotalHtml +
     '<div class="toolbar" style="margin:0 0 6px;align-items:flex-end">' +
       '<div><label for="ledgerYear" style="font-weight:700;display:block;margin-bottom:6px">장부 연도 고르기 (지난 해도 봅니다)</label>' +
       '<select id="ledgerYear">' + ledgerYears.map(function(yy){
