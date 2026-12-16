@@ -2257,6 +2257,28 @@ function ledgerWeekItemsHtml(r){
       '<b style="color:#8A2D1F">이 주 지출 항목별 · 합계 ' + won(r.expense) + '</b>' + rows(outBy, "#B3261E") + '</div>' +
   '</div>';
 }
+/* 선택한 해 재정 요약: 2027년이 돼도 2026년을 골라 그대로 봅니다. */
+function ledgerYearSummaryHtml(rowsAll, year){
+  var chron = rowsAll.slice().reverse();
+  var income = 0, expense = 0, offering = 0, other = 0;
+  chron.forEach(function(r){ income += r.incomeTotal; expense += r.expense; offering += r.offeringTotal; other += r.income; });
+  var startBal = chron.length ? chron[0].before : 0;
+  var endBal = chron.length ? chron[chron.length-1].after : 0;
+  function cell(label, value, color){
+    return '<div style="flex:1;min-width:130px;background:#fff;border:1px solid var(--line-soft);border-radius:16px;padding:12px;text-align:center">' +
+      '<div style="font-size:13px;font-weight:800;color:var(--ink-soft)">' + label + '</div>' +
+      '<div style="font-size:20px;font-weight:900;margin-top:3px;white-space:nowrap;color:' + color + '">' + won(value) + '</div></div>';
+  }
+  return '<section style="border:2px solid var(--line-soft);border-radius:20px;padding:16px;margin:14px 0;background:var(--paper-soft,#FBF7EE)">' +
+    '<h4 style="margin:0 0 4px;font-size:19px">' + year + '년 재정 요약 · ' + rowsAll.length + '주차 장부</h4>' +
+    '<p class="sec-note" style="margin:0 0 12px">해가 바뀌어도 연도를 골라 지난 해 수입·지출·잔액을 그대로 볼 수 있습니다. 헌금은 개인 헌금 내역과 전체 총계에 모두 반영됩니다.</p>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+    cell("연초 이월금", startBal, "var(--ink)") +
+    cell("총수입 (헌금 " + won(offering) + ")", income, "#2F5D2A") +
+    cell("총지출", expense, "#B3261E") +
+    cell("연말 잔액 · 다음 해 이월", endBal, "var(--ink)") +
+    '</div></section>';
+}
 function renderWeeklyLedger(){
   var box = $("weeklyLedger");
   if(!box) return;
@@ -2265,8 +2287,10 @@ function renderWeeklyLedger(){
     if($(id)) keep[id] = $(id).value;
   });
   var allRows = weeklyLedgerRows();
-  var ledgerYears = uniqueValues(allRows, function(r){ return r.end.slice(0,4); })
-    .sort(function(a,b){ return b.localeCompare(a); });
+  var ledgerYears = uniqueValues(allRows, function(r){ return r.end.slice(0,4); });
+  var thisYear = String(new Date().getFullYear());
+  if(ledgerYears.indexOf(thisYear) === -1) ledgerYears.push(thisYear);
+  ledgerYears.sort(function(a,b){ return b.localeCompare(a); });
   if(!ledgerYearSel || ledgerYears.indexOf(ledgerYearSel) === -1)
     ledgerYearSel = ledgerYears[0] || String(new Date().getFullYear());
   var rowsAll = allRows.filter(function(r){ return r.end.slice(0,4) === ledgerYearSel; });
@@ -2289,6 +2313,7 @@ function renderWeeklyLedger(){
       }).join("") + '</select></div>' +
       '<p class="sec-note" style="margin:0">' + ledgerYearSel + '년 장부 <b>' + rowsAll.length + '주차</b>가 쌓여 있습니다.' +
       (pickedWeek ? ' 지금 <b>' + pickedWeek.weekLabel + '</b>를 보고 있습니다.' : ' 최근 <b>' + rows.length + '주차</b>를 먼저 봅니다.') + '</p></div>' +
+    ledgerYearSummaryHtml(rowsAll, ledgerYearSel) +
     '<div style="border:2px solid var(--accent);border-radius:18px;padding:16px;margin:14px 0;background:#fff">' +
     '<h4 style="margin:0 0 4px;font-size:20px">수입 내역 · 지출 내역 적기</h4>' +
     '<p class="sec-note" style="margin:0 0 12px">헌금 말고 들어온 돈은 <b>수입</b>으로, 쓴 돈은 <b>지출</b>로 골라 적으세요. 적은 내역은 그 주 장부에 쌓이고, 최종 금액이 다음 주 이월금이 됩니다.</p>' +
@@ -2326,7 +2351,7 @@ function renderWeeklyLedger(){
       html += '<div class="offer-list">' + r.offerings.map(function(o){
         return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(offeringName(o)) + '</span> ' +
           '<span class="badge badge-type">' + esc(o.type) + '</span>' +
-          '<div class="memo">' + fmtDate(o.date) + (o.memo ? ' · ' + esc(o.memo) : '') + '</div></div>' +
+          '<div class="memo">' + fmtDate(o.date) + (o.payMethod ? ' · ' + esc(o.payMethod) : '') + (o.memo ? ' · ' + esc(o.memo) : '') + '</div></div>' +
           '<span class="offer-amt">' + won(o.amount) + '</span></div>';
       }).join("") + '</div>';
     }else{
@@ -2407,6 +2432,7 @@ function renderWeeklyLedger(){
     if(parsed.error || !parsed.value){ toast("날짜를 확인해 주세요."); return; }
     var category = $("ledgerCategory").value;
     if(amount <= 0){ toast("금액을 적어 주세요."); $("ledgerAmount").focus(); return; }
+    if($("ledgerKind").value === "지출" && !$("ledgerPerson").value.trim()){ toast("지출한 사람을 적어 주세요."); $("ledgerPerson").focus(); return; }
     ledgerList().push({ id:uid(), date:parsed.value, kind:$("ledgerKind").value, category:category, content:content || category, person:$("ledgerPerson").value.trim(), amount:amount });
     save(); renderAll(); toast("수입·지출 장부에 적었습니다.");
   });
