@@ -1188,6 +1188,7 @@ var attShowCount = LIST_PAGE, attPeopleShowCount = LIST_PAGE;
 var attSearchQ = "", attSmallF = "", attRoleF = "";
 var visitShowCount = LIST_PAGE;
 var ledgerYearSel = "", ledgerShowCount = 12;
+var receiptSearchQ = "", receiptShowCount = LIST_PAGE;
 function uniqueValues(list, fn){
   var seen = {}, out = [];
   list.forEach(function(x){ var v = fn(x); if(v && !seen[v]){ seen[v] = true; out.push(v); } });
@@ -2724,9 +2725,18 @@ function renderSplitScreens(){
     .sort(function(a,b){ return String(b.issuedAt || "").localeCompare(String(a.issuedAt || "")) ||
       String(b.serial || "").localeCompare(String(a.serial || "")); });
   var receiptTotal = receiptRows.reduce(function(sum,r){ return sum + (+r.amount || 0); }, 0);
-  var receiptListHtml = receiptRows.length ?
+  var rq = receiptSearchQ.trim().toLowerCase();
+  var receiptFiltered = receiptRows.filter(function(r){
+    return !rq || [r.name, r.role, r.serial].join(" ").toLowerCase().indexOf(rq) !== -1;
+  });
+  var receiptFilteredTotal = receiptFiltered.reduce(function(sum,r){ return sum + (+r.amount || 0); }, 0);
+  var receiptShown = personExpanded ? receiptFiltered : receiptFiltered.slice(0, receiptShowCount);
+  var receiptListHtml =
+    '<div class="list-tools" style="grid-template-columns:1fr"><input type="text" id="receiptSearch" ' +
+    'placeholder="이름으로 찾기" aria-label="기부금 영수증 이름 검색" value="' + esc(receiptSearchQ) + '" autocomplete="off" /></div>' +
+    (receiptFiltered.length ?
     '<table class="plain"><thead><tr><th>번호</th><th>신청한 분</th><th class="num">최종 금액</th><th>발급일</th><th>일련번호</th><th>수정 · 인쇄</th></tr></thead><tbody>' +
-    receiptRows.map(function(r, i){
+    receiptShown.map(function(r, i){
       return '<tr><td><b>' + (i + 1) + '번</b></td><td><b>' + esc(r.name || "무명") + '</b>' +
         (r.role ? ' <span class="badge badge-role">' + esc(r.role) + '</span>' : '') +
         '<div style="color:var(--ink-soft);font-size:13px;margin-top:3px">' + y + '년 헌금' +
@@ -2737,13 +2747,19 @@ function renderSplitScreens(){
         '<td><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm btn-primary" data-receipt-edit="' + esc(r.id || "") + '">수정하기</button>' +
         '<button type="button" class="btn btn-sm" data-receipt-print="' + esc(r.id || "") + '">🖨 인쇄하기</button></div></td></tr>';
     }).join("") + '</tbody></table>' +
-    '<p style="text-align:right;font-weight:900;margin-top:14px">신청한 분 ' + receiptRows.length + '명 · 모두 합쳐 ' + won(receiptTotal) + '</p>'
-    : '<div class="empty">' + y + '년 기부금 신청한 사람이 없습니다.<br>위 ‘기부금 영수증 끊기’ 버튼을 누르고 저장하면 이 목록에 남습니다.</div>';
+    '<p style="text-align:right;font-weight:900;margin-top:14px">' + y + '년 최종본 ' + receiptRows.length +
+    '명 · 모두 합쳐 ' + won(receiptTotal) +
+    (receiptFiltered.length !== receiptRows.length
+      ? '<br>찾은 분 ' + receiptFiltered.length + '명 · 모두 합쳐 ' + won(receiptFilteredTotal) : '') + '</p>' +
+    (personExpanded ? "" : moreRowHtml("receipts", receiptShown.length, receiptFiltered.length))
+    : '<div class="empty">' + (receiptRows.length
+        ? '찾는 분이 없습니다. 검색어를 바꿔 보세요.'
+        : y + '년 기부금 신청한 사람이 없습니다.<br>위 ‘기부금 영수증 끊기’ 버튼을 누르고 저장하면 이 목록에 남습니다.') + '</div>');
   receiptBody.innerHTML =
     yearBar("receipt", y + '년 기부금 영수증 목록 인쇄') +
     '<div class="card stats-card stats-receipt"><span class="stats-eyebrow">기부금 신청한 사람 목록</span>' +
-      '<h3>' + y + '년 기부금 신청한 사람 목록</h3>' +
-      '<p class="sec-note">기부금 영수증을 신청해 저장한 분만 나옵니다. 같은 분 같은 해는 최종본 하나만 남고, 금액이 바뀌면 최종 금액으로 보입니다. 이 목록에서 바로 ‘수정하기’와 ‘인쇄하기’를 할 수 있습니다. 주민등록번호는 저장하지 않습니다.</p>' +
+      '<h3>' + y + '년 기부금 영수증 최종본 목록 (누구 · 얼마)</h3>' +
+      '<p class="sec-note">연도를 고르면 그 해 누구에게 얼마를 끊었는지 최종본 목록이 나옵니다. 같은 분 같은 해는 최종본 하나만 남고, 금액이 달라지면 ‘수정하기’로 고쳐 다시 끊을 수 있으며 최종 금액으로 바뀝니다. 이 목록에서 바로 수정과 인쇄를 할 수 있습니다. 주민등록번호는 저장하지 않습니다.</p>' +
       '<div class="toolbar" style="margin:0 0 12px"><button class="btn btn-primary" id="newReceiptScreenBtn" type="button">기부금 영수증 끊기</button></div>' +
       receiptListHtml + '</div>' +
     bottomPrint("receipt", y + '년 기부금 영수증 목록 인쇄');
@@ -2770,6 +2786,20 @@ function renderSplitScreens(){
     b.addEventListener("click", function(){ printYearScreen(b.dataset.printKind); });
   });
   $("newReceiptScreenBtn").addEventListener("click", function(){ openReceiptChooser(y); });
+  var receiptSearchEl = $("receiptSearch");
+  if(receiptSearchEl) receiptSearchEl.addEventListener("input", function(){
+    receiptSearchQ = this.value; receiptShowCount = LIST_PAGE;
+    var pos = this.selectionStart;
+    renderSplitScreens();
+    var el = $("receiptSearch");
+    if(el){ el.focus(); try{ el.setSelectionRange(pos, pos); }catch(e){} }
+  });
+  receiptBody.querySelectorAll("[data-more-list]").forEach(function(b){
+    b.addEventListener("click", function(){ receiptShowCount += LIST_PAGE; renderSplitScreens(); });
+  });
+  receiptBody.querySelectorAll("[data-less-list]").forEach(function(b){
+    b.addEventListener("click", function(){ receiptShowCount = LIST_PAGE; renderSplitScreens(); });
+  });
   receiptBody.querySelectorAll("[data-receipt-edit]").forEach(function(b){
     b.addEventListener("click", function(){ openEditSavedReceipt(b.dataset.receiptEdit); });
   });
@@ -4710,11 +4740,11 @@ function printYearScreen(kind){
   var isReceipt = kind === "receipt";
   var keepPerson = personExpanded;
   var keepFilters = { pq:personSearchQ, ps:personSmallF, pr:personRoleF,
-                      aq:attSearchQ, as:attSmallF, ar:attRoleF };
+                      aq:attSearchQ, as:attSmallF, ar:attRoleF, rq:receiptSearchQ };
   var printYear = selectedYear;
   personExpanded = true;
   personSearchQ = ""; personSmallF = ""; personRoleF = "";
-  attSearchQ = ""; attSmallF = ""; attRoleF = "";
+  attSearchQ = ""; attSmallF = ""; attRoleF = ""; receiptSearchQ = "";
   renderSplitScreens();
   var panelId = isReceipt ? "panel-receipts" : isAttendance ? "panel-attendance-stats" : "panel-offering-stats";
   var cards = document.querySelectorAll("#" + panelId + " " +
@@ -4742,6 +4772,7 @@ function printYearScreen(kind){
   personExpanded = keepPerson;
   personSearchQ = keepFilters.pq; personSmallF = keepFilters.ps; personRoleF = keepFilters.pr;
   attSearchQ = keepFilters.aq; attSmallF = keepFilters.as; attRoleF = keepFilters.ar;
+  receiptSearchQ = keepFilters.rq;
   renderSplitScreens();
   showPrint("<h1>" + esc(churchLabel()) + " " + printYear + "년 " +
     (isReceipt ? "기부금 영수증 신청한 사람 목록" : isAttendance ? "출석 통계" : "헌금 통계") + "</h1>" +
@@ -4956,8 +4987,9 @@ function openEditSavedReceipt(id){
     '<div class="field"><label for="editRcptIssuedAt">발급일</label>' +
       '<input type="date" id="editRcptIssuedAt" value="' + esc(record.issuedAt || todayStr()) + '" /></div>' +
     '<h3 style="margin-top:24px;font-size:20px">헌금 내역 금액</h3>' +
-    '<p class="sheet-note">종류마다 금액을 고치면 합계가 자동으로 다시 계산됩니다. 0원으로 두면 그 종류는 영수증에서 빠집니다.</p>' +
+    '<p class="sheet-note">종류마다 금액을 고치면 합계가 자동으로 다시 계산됩니다. 0원으로 두면 그 종류는 영수증에서 빠집니다. 저장하면 최종본 하나만 남습니다.</p>' +
     amountFields +
+    '<p id="editRcptTotal" style="text-align:right;font-weight:900;font-size:18px;margin:10px 0">최종 금액 ' + won(record.amount) + '</p>' +
     '<h3 style="margin-top:24px;font-size:20px">기부금 단체</h3>' +
     '<div class="field"><label for="editRcptChurch">교회명</label>' +
       '<input type="text" id="editRcptChurch" value="' + esc(church) + '" autocomplete="off" /></div>' +
@@ -5002,12 +5034,23 @@ function openEditSavedReceipt(id){
     renderSplitScreens();
     return saved;
   }
+  function syncEditReceiptTotal(){
+    var v = collectEditedReceipt();
+    var el = $("editRcptTotal");
+    if(el) el.textContent = "최종 금액 " + won(v.amount);
+  }
+  document.querySelectorAll("[data-edit-receipt-type]").forEach(function(input){
+    input.addEventListener("input", syncEditReceiptTotal);
+  });
+  var editAmtEl = $("editRcptAmount");
+  if(editAmtEl) editAmtEl.addEventListener("input", syncEditReceiptTotal);
+  syncEditReceiptTotal();
   $("editRcptCancel").addEventListener("click", closeSheet);
   $("editRcptSave").addEventListener("click", function(){
     var saved = saveEditedReceipt();
     if(!saved) return;
     closeSheet();
-    toast(saved.name + "님 " + saved.year + "년 기부금 영수증을 수정해 저장했습니다.");
+    toast(saved.name + "님 " + saved.year + "년 기부금 영수증을 수정했습니다. 최종본 하나만 남았습니다.");
   });
   $("editRcptPrint").addEventListener("click", function(){
     var rrn = $("editRcptRrn").value.trim();
