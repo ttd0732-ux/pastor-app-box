@@ -11,7 +11,7 @@
 /* 옛 화면 방지: 주소에 최신 표시가 없으면 한 번만 새로 받아옵니다. */
 (function(){try{
   if(location.protocol!=="https:"&&location.protocol!=="http:")return;
-  var v="20261216-0335";
+  var v="20261216-2250";
   if(location.search.indexOf("v="+v)===-1){
     location.replace(location.pathname+"?v="+v+location.hash);
   }
@@ -30,7 +30,7 @@
 <meta property="og:title" content="교회관리수첩" />
 <meta property="og:description" content="교적 · 헌금 · 심방 기록. 성도 교적, 헌금 합산, 심방기록까지 한곳에서." />
 <meta property="og:url" content="https://pastor-app-box.vercel.app/gyojeok/" />
-<meta property="og:image" content="https://pastor-app-box.vercel.app/gyojeok/og-image.png?v=3" />
+<meta property="og:image" content="https://pastor-app-box.vercel.app/gyojeok/og-image.png?v=4" />
 <meta name="twitter:card" content="summary_large_image" />
 <style>
   :root{
@@ -706,6 +706,39 @@
   .badge-noreceipt{background:#F3E9D2;color:#7A5A1E}
   .visit-done-badge{background:#145C2B;color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:800;white-space:nowrap}
   .member-actions .btn{white-space:nowrap}
+
+  /* 2026-12-16 리뉴얼: 구성·글씨·정렬 재구성 */
+  :root{--bg:#FBF7EE;--bg2:#F3EAD8;--paper:#FFFDF8;--accent:#A67C44;--accent-deep:#7A5A26}
+  .wrap{max-width:1180px}
+  header.top{padding:72px 0 26px}
+  .church-name{font-size:clamp(44px,8.5vw,78px)}
+  .tabs-inner{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .tab{font-size:15px;white-space:nowrap}
+  @media(max-width:860px){
+    .tabs-inner{grid-template-columns:repeat(4,minmax(0,1fr));border-radius:26px}
+    .tab{flex-direction:column;gap:2px;font-size:13.5px;padding:8px 2px;min-height:60px;border-radius:20px}
+  }
+  @media(max-width:380px){.tab{font-size:12.5px}}
+  h2.sec{font-size:clamp(34px,5.5vw,46px);margin-top:40px}
+  .card{border-radius:28px;padding:32px}
+  @media(max-width:560px){.card{padding:22px 18px}}
+  .btn,.chip,.btn-edit{white-space:nowrap}
+  .btn{min-height:56px;font-size:16.5px}
+  input,select,textarea{font-size:17px}
+  table.plain th,table.plain td{padding:14px 12px;font-size:16.5px;vertical-align:middle}
+  table.plain td.num,table.plain th.num{white-space:nowrap;text-align:right}
+  .money,.offer-amt,.t-value{white-space:nowrap}
+  .home-extra{grid-template-columns:1fr}
+  @media(min-width:860px){.home-extra{grid-template-columns:1.4fr 1fr}}
+  .home-quick-card,.home-birth-card{border-radius:28px;padding:28px;box-shadow:var(--shadow)}
+  .home-quick-card h3,.home-birth-card h3{font-family:var(--serif);font-weight:600;font-size:26px}
+  .home-week-title{text-align:center}
+  .visit-plan-line{white-space:normal;word-break:keep-all}
+  .member-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .member-actions .btn{flex:1 1 auto;white-space:nowrap}
+  .stats-tile .t-value{white-space:nowrap}
+  .sheet{border-radius:28px 28px 0 0}
+  @media(min-width:760px){.sheet{border-radius:28px}}
 </style>
 </head>
 <body>
@@ -878,7 +911,7 @@
   <!-- 헌금 통계 -->
   <section class="panel" id="panel-offering-stats" role="tabpanel">
     <h2 class="sec">헌금 통계</h2>
-    <p class="sec-note">올해 헌금이 먼저 나옵니다. 다른 연도는 항목에서 고르세요. 성도 헌금보기이 한눈에 다 나옵니다.</p>
+    <p class="sec-note">올해 헌금이 먼저 나옵니다. 다른 연도는 항목에서 고르세요. 성도별 헌금이 한눈에 다 나옵니다.</p>
     <div id="offeringStatsBody"></div>
   </section>
 
