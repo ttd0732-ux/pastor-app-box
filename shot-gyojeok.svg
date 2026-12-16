@@ -18,7 +18,7 @@
     <rect x="580" y="186" width="64" height="9" rx="4.5" fill="#D8C09A"/>
     <rect x="590" y="208" width="44" height="9" rx="4.5" fill="#CBD5E1"/>
   </g>
-  <text x="360" y="138" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="44" font-weight="800" fill="#FFFFFF">목회수첩</text>
+  <text x="360" y="138" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="44" font-weight="800" fill="#FFFFFF">교회관리수첩</text>
   <rect x="326" y="158" width="68" height="3" rx="1.5" fill="#D8C09A"/>
   <text x="360" y="204" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="28" font-weight="700" fill="#99F6E4">교적 · 헌금 · 심방 기록</text>
   <text x="360" y="242" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="22" fill="#CCFBF1">어느 교회든 무료로</text>

@@ -24,10 +24,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap" />
 
-<title>목회수첩</title>
-<meta name="description" content="목회수첩 — 교적 · 헌금 · 심방 기록. 처음 한 번만 비밀번호를 누르면 다음부터 이 기기에서는 비밀번호 없이 바로 들어갑니다." />
+<title>교회관리수첩</title>
+<meta name="description" content="교회관리수첩 — 교적 · 헌금 · 심방 기록. 처음 한 번만 비밀번호를 누르면 다음부터 이 기기에서는 비밀번호 없이 바로 들어갑니다." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="목회수첩" />
+<meta property="og:title" content="교회관리수첩" />
 <meta property="og:description" content="교적 · 헌금 · 심방 기록. 성도 교적, 헌금 합산, 심방기록까지 한곳에서." />
 <meta property="og:url" content="https://pastor-app-box.vercel.app/gyojeok/" />
 <meta property="og:image" content="https://pastor-app-box.vercel.app/gyojeok/og-image.png?v=2" />
@@ -691,8 +691,8 @@
 <div class="app wrap">
   <header class="top">
     <div>
-      <p class="eyebrow">목회수첩</p>
-      <h1 class="church-name" id="churchNameTitle">목회수첩</h1>
+      <p class="eyebrow">교회관리수첩</p>
+      <h1 class="church-name" id="churchNameTitle">교회관리수첩</h1>
       <p class="church-sub"><b>교적 · 헌금 · 심방 기록</b> &nbsp;성도 명단과 헌금을 한곳에서</p>
     </div>
     <div class="top-actions">
@@ -999,7 +999,7 @@ function visitPlanLine(v, i){
   if(v.content) parts.push("<strong>내용:</strong> " + esc(v.content));
   return (i + 1) + ". " + parts.join(" · ");
 }
-function churchLabel(){ return state.churchName.trim() || "목회수첩"; }
+function churchLabel(){ return state.churchName.trim() || "교회관리수첩"; }
 function memberById(id){
   for(var i=0;i<state.members.length;i++) if(state.members[i].id === id) return state.members[i];
   return null;
@@ -3209,7 +3209,7 @@ function openSettings(){
 }
 function backupText(){
   return JSON.stringify({
-    app: "목회수첩", version: 1, exportedAt: new Date().toISOString(),
+    app: "교회관리수첩", version: 1, exportedAt: new Date().toISOString(),
     churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || [], receipts: state.receipts || [], ledger: state.ledger || [], visitPlans: state.visitPlans || []
   }, null, 2);
 }
@@ -4755,7 +4755,7 @@ function showEntering(){
   ov.id = "loginOverlay";
   ov.style.cssText = "position:fixed;inset:0;z-index:999;background:linear-gradient(165deg,#FAF6EC,#F1E7D0);display:flex;align-items:center;justify-content:center;padding:20px";
   ov.innerHTML = '<div style="text-align:center"><p style="color:#A67C44;font-weight:800;letter-spacing:.08em;font-size:13px;margin:0 0 8px">교적 · 헌금 · 심방 기록</p>' +
-    '<h2 style="font-family:\'Noto Serif KR\',serif;font-size:38px;font-weight:500;margin:0 0 10px">목회수첩</h2>' +
+    '<h2 style="font-family:\'Noto Serif KR\',serif;font-size:38px;font-weight:500;margin:0 0 10px">교회관리수첩</h2>' +
     '<p style="color:#6B7684;font-size:17px;margin:0">들어가고 있습니다…</p></div>';
   document.body.appendChild(ov);
   return ov;
@@ -4828,7 +4828,7 @@ var LOGIN_LINK = "background:none;border:0;color:#7a5a26;font-size:15.5px;font-w
 function showIssued(ov, title, name, pw, recovery, onDone, note){
   ov.innerHTML =
     '<div style="background:#FFFDF8;border:1px solid rgba(138,122,100,.22);border-radius:30px;box-shadow:0 24px 60px rgba(84,62,28,.20);max-width:460px;width:100%;padding:32px 28px">' +
-    '<p style="color:#A67C44;font-weight:800;letter-spacing:.08em;font-size:13px;margin:0 0 6px">목회수첩 · 교적 · 헌금 · 심방 기록</p>' +
+    '<p style="color:#A67C44;font-weight:800;letter-spacing:.08em;font-size:13px;margin:0 0 6px">교회관리수첩 · 교적 · 헌금 · 심방 기록</p>' +
     '<h2 style="font-family:"Noto Serif KR",serif;font-size:30px;font-weight:500;letter-spacing:-.01em;margin:0 0 10px">' + esc(title) + '</h2>' +
     '<p style="line-height:1.7;color:#6B7684;margin:0 0 16px">아래 비밀번호와 복구 코드를 <b>꼭 보관</b>해 주세요.<br>이 기기에서는 다음부터 비밀번호 없이 바로 들어갑니다. 비밀번호는 다른 기기에서 처음 들어갈 때 필요합니다. 자료는 잠가서 서버에는 잠긴 자료만 저장됩니다. 비밀번호를 잊으면 복구 코드로 새 비밀번호를 받을 수 있습니다. <b>복구 코드까지 잊으면 자료를 찾을 수 없습니다.</b>' + (note ? '<br><b>' + esc(note) + '</b>' : '') + '</p>' +
     '<div style="background:#FAF6EC;border:1.5px solid #e3d3ae;border-radius:16px;padding:16px 18px;margin-bottom:12px">' +
@@ -4844,7 +4844,7 @@ function showIssued(ov, title, name, pw, recovery, onDone, note){
     '<button id="issuedGo" type="button" style="' + LOGIN_MAIN_BTN + '">보관했습니다 · 시작하기</button>' +
     '</div>';
   $("issuedCopy").addEventListener("click", function(){
-    copyText("목회수첩\n교회 이름: " + name + "\n비밀번호: " + pw + "\n복구 코드: " + recovery, function(){ toast("복사했습니다. 카톡 ‘나에게 보내기’에 붙여넣어 보관해 주세요."); });
+    copyText("교회관리수첩\n교회 이름: " + name + "\n비밀번호: " + pw + "\n복구 코드: " + recovery, function(){ toast("복사했습니다. 카톡 ‘나에게 보내기’에 붙여넣어 보관해 주세요."); });
   });
   $("issuedGo").addEventListener("click", function(){ if(onDone) onDone(); });
 }
@@ -4857,7 +4857,7 @@ function showLogin(){
   ov.innerHTML =
     '<div style="background:#FFFDF8;border:1px solid rgba(138,122,100,.22);border-radius:30px;box-shadow:0 24px 60px rgba(84,62,28,.20);max-width:440px;width:100%;padding:32px 28px">' +
     '<p style="color:#A67C44;font-weight:800;letter-spacing:.08em;font-size:13px;margin:0 0 6px">교적 · 헌금 · 심방 기록</p>' +
-    '<h2 style="font-family:"Noto Serif KR",serif;font-size:38px;font-weight:500;letter-spacing:-.02em;margin:0 0 8px">목회수첩</h2>' +
+    '<h2 style="font-family:"Noto Serif KR",serif;font-size:38px;font-weight:500;letter-spacing:-.02em;margin:0 0 8px">교회관리수첩</h2>' +
     '<p style="line-height:1.7;color:#6B7684;margin:0 0 14px"><b>처음 한 번만</b> 비밀번호를 누르시면 됩니다.<br>다음부터 이 기기에서는 <b>비밀번호 없이 그냥</b> 들어갑니다.</p>' +
     '<div style="background:#FFF3D6;border:2px solid #D8A93B;border-radius:16px;padding:14px 16px;margin:0 0 18px;line-height:1.65;color:#5C4310"><b style="display:block;font-size:17px;margin-bottom:2px">자료 보안 안내</b>비밀번호를 다른 사람에게 알려 주지 마세요. 각 교회는 자기 교회 자료만 봅니다. 처음 한 번만 누르면 이 기기에 열쇠가 보관되어 다음부터 그냥 들어갑니다.</div>' +
 
@@ -5164,7 +5164,7 @@ function initSync(){
 /* ================= 시작 ================= */
 function renderHeader(){
   $("churchNameTitle").textContent = churchLabel();
-  document.title = state.churchName.trim() ? churchLabel() + " 목회수첩" : "목회수첩";
+  document.title = state.churchName.trim() ? churchLabel() + " 교회관리수첩" : "교회관리수첩";
 }
 function renderAll(){
   renderHeader(); renderHome(); renderMembers(); renderVisits(); renderOfferings(); renderSplitScreens();
