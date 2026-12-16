@@ -2298,7 +2298,7 @@ function renderWeeklyLedger(){
   var rows = pickedWeek ? [pickedWeek] : rowsAll.slice(0, ledgerShowCount);
   var html = '<div class="card" style="margin-top:22px">' +
     '<h3 style="margin-top:0">수입 · 지출 장부</h3>' +
-    '<p class="sec-note">헌금이 곧 수입입니다. <b>수입(헌금)</b> 칸에는 누가 어떤 헌금을 얼마 했는지, <b>지출</b> 칸에는 어떤 항목을 누가 지출했는지가 나옵니다. ' +
+    '<p class="sec-note">헌금이 곧 수입입니다. 한 주 장부는 <b>수입란</b>과 <b>지출란</b>으로 따로 나뉩니다. 수입란에는 누가 어떤 헌금을 어떻게 얼마 냈는지, 지출란에는 어떤 항목을 누가 얼마 지출했는지가 나옵니다. ' +
     '2026년 1주차·2주차·3주차 식으로 주차마다 장부가 계속 쌓이고, 지난주 이월금에 수입을 더하고 지출을 빼면 현재 잔액이 되며 다음 주로 이월됩니다. ' +
     '아래에서 연도와 주차를 골라 지난 주도 그대로 볼 수 있습니다. 헌금 말고 들어온 돈만 아래 적기 칸에서 수입으로 적으세요.</p>' +
     '<div class="toolbar" style="margin:0 0 6px;align-items:flex-end">' +
@@ -2315,8 +2315,8 @@ function renderWeeklyLedger(){
       (pickedWeek ? ' 지금 <b>' + pickedWeek.weekLabel + '</b>를 보고 있습니다.' : ' 최근 <b>' + rows.length + '주차</b>를 먼저 봅니다.') + '</p></div>' +
     ledgerYearSummaryHtml(rowsAll, ledgerYearSel) +
     '<div style="border:2px solid var(--accent);border-radius:18px;padding:16px;margin:14px 0;background:#fff">' +
-    '<h4 style="margin:0 0 4px;font-size:20px">수입 내역 · 지출 내역 적기</h4>' +
-    '<p class="sec-note" style="margin:0 0 12px">헌금 말고 들어온 돈은 <b>수입</b>으로, 쓴 돈은 <b>지출</b>로 골라 적으세요. 적은 내역은 그 주 장부에 쌓이고, 최종 금액이 다음 주 이월금이 됩니다.</p>' +
+    '<h4 style="margin:0 0 4px;font-size:20px">지출 적기 · 헌금 말고 다른 수입 적기</h4>' +
+    '<p class="sec-note" style="margin:0 0 12px">헌금은 위 ‘헌금 기록하기’로 넣으면 아래 <b>수입란</b>에 자동으로 들어갑니다. 여기서는 헌금 말고 들어온 돈과 쓴 돈(지출)만 골라 적으세요. 적은 내역은 그 주 장부에 쌓이고, 최종 금액이 다음 주 이월금이 됩니다.</p>' +
     '<div class="toolbar" style="margin:0;align-items:flex-end">' +
       '<div><label for="ledgerDate" style="font-weight:700;display:block;margin-bottom:6px">날짜</label>' +
       '<input type="date" id="ledgerDate" value="' + esc(keep.ledgerDate || todayStr()) + '" /></div>' +
@@ -2343,15 +2343,20 @@ function renderWeeklyLedger(){
         '<h4 style="margin:0;font-size:18px">' + r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
     html +=
       ledgerSummaryHtml(r) +
-      ledgerWeekItemsHtml(r) +
       '<div style="border:2px solid #B9D3B2;background:#F2F8EF;border-radius:18px;padding:14px 16px;margin:14px 0">' +
-      '<h5 style="margin:0;font-size:19px;color:#2F5D2A">수입 (헌금) · 합계 ' + won(r.incomeTotal) + '</h5>' +
-      '<b style="display:block;margin-top:10px">헌금 · 누가 어떤 헌금을 얼마 했는지 · 헌금 합계 ' + won(r.offeringTotal) + '</b>';
+      '<h5 style="margin:0;font-size:21px;color:#2F5D2A">1. 수입란 (헌금) · 합계 ' + won(r.incomeTotal) + '</h5>' +
+      '<p class="sec-note" style="margin:6px 0 0">날짜 · 누가 · 어떤 헌금 · 어떻게 냈는지(현금·계좌이체·카드) · 얼마</p>' +
+      '<b style="display:block;margin-top:10px">헌금 내역 · ' + r.offerings.length + '건 · 헌금 합계 ' + won(r.offeringTotal) + '</b>';
     if(r.offerings.length){
+      var byType = {};
+      r.offerings.forEach(function(o){ var k=o.type||"헌금"; if(!byType[k]) byType[k]={n:0,sum:0}; byType[k].n++; byType[k].sum+=(+o.amount||0); });
+      html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">' + Object.keys(byType).map(function(k){
+        return '<span class="badge" style="background:#DDEBD8;color:#2F5D2A;font-size:15px;padding:8px 12px">' + esc(k) + ' ' + byType[k].n + '건 · ' + won(byType[k].sum) + '</span>';
+      }).join("") + '</div>';
       html += '<div class="offer-list">' + r.offerings.map(function(o){
         return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(offeringName(o)) + '</span> ' +
           '<span class="badge badge-type">' + esc(o.type) + '</span>' +
-          '<div class="memo">' + fmtDate(o.date) + (o.payMethod ? ' · ' + esc(o.payMethod) : '') + (o.memo ? ' · ' + esc(o.memo) : '') + '</div></div>' +
+          '<div class="memo">' + fmtDate(o.date) + ' · 낸 방법: ' + esc(o.payMethod || '현금') + (o.memo ? ' · ' + esc(o.memo) : '') + '</div></div>' +
           '<span class="offer-amt">' + won(o.amount) + '</span></div>';
       }).join("") + '</div>';
     }else{
@@ -2361,10 +2366,18 @@ function renderWeeklyLedger(){
       var isOut = kind === "지출";
       var list = r.entries.filter(function(e){ return (e.kind === "지출") === isOut; });
       if(isOut) html += '</div><div style="border:2px solid #E8B7B0;background:#FDF1EF;border-radius:18px;padding:14px 16px;margin:14px 0">' +
-        '<h5 style="margin:0;font-size:19px;color:#8A2D1F">지출 · 합계 ' + won(r.expense) + '</h5>';
-      html += '<b style="display:block;margin-top:10px">' + (isOut ? '어떤 항목을 누가 지출했는지'
-        : '헌금 말고 다른 수입 · 합계 ' + won(r.income)) + '</b>';
+        '<h5 style="margin:0;font-size:21px;color:#8A2D1F">2. 지출란 · 합계 ' + won(r.expense) + '</h5>' +
+        '<p class="sec-note" style="margin:6px 0 0">날짜 · 어떤 항목 · 내용 · 누가 지출했는지 · 얼마</p>';
+      html += '<b style="display:block;margin-top:10px">' + (isOut ? '지출 내역 · ' + list.length + '건'
+        : '헌금 말고 다른 수입 (수입란에 함께 계산) · 합계 ' + won(r.income)) + '</b>';
       if(list.length){
+        if(isOut){
+          var byCat = {};
+          list.forEach(function(e){ var k=e.category||"기타지출"; if(!byCat[k]) byCat[k]={n:0,sum:0}; byCat[k].n++; byCat[k].sum+=(+e.amount||0); });
+          html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">' + Object.keys(byCat).map(function(k){
+            return '<span class="badge" style="background:#F6DDD8;color:#8A2D1F;font-size:15px;padding:8px 12px">' + esc(k) + ' ' + byCat[k].n + '건 · ' + won(byCat[k].sum) + '</span>';
+          }).join("") + '</div>';
+        }
         html += '<div class="offer-list">' + list.map(function(e){
           return '<div class="offer-row"><div class="offer-main"><span class="who">' + esc(e.content) + '</span> ' +
             '<span class="badge badge-type" style="' + (isOut ? 'background:#F6DDD8;color:#8A2D1F' : 'background:#DDEBD8;color:#2F5D2A') + '">' + esc(e.category || e.kind) + '</span>' +
