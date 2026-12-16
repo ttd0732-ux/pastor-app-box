@@ -788,6 +788,25 @@
   .ledger-eq .op{align-self:center;font-size:22px;font-weight:900;text-align:center}
   @media(max-width:720px){.ledger-eq{grid-template-columns:1fr 1fr}.ledger-eq .op{display:none}
     .ledger-table th:nth-child(1),.ledger-table td:nth-child(1){display:none}}
+  /* 주차 목록: 1주차·2주차·3주차 항목을 누르면 그 주 목록이 펼쳐집니다 */
+  .week-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+  .week-item{display:block;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;
+    background:#fff;border:2px solid var(--line-soft);border-radius:16px;padding:12px 14px;color:var(--ink);font-family:inherit}
+  .week-item:hover{border-color:#A67C44}
+  .week-item.selected{background:#2F2A1E;border-color:#2F2A1E;color:#FFF8E7}
+  .week-item .w-title{display:block;font-size:20px;font-weight:900;white-space:nowrap}
+  .week-item .w-date{display:block;font-size:13.5px;font-weight:700;opacity:.75;margin-top:2px;white-space:nowrap}
+  .week-item .w-sum{display:block;font-size:14px;font-weight:800;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .week-item .w-open{display:block;font-size:13.5px;font-weight:900;margin-top:6px;color:#A67C44;white-space:nowrap}
+  .week-item.selected .w-open{color:#E8C87E}
+  @media(max-width:720px){.week-list{grid-template-columns:repeat(2,1fr)}
+    .week-item{padding:11px 12px}.week-item .w-title{font-size:19px}}
+  /* 연도 → 달 → 주차: 달을 눌러야 그 달 주차만 나옵니다 */
+  .month-list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 4px}
+  .month-item .w-title{font-size:23px}
+  @media(max-width:720px){.month-list{grid-template-columns:repeat(3,1fr);gap:8px}
+    .month-item{padding:10px}.month-item .w-title{font-size:21px}
+    .month-item .w-sum{font-size:13px}}
 </style>
 </head>
 <body>
@@ -1167,7 +1186,7 @@ var personShowCount = LIST_PAGE, personSearchQ = "", personSmallF = "", personRo
 var attShowCount = LIST_PAGE, attPeopleShowCount = LIST_PAGE;
 var attSearchQ = "", attSmallF = "", attRoleF = "";
 var visitShowCount = LIST_PAGE;
-var ledgerYearSel = "", ledgerShowCount = 12, ledgerWeekSel = "";
+var ledgerYearSel = "", ledgerShowCount = 12, ledgerWeekSel = "", ledgerMonthSel = 0;
 var receiptSearchQ = "", receiptShowCount = LIST_PAGE;
 function uniqueValues(list, fn){
   var seen = {}, out = [];
@@ -2260,23 +2279,57 @@ function renderWeeklyLedger(){
     ledgerYearSel = ledgerYears[0] || String(new Date().getFullYear());
   var rowsAll = allRows.filter(function(r){ return r.end.slice(0,4) === ledgerYearSel; });
   var pickedWeek = rowsAll.filter(function(r){ return r.start === ledgerWeekSel; })[0];
-  var rows = pickedWeek ? [pickedWeek] : rowsAll.slice(0, ledgerShowCount);
+  /* 연도 → 달 → 주차로 항목화합니다. 달을 누르면 그 달 주차만 나오고,
+     주차를 누르면 그 주 수입란·지출란 목록이 아래에 펼쳐집니다. */
+  var chronRows = rowsAll.slice().reverse();
+  var detailRow = pickedWeek || rowsAll[0];
+  var rows = detailRow ? [detailRow] : [];
+  function weekNum(r){ var m = /([0-9]+)주차/.exec(r.weekLabel); return m ? +m[1] : 0; }
+  function monthOf(r){ return +r.end.slice(5, 7); }
+  var monthMap = {}, monthOrder = [];
+  chronRows.forEach(function(r){
+    var m = monthOf(r);
+    if(!monthMap[m]){ monthMap[m] = { m:m, rows:[], income:0, expense:0 }; monthOrder.push(m); }
+    monthMap[m].rows.push(r);
+    monthMap[m].income += r.incomeTotal;
+    monthMap[m].expense += r.expense;
+  });
+  if(!ledgerMonthSel || !monthMap[ledgerMonthSel])
+    ledgerMonthSel = detailRow ? monthOf(detailRow) : (monthOrder[monthOrder.length-1] || 0);
+  var monthRows = monthMap[ledgerMonthSel] ? monthMap[ledgerMonthSel].rows : [];
+  var weekListHtml = '<h4 style="margin:16px 0 0;font-size:21px">' + ledgerYearSel + '년 장부 · 달 고르기</h4>' +
+    '<p class="sec-note" style="margin:6px 0 0">달을 누르면 그 달 주차가 나오고, 주차를 누르면 그 주에 누가 어떤 헌금을 얼마 했고 누가 무엇을 얼마 지출했는지 목록이 아래에 펼쳐집니다.</p>' +
+    '<div class="month-list">' + monthOrder.map(function(m){
+      var g = monthMap[m], sel = m === ledgerMonthSel;
+      var first = weekNum(g.rows[0]), last = weekNum(g.rows[g.rows.length-1]);
+      return '<button type="button" class="week-item month-item' + (sel ? ' selected' : '') + '" data-ledger-month="' + m + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' +
+        '<span class="w-title">' + m + '월</span>' +
+        '<span class="w-date">' + (first === last ? first + '주차' : first + '~' + last + '주차') + '</span>' +
+        '<span class="w-sum">수입 ' + won(g.income) + '</span>' +
+        '<span class="w-sum" style="margin-top:2px">지출 ' + won(g.expense) + '</span>' +
+        '<span class="w-open">' + (sel ? '지금 보고 있습니다' : '눌러서 주차 보기 ▼') + '</span></button>';
+    }).join("") + '</div>' +
+    '<h4 style="margin:18px 0 0;font-size:21px">' + ledgerYearSel + '년 ' + ledgerMonthSel + '월 주차</h4>' +
+    '<div class="week-list">' + monthRows.map(function(r){
+      var sel = detailRow && r.start === detailRow.start;
+      return '<button type="button" class="week-item' + (sel ? ' selected' : '') + '" data-ledger-week="' + r.start + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' +
+        '<span class="w-title">' + weekNum(r) + '주차</span>' +
+        '<span class="w-date">' + fmtDateShort(r.start) + ' ~ ' + fmtDateShort(r.end) + '</span>' +
+        '<span class="w-sum">수입 ' + won(r.incomeTotal) + '</span>' +
+        '<span class="w-sum" style="margin-top:2px">지출 ' + won(r.expense) + '</span>' +
+        '<span class="w-open">' + (sel ? '지금 보고 있습니다' : '눌러서 목록 보기 ▼') + '</span></button>';
+    }).join("") + '</div>';
   var html = '<div class="card" style="margin-top:22px">' +
     '<h3 style="margin-top:0">수입 · 지출 장부</h3>' +
-    '<p class="sec-note">주차마다 장부가 쌓입니다. 연도와 주차를 고르면 몇 해 전 장부도 그대로 볼 수 있습니다.</p>' +
+    '<p class="sec-note">주차마다 장부가 쌓입니다. 연도 → 달 → 주차 순서로 누르면 몇 해 전 장부도 그대로 볼 수 있습니다.</p>' +
     '<div class="toolbar" style="margin:0 0 6px;align-items:flex-end">' +
       '<div><label for="ledgerYear" style="font-weight:700;display:block;margin-bottom:6px">장부 연도 고르기 (지난 해도 봅니다)</label>' +
       '<select id="ledgerYear">' + ledgerYears.map(function(yy){
         return '<option value="' + yy + '"' + (yy === ledgerYearSel ? " selected" : "") + '>' + yy + '년</option>';
       }).join("") + '</select></div>' +
-      '<div><label for="ledgerWeek" style="font-weight:700;display:block;margin-bottom:6px">주차 골라 보기</label>' +
-      '<select id="ledgerWeek"><option value="">최근 주차부터 보기</option>' + rowsAll.map(function(r){
-        return '<option value="' + r.start + '"' + (r.start === ledgerWeekSel ? " selected" : "") + '>' +
-          r.weekLabel + ' (' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ')</option>';
-      }).join("") + '</select></div>' +
       '<p class="sec-note" style="margin:0">' + ledgerYearSel + '년 장부 <b>' + rowsAll.length + '주차</b>가 쌓여 있습니다.' +
-      (pickedWeek ? ' 지금 <b>' + pickedWeek.weekLabel + '</b>를 보고 있습니다.' : ' 최근 <b>' + rows.length + '주차</b>를 먼저 봅니다.') + '</p></div>' +
-    '';
+      (detailRow ? ' 지금 <b>' + detailRow.weekLabel + '</b> 목록을 보고 있습니다.' : '') + '</p></div>' +
+    weekListHtml;
   var weeksHtml = "";
   rows.forEach(function(r, idx){
     /* 최근 한 주만 다 보이고, 그 이전 주는 감춰 두었다가 누르면 나옵니다. */
@@ -2284,8 +2337,8 @@ function renderWeeklyLedger(){
     weeksHtml += isCollapsedWeek
       ? '<details style="border-top:1px solid var(--line-soft);margin-top:14px;padding-top:12px"><summary style="font-weight:800;cursor:pointer">' +
         r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + ' · 수입(헌금) ' + won(r.incomeTotal) + ' · 지출 ' + won(r.expense) + ' · 다음 주 이월금 ' + won(r.after) + ' · 눌러서 보기</summary>'
-      : '<section style="border-top:1px solid var(--line-soft);margin-top:22px;padding-top:16px">' +
-        '<h4 style="margin:0;font-size:18px">' + r.weekLabel + ' · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
+      : '<section id="ledgerWeekDetail" style="border-top:2px solid var(--line-soft);margin-top:22px;padding-top:16px;scroll-margin-top:14px">' +
+        '<h4 style="margin:0;font-size:23px">' + r.weekLabel + ' 목록 · ' + fmtDate(r.start) + ' ~ ' + fmtDate(r.end) + '</h4>';
     weeksHtml +=
       ledgerSummaryHtml(r) +
       '<div style="border:2px solid #B9D3B2;background:#F2F8EF;border-radius:18px;padding:14px 16px;margin:14px 0">' +
@@ -2349,29 +2402,26 @@ function renderWeeklyLedger(){
   var restWeeks = firstWeekEnd === -1 ? "" : weeksHtml.slice(firstWeekEnd + 10);
   html = html + firstWeek + restWeeks + ledgerYearSummaryHtml(rowsAll, ledgerYearSel) +
     settlementHtml();
-  if(!pickedWeek && rowsAll.length > 12){
-    html += '<div class="more-row">' +
-      (rows.length < rowsAll.length
-        ? '<button type="button" class="btn btn-primary" id="ledgerMoreBtn">지난 주 더 보기 · 남은 ' +
-          (rowsAll.length - rows.length) + '주 (12주씩)</button>' : '') +
-      (rows.length > 12
-        ? '<button type="button" class="btn" id="ledgerLessBtn">접기 · 최근 12주만 보기</button>' : '') +
-      '</div>';
-  }
   html += '</div>';
   box.innerHTML = html;
   $("ledgerYear").addEventListener("change", function(){
-    ledgerYearSel = this.value; ledgerShowCount = 12; ledgerWeekSel = ""; renderWeeklyLedger();
+    ledgerYearSel = this.value; ledgerShowCount = 12; ledgerWeekSel = ""; ledgerMonthSel = 0; renderWeeklyLedger();
   });
-  $("ledgerWeek").addEventListener("change", function(){
-    ledgerWeekSel = this.value; renderWeeklyLedger();
+  box.querySelectorAll("[data-ledger-month]").forEach(function(b){
+    b.addEventListener("click", function(){
+      ledgerMonthSel = +b.dataset.ledgerMonth;
+      var inMonth = chronRows.filter(function(r){ return monthOf(r) === ledgerMonthSel; });
+      if(inMonth.length) ledgerWeekSel = inMonth[inMonth.length-1].start;
+      renderWeeklyLedger();
+    });
   });
-  var ledgerMoreBtn = $("ledgerMoreBtn"), ledgerLessBtn = $("ledgerLessBtn");
-  if(ledgerMoreBtn) ledgerMoreBtn.addEventListener("click", function(){
-    ledgerShowCount += 12; renderWeeklyLedger();
-  });
-  if(ledgerLessBtn) ledgerLessBtn.addEventListener("click", function(){
-    ledgerShowCount = 12; renderWeeklyLedger();
+  box.querySelectorAll("[data-ledger-week]").forEach(function(b){
+    b.addEventListener("click", function(){
+      ledgerWeekSel = b.dataset.ledgerWeek;
+      renderWeeklyLedger();
+      var detail = $("ledgerWeekDetail");
+      if(detail) detail.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
   });
   box.querySelectorAll("[data-edit-offer]").forEach(function(b){
     b.addEventListener("click", function(){
