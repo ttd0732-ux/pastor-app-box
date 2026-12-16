@@ -970,6 +970,7 @@ var ROLES = ["목사","사모","전도사","장로","권사","안수집사","집
 /* 예전 자료의 청소년·어린이 직분은 다음세대로 이어지게 합니다. */
 function normalizeMemberRole(m){
   if(!m || typeof m !== "object") return m;
+  if(m.role === "목회자" || m.role === "담임목사" || m.role === "부목사" || m.role === "협동목사") m.role = "목사";
   if(m.role === "학생" || m.role === "청소년"){ if(!m.education) m.education = "청소년부"; m.role = "성도"; }
   else if(m.role === "어린이"){ if(!m.education) m.education = "아동부"; m.role = "성도"; }
   return m;
@@ -1195,12 +1196,23 @@ function uniqueValues(list, fn){
   return out.sort(function(a,b){ return a.localeCompare(b, "ko", { numeric:true }); });
 }
 function filterSelectHtml(id, label, values, current, allLabel, noneLabel){
+  var prefix = label.replace(" 골라 보기", "") + ": ";
   var opts = '<option value="">' + esc(allLabel) + '</option>' +
     values.map(function(v){
-      return '<option value="' + esc(v) + '"' + (v === current ? " selected" : "") + '>' + esc(v) + '</option>';
+      return '<option value="' + esc(v) + '"' + (v === current ? " selected" : "") + '>' + esc(prefix + v) + '</option>';
     }).join("") +
-    (noneLabel ? '<option value="__none"' + (current === "__none" ? " selected" : "") + '>' + esc(noneLabel) + '</option>' : "");
+    (noneLabel ? '<option value="__none"' + (current === "__none" ? " selected" : "") + '>' + esc(prefix + noneLabel) + '</option>' : "");
   return '<select id="' + id + '" aria-label="' + esc(label) + '">' + opts + '</select>';
+}
+/* 직분 골라 보기에는 목사·사모·장로·권사·집사 등 전체 직분이 늘 나옵니다.
+   등록된 성도가 아직 없는 직분도 항목에 보이고, 자료에 있는 다른 직분은 뒤에 붙습니다. */
+function roleFilterValues(list, fn){
+  var out = ROLES.slice();
+  uniqueValues(list, fn).forEach(function(v){
+    if(v === "목회자") v = "목사";
+    if(out.indexOf(v) === -1) out.push(v);
+  });
+  return out;
 }
 function matchGroupFilter(value, filter){
   if(!filter) return true;
@@ -1548,7 +1560,7 @@ function memberEducation(m){
   return "";
 }
 function memberGroupParts(m){
-  var raw = String((m && m.group) || "").trim();
+  var raw = String((m && m.group) || "").replace(/목회자/g, "").replace(/\s*,\s*,/g, ",").replace(/^\s*,|\s*,$/g, "").trim();
   var district = "", small = "";
   function addDistrict(v){ district = district ? district + ", " + v : v; }
   function addSmall(v){ small = small ? small + ", " + v : v; }
@@ -2670,7 +2682,7 @@ function renderSplitScreens(){
     '<input type="text" id="attSearch" placeholder="이름으로 찾기" aria-label="출석 이름 검색" value="' + esc(attSearchQ) + '" autocomplete="off" />' +
     filterSelectHtml("attSmallFilter", "소그룹 골라 보기", attSmallGroups, attSmallF, "모든 소그룹", "소그룹 없음") +
     filterSelectHtml("attRoleFilter", "직분 골라 보기",
-      uniqueValues(attMembersAll, function(m){ return m.role || ""; }), attRoleF, "모든 직분", "직분 없음") +
+      roleFilterValues(attMembersAll, function(m){ return m.role || ""; }), attRoleF, "모든 직분", "직분 없음") +
     '</div>' +
     (attGroupBtns ? '<p class="sec-note" style="margin:0">소그룹별로 한 번에 체크할 수 있습니다.</p>' +
       '<div class="group-check-row">' + attGroupBtns + '</div>' : "");
@@ -2908,7 +2920,7 @@ function renderPersonList(){
     filterSelectHtml("personSmallFilter", "소그룹 골라 보기",
       uniqueValues(people, function(p){ return p.small || ""; }), personSmallF, "모든 소그룹", "소그룹 없음") +
     filterSelectHtml("personRoleFilter", "직분 골라 보기",
-      uniqueValues(people, function(p){ return p.role || ""; }), personRoleF, "모든 직분", "직분 없음") +
+      roleFilterValues(people, function(p){ return p.role || ""; }), personRoleF, "모든 직분", "직분 없음") +
     '</div>' +
     '<div class="sort-row">' + ["합계순","이름순","횟수순"].map(function(s){
       return '<button type="button" data-person-sort="' + s + '"' + (personSort === s ? ' class="is-sel"' : '') + '>' + s + '</button>';
@@ -4072,7 +4084,7 @@ function importClassifyWord(word, out){
   if(eduSyn[w]){ out.education = eduSyn[w]; return true; }
   if(EDUCATIONS.indexOf(w) !== -1){ out.education = w; return true; }
   var roleSyn = {"담임목사":"목사","부목사":"목사","협동목사":"목사","목사님":"목사","사모님":"사모",
-    "전도사님":"전도사","장로님":"장로","권사님":"권사","집사님":"집사","안수집사님":"안수집사",
+    "전도사님":"전도사","장로님":"장로","권사님":"권사","집사님":"집사","안수집사님":"안수집사","목회자":"목사",
     "학생":"성도","아동":"성도","유아":"성도","유년":"성도","초등학생":"성도","중고등학생":"성도","청소년":"성도","어린이":"성도"};
   if(roleSyn[w]){
     out.role = roleSyn[w];
@@ -4122,6 +4134,7 @@ function finishImportMember(raw, context){
   var small = raw.small || context.small || "";
   var education = raw.education || context.education || "";
   var role = raw.role || context.role || "";
+  if(role === "목회자") role = "목사";
   if(role === "학생" || role === "청소년"){ if(!education) education = "청소년부"; role = "성도"; }
   else if(role === "어린이"){ if(!education) education = "아동부"; role = "성도"; }
   if(!role){
