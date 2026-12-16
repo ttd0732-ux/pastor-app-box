@@ -1019,7 +1019,7 @@ function normalizeState(d, name){
     members: (Array.isArray(d.members) ? d.members : []).map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; return normalizeMemberRole(m); }),
     offerings: Array.isArray(d.offerings) ? d.offerings : [],
     attendance: Array.isArray(d.attendance) ? d.attendance : [],
-    receipts: Array.isArray(d.receipts) ? d.receipts : [],
+    receipts: (Array.isArray(d.receipts) ? d.receipts : []).map(sanitizeReceiptRrn),
     ledger: Array.isArray(d.ledger) ? d.ledger : [],
     visitPlans: Array.isArray(d.visitPlans) ? d.visitPlans : [],
     budgets: (d.budgets && typeof d.budgets === "object") ? d.budgets : {},
@@ -2569,6 +2569,32 @@ function availableYears(){
 
 /* ================= 기부금 영수증 발급 기록 ================= */
 function receiptList(){ if(!Array.isArray(state.receipts)) state.receipts = []; return state.receipts; }
+/* 주민등록번호는 앞 6자리(생년월일)와 뒤 첫 자리(1·2 등)까지만 저장합니다.
+   전부 적어도 그 뒤쪽은 버리고, 인쇄에서는 나머지를 별표로 가립니다. */
+function partialRrn(value){
+  var digits = String(value || "").replace(/\D/g, "");
+  return digits.length >= 7 ? digits.slice(0, 7) : "";
+}
+function maskedRrn(value){
+  var part = partialRrn(value);
+  return part ? part.slice(0, 6) + "-" + part.slice(6, 7) + "******" : "";
+}
+function rrnInputValue(value){
+  var part = partialRrn(value);
+  return part ? part.slice(0, 6) + "-" + part.slice(6, 7) : "";
+}
+function validRrnInput(value){
+  var digits = String(value || "").replace(/\D/g, "");
+  return !digits || digits.length >= 7;
+}
+function sanitizeReceiptRrn(r){
+  if(!r || typeof r !== "object") return r;
+  if(!r.form || typeof r.form !== "object") r.form = {};
+  var part = partialRrn(r.form.rrnPartial || r.form.rrn || r.rrnPartial || r.rrn || "");
+  if(part) r.form.rrnPartial = part; else delete r.form.rrnPartial;
+  delete r.rrn; delete r.rrnPartial; delete r.form.rrn;
+  return r;
+}
 function sameReceiptPerson(r, person){
   if(person.memberId && r.memberId) return r.memberId === person.memberId;
   return !!person.name && (r.name || "") === person.name;
@@ -2585,8 +2611,13 @@ function dedupeReceipts(){
     var kept = out.filter(function(k){
       return +k.year === +r.year && sameReceiptPerson(k, r);
     })[0];
+    sanitizeReceiptRrn(r);
     if(kept){
       if(!kept.memberId && r.memberId) kept.memberId = r.memberId;
+      if(!(kept.form && kept.form.rrnPartial) && r.form && r.form.rrnPartial){
+        if(!kept.form) kept.form = {};
+        kept.form.rrnPartial = r.form.rrnPartial;
+      }
       return;
     }
     r.reissue = false;
@@ -2613,6 +2644,12 @@ function nextReceiptSerial(year){
 function recordDonationReceipt(person, year, form){
   dedupeReceipts();
   var existing = receiptsForPerson(person, year)[0] || null;
+  if(form && typeof form === "object"){
+    var part = partialRrn(form.rrnPartial || form.rrn || "");
+    if(!part && existing && existing.form) part = partialRrn(existing.form.rrnPartial || "");
+    if(part) form.rrnPartial = part; else delete form.rrnPartial;
+    delete form.rrn;
+  }
   /* 같은 성도 같은 해는 새 기록을 만들지 않고 마지막 내용으로 바꿔 최종본 하나만 남깁니다. */
   var record = {
     id: existing ? existing.id : uid(),
@@ -2625,7 +2662,7 @@ function recordDonationReceipt(person, year, form){
     issuedAt: todayStr(),
     serial: existing && existing.serial ? existing.serial : nextReceiptSerial(year),
     reissue: false,
-    /* 영수증 양식 그대로 저장합니다. 주민등록번호는 넣지 않습니다. */
+    /* 영수증 양식 그대로 저장합니다. 주민등록번호는 앞 6자리와 뒤 첫 자리까지만 들어 있습니다. */
     form: form || null
   };
   state.receipts = receiptList().filter(function(r){
@@ -2919,7 +2956,7 @@ function renderSplitScreens(){
     yearBar("receipt", y + '년 기부금 영수증 목록 인쇄') +
     '<div class="card stats-card stats-receipt"><span class="stats-eyebrow">기부금 신청한 사람 목록</span>' +
       '<h3>' + y + '년 기부금 영수증 최종본 목록 (누구 · 얼마)</h3>' +
-      '<p class="sec-note">연도를 고르면 그 해 누구에게 얼마를 끊었는지 최종본 목록이 나옵니다. 같은 분 같은 해는 최종본 하나만 남고, 금액이 달라지면 ‘수정하기’로 고쳐 다시 끊을 수 있으며 최종 금액으로 바뀝니다. 이 목록에서 바로 수정과 인쇄를 할 수 있습니다. 주민등록번호는 저장하지 않습니다.</p>' +
+      '<p class="sec-note">연도를 고르면 그 해 누구에게 얼마를 끊었는지 최종본 목록이 나옵니다. 같은 분 같은 해는 최종본 하나만 남고, 금액이 달라지면 ‘수정하기’로 고쳐 다시 끊을 수 있으며 최종 금액으로 바뀝니다. 이 목록에서 바로 수정과 인쇄를 할 수 있습니다. 주민등록번호는 앞 6자리와 뒤 첫 자리(1·2 등)까지만 저장하고, 나머지는 저장하지 않으며 인쇄에서도 가려집니다.</p>' +
       '<div class="toolbar" style="margin:0 0 12px"><button class="btn btn-primary" id="newReceiptScreenBtn" type="button">기부금 영수증 끊기</button></div>' +
       receiptListHtml + '</div>' +
     bottomPrint("receipt", y + '년 기부금 영수증 목록 인쇄');
@@ -4077,7 +4114,7 @@ function openSettings(){
 function backupText(){
   return JSON.stringify({
     app: "교회관리수첩", version: 1, exportedAt: new Date().toISOString(),
-    churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || [], receipts: state.receipts || [], ledger: state.ledger || [], visitPlans: state.visitPlans || []
+    churchName: state.churchName, churchInfo: state.churchInfo || {}, members: state.members, offerings: state.offerings, attendance: state.attendance || [], receipts: (state.receipts || []).map(sanitizeReceiptRrn), ledger: state.ledger || [], visitPlans: state.visitPlans || []
   }, null, 2);
 }
 function exportBackup(){
@@ -4149,7 +4186,7 @@ function applyBackup(d){
       state.members = d.members.map(function(m){ if(!Array.isArray(m.visits)) m.visits = []; return normalizeMemberRole(m); });
       state.offerings = d.offerings;
       state.attendance = Array.isArray(d.attendance) ? d.attendance : [];
-      state.receipts = Array.isArray(d.receipts) ? d.receipts : [];
+      state.receipts = (Array.isArray(d.receipts) ? d.receipts : []).map(sanitizeReceiptRrn);
       state.ledger = Array.isArray(d.ledger) ? d.ledger : [];
       state.visitPlans = Array.isArray(d.visitPlans) ? d.visitPlans : [];
       syncBlocked = false;
@@ -5001,9 +5038,9 @@ function openDonationReceipt(person, year, idx){
   var alreadyIssued = receiptsForPerson(person, year);
   openSheet('<h3>기부금 영수증 끊기</h3>' +
     '<p class="sheet-note"><b>' + esc(person.name) + '</b>님 ' + year + '년 헌금 모두 합쳐 <b>' + won(person.total) + '</b> (' + person.count + '건)입니다. 아래를 확인하고 인쇄해 주세요.</p>' +
-    '<div class="field"><label for="rcptRrn">기부자 주민등록번호</label>' +
-      '<input type="text" id="rcptRrn" placeholder="비워 두면 인쇄한 뒤 손으로 적습니다" autocomplete="off" />' +
-      '<div class="hint">주민등록번호는 저장하지 않습니다. 이 화면에서 인쇄에만 쓰입니다.</div></div>' +
+    '<div class="field"><label for="rcptRrn">기부자 주민등록번호 (앞부분만)</label>' +
+      '<input type="text" id="rcptRrn" value="' + esc(rrnInputValue(alreadyIssued.length && alreadyIssued[0].form ? alreadyIssued[0].form.rrnPartial : "")) + '" placeholder="예: 900101-1" maxlength="8" inputmode="numeric" autocomplete="off" />' +
+      '<div class="hint">앞 6자리와 뒤 첫 자리(1·2 등)까지만 저장합니다. 나머지는 저장하지 않고 인쇄에서도 별표로 가려집니다.</div></div>' +
     '<div class="field"><label for="rcptAddr">기부자 주소</label>' +
       '<input type="text" id="rcptAddr" value="' + esc(member ? (member.address || "") : "") + '" placeholder="기부자 주소" autocomplete="off" /></div>' +
     (alreadyIssued.length ?
@@ -5017,23 +5054,26 @@ function openDonationReceipt(person, year, idx){
     '<button type="button" class="btn btn-primary" id="rcptPrint">저장하고 인쇄 보기</button></div>');
   $("rcptCancel").addEventListener("click", closeSheet);
   $("rcptSave").addEventListener("click", function(){
+    if(!validRrnInput($("rcptRrn").value)){ toast("주민등록번호는 앞 6자리와 뒤 첫 자리까지 적어 주세요."); $("rcptRrn").focus(); return; }
     var addr = $("rcptAddr").value.trim();
-    saveDonationReceipt(person, year, addr);
+    saveDonationReceipt(person, year, addr, $("rcptRrn").value);
     closeSheet();
     toast(person.name + "님 " + year + "년 기부금 영수증을 저장했습니다. ‘기부금 영수증’ 화면의 신청한 사람 목록에서 수정하고 인쇄할 수 있습니다.");
   });
   $("rcptPrint").addEventListener("click", function(){
+    if(!validRrnInput($("rcptRrn").value)){ toast("주민등록번호는 앞 6자리와 뒤 첫 자리까지 적어 주세요."); $("rcptRrn").focus(); return; }
     var rrn = $("rcptRrn").value.trim(), addr = $("rcptAddr").value.trim();
     closeSheet();
     printDonationReceipt(person, year, idx, rrn, addr);
   });
 }
-/* 영수증 양식 스냅샷: 주민등록번호는 저장하지 않습니다 */
-function receiptFormSnapshot(person, year, addr){
+/* 영수증 양식 스냅샷: 주민등록번호는 앞 6자리와 뒤 첫 자리까지만 저장합니다 */
+function receiptFormSnapshot(person, year, addr, rrn){
   var info = state.churchInfo || {};
   var byType = {};
   Object.keys(person.byType || {}).forEach(function(t){ if(person.byType[t]) byType[t] = +person.byType[t]; });
   return {
+    rrnPartial: partialRrn(rrn),
     addr: addr || "",
     church: churchLabel(),
     bizNo: info.bizNo || "",
@@ -5043,12 +5083,12 @@ function receiptFormSnapshot(person, year, addr){
     byType: byType
   };
 }
-function saveDonationReceipt(person, year, addr){
-  var record = recordDonationReceipt(person, year, receiptFormSnapshot(person, year, addr));
+function saveDonationReceipt(person, year, addr, rrn){
+  var record = recordDonationReceipt(person, year, receiptFormSnapshot(person, year, addr, rrn));
   renderSplitScreens();
   return record;
 }
-/* 저장된 영수증을 같은 양식으로 그립니다. rrn은 처음 인쇄할 때만 쓰는 값이라 저장되지 않습니다. */
+/* 저장된 영수증을 같은 양식으로 그립니다. 주민등록번호는 앞 6자리와 뒤 첫 자리만 나오고 나머지는 가려집니다. */
 function buildReceiptHtml(record, rrn){
   var info = state.churchInfo || {};
   var form = record.form || {};
@@ -5072,7 +5112,7 @@ function buildReceiptHtml(record, rrn){
     '<p class="rcpt-sec">1. 기부자</p>' +
     '<table class="rcpt-table"><tbody>' +
     '<tr><td style="width:18%"><b>성 명</b></td><td style="width:32%">' + esc(record.name || "무명") + "</td>" +
-    '<td style="width:26%"><b>주민등록번호 (사업자등록번호)</b></td><td>' + esc(rrn || "") + "</td></tr>" +
+    '<td style="width:26%"><b>주민등록번호 (사업자등록번호)</b></td><td>' + esc(maskedRrn(rrn || form.rrnPartial || form.rrn || record.rrnPartial || record.rrn || "")) + "</td></tr>" +
     '<tr><td><b>주 소</b></td><td colspan="3">' + esc(form.addr || "") + "</td></tr>" +
     "</tbody></table>" +
     '<p class="rcpt-sec">2. 기부금 단체</p>' +
@@ -5093,8 +5133,8 @@ function buildReceiptHtml(record, rrn){
 function openSavedReceipt(id){
   var record = receiptList().filter(function(r){ return r.id === id; })[0];
   if(!record){ toast("저장된 영수증을 찾지 못했습니다."); return; }
-  /* 다시 열 때는 새 기록을 만들지 않고 저장된 양식 그대로 보여 줍니다. 주민등록번호 칸은 비어 있습니다. */
-  showPrint(buildReceiptHtml(record, ""));
+  /* 다시 열 때는 새 기록을 만들지 않고 저장된 양식 그대로 보여 줍니다. 주민등록번호는 앞부분만 나오고 나머지는 가려집니다. */
+  showPrint(buildReceiptHtml(record));
 }
 /* 저장된 영수증 수정: 헌금 기록 자체는 바꾸지 않고, 영수증 최종본만 고쳐 저장합니다. */
 function updateSavedReceipt(record, values){
@@ -5111,6 +5151,7 @@ function updateSavedReceipt(record, values){
   record.issuedAt = values.issuedAt || record.issuedAt || todayStr();
   record.amount = amount;
   record.form = {
+    rrnPartial: partialRrn(values.rrnPartial || values.rrn || ""),
     addr: String(values.addr || "").trim(),
     church: String(values.church || "").trim(),
     bizNo: String(values.bizNo || "").trim(),
@@ -5119,8 +5160,10 @@ function updateSavedReceipt(record, values){
     pastor: String(values.pastor || "").trim(),
     byType: byType
   };
-  /* 주민등록번호는 어떤 경우에도 저장하지 않습니다. */
+  /* 주민등록번호는 앞 6자리와 뒤 첫 자리까지만 남기고 나머지는 지웁니다. */
+  if(!record.form.rrnPartial) delete record.form.rrnPartial;
   delete record.rrn;
+  delete record.rrnPartial;
   delete record.form.rrn;
   /* 이름이 바뀌어 같은 분·같은 해 기록과 겹쳐도 최종본 하나만 남깁니다. */
   state.receipts = receiptList().filter(function(r){
@@ -5156,9 +5199,9 @@ function openEditSavedReceipt(id){
     '<p class="sheet-note"><b>' + esc(record.name || "무명") + '</b>님 ' + (+record.year) + '년 영수증(일련번호 ' + esc(record.serial || "") + ')입니다. 고친 뒤 저장하면 이 영수증 최종본이 바뀝니다. 헌금 기록 자체는 바뀌지 않습니다.</p>' +
     '<div class="field"><label for="editRcptName">기부자 성명</label>' +
       '<input type="text" id="editRcptName" value="' + esc(record.name || "") + '" autocomplete="off" /></div>' +
-    '<div class="field"><label for="editRcptRrn">기부자 주민등록번호</label>' +
-      '<input type="text" id="editRcptRrn" placeholder="비워 두면 인쇄한 뒤 손으로 적습니다" autocomplete="off" />' +
-      '<div class="hint">주민등록번호는 저장하지 않습니다. 저장하고 인쇄할 때만 쓰입니다.</div></div>' +
+    '<div class="field"><label for="editRcptRrn">기부자 주민등록번호 (앞부분만)</label>' +
+      '<input type="text" id="editRcptRrn" value="' + esc(rrnInputValue(form.rrnPartial || "")) + '" placeholder="예: 900101-1" maxlength="8" inputmode="numeric" autocomplete="off" />' +
+      '<div class="hint">앞 6자리와 뒤 첫 자리(1·2 등)까지만 저장합니다. 나머지는 저장하지 않고 인쇄에서도 별표로 가려집니다.</div></div>' +
     '<div class="field"><label for="editRcptAddr">기부자 주소</label>' +
       '<input type="text" id="editRcptAddr" value="' + esc(form.addr || "") + '" autocomplete="off" /></div>' +
     '<div class="field"><label for="editRcptIssuedAt">발급일</label>' +
@@ -5190,6 +5233,7 @@ function openEditSavedReceipt(id){
       Object.keys(editedByType).reduce(function(sum,t){ return sum + Math.max(0, +editedByType[t] || 0); }, 0) :
       Math.max(0, +$("editRcptAmount").value || 0);
     return {
+      rrnPartial: partialRrn($("editRcptRrn").value),
       name: $("editRcptName").value.trim(),
       addr: $("editRcptAddr").value.trim(),
       issuedAt: $("editRcptIssuedAt").value,
@@ -5203,6 +5247,7 @@ function openEditSavedReceipt(id){
     };
   }
   function saveEditedReceipt(){
+    if(!validRrnInput($("editRcptRrn").value)){ toast("주민등록번호는 앞 6자리와 뒤 첫 자리까지 적어 주세요."); $("editRcptRrn").focus(); return null; }
     var values = collectEditedReceipt();
     if(!values.name){ toast("기부자 성명을 적어 주세요."); $("editRcptName").focus(); return null; }
     if(!/^\d{4}-\d{2}-\d{2}$/.test(values.issuedAt)){ toast("발급일을 골라 주세요."); $("editRcptIssuedAt").focus(); return null; }
@@ -5230,16 +5275,15 @@ function openEditSavedReceipt(id){
     toast(saved.name + "님 " + saved.year + "년 기부금 영수증을 수정했습니다. 최종본 하나만 남았습니다.");
   });
   $("editRcptPrint").addEventListener("click", function(){
-    var rrn = $("editRcptRrn").value.trim();
     var saved = saveEditedReceipt();
     if(!saved) return;
     closeSheet();
-    showPrint(buildReceiptHtml(saved, rrn));
+    showPrint(buildReceiptHtml(saved));
   });
 }
 function printDonationReceipt(person, year, idx, rrn, addr){
-  var record = saveDonationReceipt(person, year, addr);
-  showPrint(buildReceiptHtml(record, rrn));
+  var record = saveDonationReceipt(person, year, addr, rrn);
+  showPrint(buildReceiptHtml(record));
 }
 /* ================= 서버 동기화 + 기기 암호화 =================
    자료는 이 기기에서 비밀번호로 잠근 뒤 서버에 저장합니다.
