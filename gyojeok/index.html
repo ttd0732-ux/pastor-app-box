@@ -2573,17 +2573,22 @@ function sameReceiptPerson(r, person){
   if(person.memberId && r.memberId) return r.memberId === person.memberId;
   return !!person.name && (r.name || "") === person.name;
 }
-function receiptPersonKey(r){ return (+r.year || 0) + "|" + (r.memberId ? "id:" + r.memberId : "name:" + (r.name || "무명")); }
-/* 같은 성도 같은 해 영수증은 마지막에 끊어 준 최종본 하나만 남깁니다. */
+/* 같은 성도 같은 해 영수증은 마지막에 끊어 준 최종본 하나만 남깁니다.
+   교적 번호가 있는 기록과 이름만 있는 옛 기록이 섞여 있어도 같은 분으로 봅니다.
+   이름이 같아도 교적 번호가 서로 다른 동명이인은 따로 남깁니다. */
 function dedupeReceipts(){
-  var seen = {}, out = [];
+  var out = [];
   receiptList().slice().sort(function(a,b){
     return String(b.issuedAt || "").localeCompare(String(a.issuedAt || "")) ||
       String(b.serial || "").localeCompare(String(a.serial || ""));
   }).forEach(function(r){
-    var k = receiptPersonKey(r);
-    if(seen[k]) return;
-    seen[k] = true;
+    var kept = out.filter(function(k){
+      return +k.year === +r.year && sameReceiptPerson(k, r);
+    })[0];
+    if(kept){
+      if(!kept.memberId && r.memberId) kept.memberId = r.memberId;
+      return;
+    }
     r.reissue = false;
     out.push(r);
   });
@@ -5130,20 +5135,23 @@ function openEditSavedReceipt(id){
   if(!record){ toast("저장된 영수증을 찾지 못했습니다."); return; }
   var info = state.churchInfo || {};
   var form = record.form || {};
-  var byType = form.byType || {};
+  var byType = {};
+  Object.keys(form.byType || {}).forEach(function(t){ byType[t] = +form.byType[t] || 0; });
   var editTypes = allOfferTypes(byType);
-  var hasTypes = editTypes.some(function(t){ return +byType[t] > 0; });
+  /* 종류별 금액이 없는 옛 영수증도 주일헌금·십일조 등 종류마다 고칠 수 있게
+     합계 금액을 '기타' 칸에 넣어 두고, 종류 칸을 늘 모두 보여 줍니다. */
+  var hasTypes = true;
+  if(!editTypes.some(function(t){ return +byType[t] > 0; }) && +record.amount > 0)
+    byType["기타"] = +record.amount;
   var church = form.church != null ? form.church : churchLabel();
   var bizNo = form.bizNo != null ? form.bizNo : (info.bizNo || "");
   var churchAddr = form.churchAddr != null ? form.churchAddr : (info.address || "");
   var churchPhone = form.churchPhone != null ? form.churchPhone : (info.phone || "");
   var pastor = form.pastor != null ? form.pastor : (info.pastor || "");
-  var amountFields = hasTypes ? editTypes.map(function(t, i){
+  var amountFields = editTypes.map(function(t, i){
     return '<div class="field"><label for="editRcptType' + i + '">' + esc(t) + ' 금액</label>' +
       '<input type="number" id="editRcptType' + i + '" data-edit-receipt-type="' + esc(t) + '" min="0" step="1" inputmode="numeric" value="' + (+byType[t] || 0) + '" /></div>';
-  }).join("") :
-    '<div class="field"><label for="editRcptAmount">헌금 합계 금액</label>' +
-      '<input type="number" id="editRcptAmount" min="0" step="1" inputmode="numeric" value="' + (+record.amount || 0) + '" /></div>';
+  }).join("");
   openSheet('<h3>기부금 영수증 수정하기</h3>' +
     '<p class="sheet-note"><b>' + esc(record.name || "무명") + '</b>님 ' + (+record.year) + '년 영수증(일련번호 ' + esc(record.serial || "") + ')입니다. 고친 뒤 저장하면 이 영수증 최종본이 바뀝니다. 헌금 기록 자체는 바뀌지 않습니다.</p>' +
     '<div class="field"><label for="editRcptName">기부자 성명</label>' +
