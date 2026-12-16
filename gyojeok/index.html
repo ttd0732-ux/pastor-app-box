@@ -1112,8 +1112,8 @@ function attendedOn(memberId, name, date){
     return a.date === date && sameAttendancePerson(a, memberId, name);
   });
 }
-/* 헌금 기록의 '주일 출석'과 출석 통계의 출석 체크는 같은 출석 자료(state.attendance) 하나만 씁니다.
-   어느 한 곳에서 표시하거나 지우면 다른 곳에도 그대로 보이고, 같은 성도·같은 날짜는 한 번만 셉니다. */
+/* 출석 체크는 출석 통계 화면에서만 합니다. 헌금 기록에서는 출석을 표시하지 않으며,
+   기존 출석 자료(state.attendance)는 그대로 두고 지우지 않습니다. */
 function setAttendance(memberId, name, date, on){
   var list = attendanceList();
   var found = null;
@@ -1127,9 +1127,6 @@ function setAttendance(memberId, name, date, on){
     if(!found) list.push({ id: uid(), memberId: memberId || null, name: name || "", date: date });
     else { if(memberId) found.memberId = memberId; if(name) found.name = name; }
   }
-  state.offerings.forEach(function(o){
-    if(o.date === date && sameAttendancePerson(o, memberId, name)) o.attend = !!on;
-  });
 }
 function attendancePerson(a){
   var m = a.memberId ? memberById(a.memberId) : null;
@@ -2734,7 +2731,7 @@ function renderSplitScreens(){
   var attCheckHtml =
     '<div class="card stats-card stats-attendance att-check-card"><span class="stats-eyebrow">주일 출석 체크</span>' +
     '<h3>이름을 눌러 출석 체크</h3>' +
-    '<p class="sec-note">이름을 누르면 출석으로 표시됩니다. 다시 누르면 지워집니다. 헌금 기록의 ‘주일 출석’과 같은 출석이라, 한 곳에서 표시하면 다른 곳에도 보이고 두 번 세지 않습니다.</p>' +
+    '<p class="sec-note">이름을 누르면 출석으로 표시됩니다. 다시 누르면 지워집니다. 출석 체크는 이 출석 통계 화면에서만 합니다.</p>' +
     '<div class="att-check-nav">' +
     '<button type="button" class="btn" data-att-nav="-7">← 지난 주일</button>' +
     '<span class="att-check-date">' + fmtDate(attCheckDate) + ' 주일 · 출석 ' + attChecked + '명</span>' +
@@ -3661,21 +3658,72 @@ function openOfferingForm(o){
     if(lb !== la) return lb.localeCompare(la);
     return (a.name || "").localeCompare(b.name || "", "ko");
   });
-  function memberOptsHtml(query, selectedId){
+  /* 성도 분류: 교적부에 기록된 대로 소그룹·구역·다음세대(유아부·아동부·청소년부·청년부)·기타로 나눕니다.
+     분류를 고르면 교적에 그 항목으로 등록된 성도 이름만 나옵니다. 소그룹이 없는 분은 '소그룹 없음'으로 따로 봅니다. */
+  function offerClassKeys(m){
+    var gp = memberGroupParts(m), keys = [];
+    if(gp.small && gp.small.indexOf("기타") === -1) keys.push("small|" + gp.small);
+    else if(!gp.small) keys.push("small|소그룹 없음");
+    if(gp.district && gp.district.indexOf("기타") === -1) keys.push("district|" + gp.district);
+    else if(!gp.district) keys.push("district|구역 없음");
+    if(gp.education) keys.push("edu|" + gp.education);
+    if((gp.small && gp.small.indexOf("기타") !== -1) ||
+       (gp.district && gp.district.indexOf("기타") !== -1)) keys.push("etc|기타");
+    return keys;
+  }
+  function offerGroupKey(m){ return offerClassKeys(m)[0] || ""; }
+  var offerClassCounts = {};
+  members.forEach(function(m){
+    offerClassKeys(m).forEach(function(k){
+      offerClassCounts[k] = (offerClassCounts[k] || 0) + 1;
+    });
+  });
+  function classNames(prefix){
+    return Object.keys(offerClassCounts).filter(function(k){
+      return k.indexOf(prefix + "|") === 0 &&
+        k !== prefix + "|소그룹 없음" && k !== prefix + "|구역 없음";
+    }).map(function(k){ return k.slice(prefix.length + 1); })
+      .sort(function(a,b){ return a.localeCompare(b, "ko", { numeric:true }); });
+  }
+  var initialMember = o.memberId ? memberById(o.memberId) : null;
+  var initialGroup = initialMember ? offerGroupKey(initialMember) : "";
+  function groupOptsHtml(selected){
+    function opt(v, label){
+      return '<option value="' + esc(v) + '"' + (selected === v ? " selected" : "") + '>' + esc(label) + '</option>';
+    }
+    function counted(prefix, name){
+      return opt(prefix + "|" + name, name + " (" + (offerClassCounts[prefix + "|" + name] || 0) + "명)");
+    }
+    return opt("", "모든 성도 (" + members.length + "명)") +
+      '<optgroup label="소그룹">' +
+        classNames("small").map(function(n){ return counted("small", n); }).join("") +
+        counted("small", "소그룹 없음") +
+      '</optgroup>' +
+      '<optgroup label="구역">' +
+        classNames("district").map(function(n){ return counted("district", n); }).join("") +
+        counted("district", "구역 없음") +
+      '</optgroup>' +
+      '<optgroup label="다음세대">' +
+        EDUCATIONS.map(function(n){ return counted("edu", n); }).join("") +
+      '</optgroup>' +
+      '<optgroup label="기타">' + counted("etc", "기타") + '</optgroup>';
+  }
+  function memberOptsHtml(query, selectedId, groupKey){
     var qq = String(query || "").trim().toLowerCase();
     var list = members.filter(function(m){
+      if(groupKey && offerClassKeys(m).indexOf(groupKey) === -1) return false;
       if(!qq) return true;
       var gp = memberGroupParts(m);
-      return [m.name, m.role, gp.small].join(" ").toLowerCase().indexOf(qq) !== -1;
+      return [m.name, m.role, gp.small, gp.district, gp.education].join(" ").toLowerCase().indexOf(qq) !== -1;
     });
-    return '<option value="">— 교적에서 고르기 (자주 헌금하는 분 먼저) —</option>' + list.map(function(m){
+    return '<option value="">— 성도 고르기 —</option>' + list.map(function(m){
       return '<option value="' + m.id + '"' + (selectedId === m.id ? " selected" : "") + '>' +
         esc(m.name) + ' (' + esc(m.role) + ')' +
         (offerCounts[m.id] ? ' · 헌금 ' + offerCounts[m.id] + '회' : '') + '</option>';
     }).join("") + '<option value="__direct"' + (selectedId === "__direct" ? " selected" : "") +
       '>이름 직접 입력 (교적에 없는 분)</option>';
   }
-  var memberOpts = memberOptsHtml("", o.memberId || (!o.memberId && o.name ? "__direct" : ""));
+  var memberOpts = memberOptsHtml("", o.memberId || (!o.memberId && o.name ? "__direct" : ""), initialGroup);
   var frequentMembers = members.filter(function(m){ return offerCounts[m.id]; }).slice(0, 8);
   var frequentHtml = frequentMembers.length
     ? '<div class="hint">자주 헌금하는 성도 — 이름을 누르면 바로 골라집니다.</div>' +
@@ -3701,10 +3749,13 @@ function openOfferingForm(o){
     '<div class="field" id="oTypeCustomField" style="display:none"><label for="oTypeCustom">기타 종류 직접 넣기</label>' +
       '<input type="text" id="oTypeCustom" value="' + esc(customType) + '" placeholder="예: 성탄헌금, 부활절헌금, 특별헌금" autocomplete="off" />' +
       '<div class="hint">적은 이름 그대로 통계와 기부금 영수증에 나옵니다.</div></div>' +
-    '<div class="field"><label for="oMemberSearch">성도 이름으로 찾기</label>' +
-      '<input type="text" id="oMemberSearch" placeholder="이름을 적으면 아래 명단이 좁혀집니다" autocomplete="off" />' +
-      frequentHtml +
+    '<div class="field"><label for="oGroup">분류 먼저 고르기</label>' +
+      '<select id="oGroup">' + groupOptsHtml(initialGroup) + '</select>' +
+      '<div class="hint">소그룹·구역·다음세대(유아부·아동부·청소년부·청년부)·기타 중에서 고르면, 교적부에 그 항목으로 등록된 성도 이름만 나옵니다.</div>' +
       '<label for="oMember" style="margin-top:8px">성도 고르기</label><select id="oMember">' + memberOpts + '</select>' +
+      frequentHtml +
+      '<label for="oMemberSearch" style="margin-top:8px">성도 이름으로 찾기 (필요할 때만)</label>' +
+      '<input type="text" id="oMemberSearch" placeholder="이름을 적으면 위 명단이 좁혀집니다" autocomplete="off" />' +
       (members.length ? '' : '<div class="hint">아직 교적에 성도가 없습니다. ‘이름 직접 입력’을 골라 적어 주세요.</div>') +
     '</div>' +
     '<div class="field" id="oNameField" style="display:none"><label for="oName">이름 직접 입력</label>' +
@@ -3717,8 +3768,6 @@ function openOfferingForm(o){
         '<button type="button" class="chip" data-add="100000">+10만원</button>' +
         '<button type="button" class="chip" data-add="0">지우기</button>' +
       '</div><div class="amt-preview" id="amtPreview"></div></div>' +
-    '<div class="field"><button type="button" class="attend-toggle" id="oAttend" role="checkbox" aria-checked="false">' +
-      '<span class="box">✓</span><span>주일 출석<small>이 성도님이 이 날 예배에 출석하셨으면 눌러 표시하세요. 출석 통계의 출석 체크와 같은 출석이라 두 번 세지 않습니다.</small></span></button></div>' +
     '<div class="field"><label for="oPay">낸 방법</label><select id="oPay">' +
       options(["현금","계좌이체","카드"], o.payMethod || "현금") + '</select></div>' +
     '<div class="field"><label for="oMemo">메모</label>' +
@@ -3737,53 +3786,36 @@ function openOfferingForm(o){
   }
   syncTypeCustomField(false);
   typeSel.addEventListener("change", function(){ syncTypeCustomField(true); });
-  var attendBtn = $("oAttend");
-  function setAttendUI(on){ attendBtn.setAttribute("aria-checked", on ? "true" : "false"); }
-  setAttendUI(attendedOn(o.memberId, o.name, o.date));
-  attendBtn.addEventListener("click", function(){
-    setAttendUI(attendBtn.getAttribute("aria-checked") !== "true");
-  });
   var sel = $("oMember"), nameField = $("oNameField");
   function syncNameField(){
     nameField.style.display = sel.value === "__direct" ? "" : "none";
   }
   if(!o.memberId && !o.name && !members.length) sel.value = "__direct";
   syncNameField();
-  /* 성도·날짜를 바꾸면 출석 체크가 그 성도·그 날짜의 같은 출석 자료를 그대로 보여 줍니다. */
-  function syncAttendFromState(){
-    var date = parseDateInput($("oDateText").value, false).value || "";
-    var memberId = (sel.value && sel.value !== "__direct") ? sel.value : null;
-    var member = memberId ? memberById(memberId) : null;
-    var name = member ? member.name : $("oName").value.trim();
-    setAttendUI(!!(date && name && attendedOn(memberId, name, date)));
-  }
-  sel.addEventListener("change", function(){ syncNameField(); syncAttendFromState(); markQuickMember(); });
+  sel.addEventListener("change", function(){ syncNameField(); markQuickMember(); });
   function markQuickMember(){
     $("sheet").querySelectorAll("[data-quick-member]").forEach(function(b){
       b.classList.toggle("is-sel", b.dataset.quickMember === sel.value);
     });
   }
-  $("oMemberSearch").addEventListener("input", function(){
-    var keep = sel.value;
-    sel.innerHTML = memberOptsHtml(this.value, keep);
+  function refreshMemberOpts(keep){
+    sel.innerHTML = memberOptsHtml($("oMemberSearch").value, keep, $("oGroup").value);
     sel.value = keep;
     if(sel.value !== keep) sel.value = "";
-    syncNameField(); syncAttendFromState();
-  });
+    syncNameField(); markQuickMember();
+  }
+  $("oGroup").addEventListener("change", function(){ refreshMemberOpts(sel.value); });
+  $("oMemberSearch").addEventListener("input", function(){ refreshMemberOpts(sel.value); });
   $("sheet").querySelectorAll("[data-quick-member]").forEach(function(b){
     b.addEventListener("click", function(){
-      sel.innerHTML = memberOptsHtml("", b.dataset.quickMember);
-      sel.value = b.dataset.quickMember;
+      var qm = memberById(b.dataset.quickMember);
+      if(qm) $("oGroup").value = offerGroupKey(qm);
       $("oMemberSearch").value = "";
-      syncNameField(); syncAttendFromState(); markQuickMember();
+      refreshMemberOpts(b.dataset.quickMember);
       $("oAmount").focus();
     });
   });
   markQuickMember();
-  $("oName").addEventListener("input", syncAttendFromState);
-  $("oDateText").addEventListener("input", syncAttendFromState);
-  $("oDate").addEventListener("change", syncAttendFromState);
-  syncAttendFromState();
 
   var amt = $("oAmount");
   function syncPreview(){
@@ -3819,11 +3851,9 @@ function openOfferingForm(o){
     var chosenType = typeSel.value, customName = $("oTypeCustom").value.trim();
     if(chosenType === "기타" && !customName){ toast("기타 종류를 직접 적어 주세요."); $("oTypeCustom").focus(); return; }
     var offerType = chosenType === "기타" ? customName : chosenType;
-    var attendChecked = attendBtn.getAttribute("aria-checked") === "true";
     var data = { date:date, memberId:memberId, name:name,
                  type:offerType, typeCustom:(chosenType === "기타" ? customName : ""),
-                 amount:amount, payMethod:$("oPay").value, memo:$("oMemo").value.trim(),
-                 attend:attendChecked };
+                 amount:amount, payMethod:$("oPay").value, memo:$("oMemo").value.trim() };
     if(isNew){
       data.id = uid();
       state.offerings.push(data);
@@ -3833,7 +3863,6 @@ function openOfferingForm(o){
       Object.assign(o, data);
       toast("헌금 기록을 저장했습니다.");
     }
-    setAttendance(memberId, name, date, attendChecked);
     save(); closeSheet(); renderAll();
     }catch(err){ toast("기록하지 못했습니다: " + err.message); }
   }
@@ -3855,7 +3884,7 @@ function openGuide(){
     guideStep(2, "성도 등록하기",
       "‘교적’ 화면에서 ‘성도 등록하기’ 버튼을 누르세요. 이름만 넣어도 되고, 생년월일은 19600503처럼 숫자로 바로 적거나 달력으로 고르면 됩니다. 음력 생일이면 옆에서 ‘음력’을 고르세요. 등록할 때 소그룹·구역은 골라 누르고 직분과 다음세대(유아부·아동부·청소년부·청년부)는 항목에서 고르면, 교적 명단 위의 전체 명단·소그룹·직분·다음세대·총인원 버튼을 눌러 그 명단만 볼 수 있고, 인쇄도 전체 명단·소그룹별·구역별·직분별·다음세대별 항목에서 골라 할 수 있습니다. 성도가 100명이면 전체 명단에 100명 모두 나옵니다.") +
     guideStep(3, "헌금 기록하기",
-      "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 헌금 종류에는 이자가 있고, ‘기타 (직접 넣기)’를 고르면 종류 이름을 직접 적을 수 있으며 적은 이름 그대로 통계와 기부금 영수증에 나옵니다. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금만 기록하면 출석으로 세지 않습니다. 예배에 오신 분은 헌금을 기록할 때 ‘주일 출석’을 직접 눌러 표시해야 출석으로 쌓입니다. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
+      "‘이주의 헌금’ 화면에서 날짜와 성도를 고르고 금액을 넣으세요. 헌금 종류에는 이자가 있고, ‘기타 (직접 넣기)’를 고르면 종류 이름을 직접 적을 수 있으며 적은 이름 그대로 통계와 기부금 영수증에 나옵니다. 교적에 없는 분은 ‘이름 직접 입력’을 고르면 됩니다. 헌금 기록에서는 출석을 표시하지 않습니다. 출석은 ‘출석 통계’ 화면에서 이름을 눌러 체크하세요. 해가 지나도 지난 해 출석 기록은 지워지지 않고 그대로 남습니다. 심방 탭에서 성도별로 심방기록을 적고 수정·삭제할 수 있으며, 교적에서 성도 이름을 눌러도 그 성도의 심방기록이 열립니다. 성도 한 분의 헌금은 ‘교적’ 탭 성도 카드 아래 ‘헌금 내역’ 버튼을 누르면 종류마다 내역과 한 해 합계가 나옵니다. 위쪽 메뉴는 홈, 교적, 심방, 이주의 헌금, 출석 통계, 헌금 통계, 기부금 영수증으로 나뉘어 있습니다.") +
     guideStep(4, "백업 파일 내려받기 (중요)",
       "자료는 기기에서 잠근 뒤 서버에 저장되며, 서버에는 잠긴 자료만 있어 내용을 볼 수 없습니다. 처음 한 번 비밀번호로 들어가면 다음부터 이 기기에서는 비밀번호 없이 바로 들어갑니다. 비밀번호를 잊으면 가입 때 받은 복구 코드로 새 비밀번호를 받을 수 있습니다. 복구 코드까지 잊으면 자료를 찾을 수 없으니, 비밀번호와 복구 코드를 카톡 ‘나에게 보내기’에 보관해 주세요. 예전에 가입한 교회는 ‘자료 보관’의 ‘복구 코드 연결하기’를 한 번 눌러 복구 코드를 연결해 주세요. ‘자료 보관’에서 백업 파일도 가끔 내려받아 보관해 주세요. 백업 파일과 복사한 백업 내용은 교적·헌금 자료가 그대로 들어 있으니, 본인이 보관하는 곳에만 두세요. 다른 사람에게 보내지 마세요.") +
     guideStep(5, "잘못 적었을 때 고치기",
