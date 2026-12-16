@@ -11,7 +11,7 @@
 /* 옛 화면 방지: 주소에 최신 표시가 없으면 한 번만 새로 받아옵니다. */
 (function(){try{
   if(location.protocol!=="https:"&&location.protocol!=="http:")return;
-  var v="20261216-2250";
+  var v="20261216-2315";
   if(location.search.indexOf("v="+v)===-1){
     location.replace(location.pathname+"?v="+v+location.hash);
   }
@@ -1216,9 +1216,8 @@ function moreRowHtml(kind, shown, total){
 }
 
 function resetYearToThisYear(){
-  /* 연도가 있는 화면은 열 때마다 올해 것이 먼저 나옵니다. */
-  var y = new Date().getFullYear();
-  selectedYear = (y >= 2026 && y <= 2035) ? y : 2026;
+  /* 연도가 있는 화면은 열 때마다 그 해 올해 것이 먼저 나옵니다. 2027년·2028년·2029년에도 그대로 이어집니다. */
+  selectedYear = new Date().getFullYear();
 }
 var YEAR_TABS = ["attendance-stats", "offering-stats", "receipts"];
 function switchTab(tab){
@@ -2342,11 +2341,27 @@ function openLedgerForm(e){
 function yearOfferings(y){
   return state.offerings.filter(function(o){ return (o.date||"").slice(0,4) === String(y); });
 }
-/* 연도 고르기: 버튼은 그 해 올해 하나만 두고, 나머지는 2026년부터 2035년까지 항목에서 고릅니다.
-   예: 2027년이 되면 올해 2027년이 먼저 보이고, 2026년은 항목에서 선택해 봅니다. */
+/* 연도 고르기: 버튼은 그 해 올해 하나만 두고, 지난 해는 항목에서 고릅니다.
+   2027년이 되면 올해 2027년이 먼저 보이고 2026년은 골라 볼 수 있으며, 해가 계속 지나도
+   올해부터 앞으로 5년, 그리고 자료가 있는 해까지 자동으로 늘어나 자료가 이어집니다. */
 function selectableYears(){
+  var thisYear = new Date().getFullYear();
+  var start = Math.min(2026, thisYear), end = Math.max(2035, thisYear + 5);
+  function seeYear(v){
+    var yy = parseInt(String(v || "").slice(0, 4), 10);
+    if(yy && yy > 1900 && yy < 2200){ if(yy < start) start = yy; if(yy > end) end = yy; }
+  }
+  if(typeof state !== "undefined" && state){
+    (state.offerings || []).forEach(function(o){ seeYear(o.date); });
+    (state.attendance || []).forEach(function(a){ seeYear(a.date); });
+    (state.receipts || []).forEach(function(r){ seeYear(r.year); });
+    (state.ledger || []).forEach(function(x){ seeYear(x.date); });
+    (state.members || []).forEach(function(m){
+      (Array.isArray(m.visits) ? m.visits : []).forEach(function(x){ seeYear(x.date); });
+    });
+  }
   var years = [];
-  for(var y = 2026; y <= 2035; y++) years.push(y);
+  for(var y = start; y <= end; y++) years.push(y);
   return years;
 }
 /* 성도별 내역·영수증에서 고를 수 있는 연도: 기록이 있는 해를 모두 포함합니다. */
@@ -2505,8 +2520,7 @@ function renderSplitScreens(){
   var receiptBody = $("receiptBody");
   if(!attendanceBody || !offeringBody || !receiptBody) return;
   var thisYear = new Date().getFullYear();
-  if(selectableYears().indexOf(selectedYear) === -1)
-    selectedYear = selectableYears().indexOf(thisYear) === -1 ? 2026 : thisYear;
+  if(selectableYears().indexOf(selectedYear) === -1) selectedYear = thisYear;
   var y = selectedYear;
   var offs = yearOfferings(y);
   var total = offs.reduce(function(sum,o){ return sum + (+o.amount || 0); }, 0);
@@ -2514,7 +2528,7 @@ function renderSplitScreens(){
   var att = attendanceYearData(y);
   attPeopleCache = att.people;
 
-  var quickYear = selectableYears().indexOf(thisYear) === -1 ? 2026 : thisYear;
+  var quickYear = thisYear;
   var quick = '<button type="button" data-year-choice="' + quickYear + '"' +
     (quickYear === y ? ' class="is-sel"' : '') + '>올해 ' + quickYear + '년</button>';
   var yearOpts = selectableYears().map(function(yy){
@@ -3253,11 +3267,9 @@ function renderVisits(){
   var listEl = $("visitList"), countEl = $("visitCount"), summaryEl = $("visitSummary");
   if(!listEl || !countEl || !summaryEl) return;
   renderVisitPlans();
-  /* 전체 심방 기록 연도 고르기: 2026년부터 2035년까지, 올해가 먼저 나옵니다. */
+  /* 전체 심방 기록 연도 고르기: 올해가 먼저 나오고, 지난 해와 앞으로의 해까지 자동으로 이어집니다. */
   var curYear = new Date().getFullYear();
-  var years = [];
-  for(var yy = 2026; yy <= 2035; yy++) years.push(yy);
-  if(years.indexOf(curYear) === -1) years.push(curYear);
+  var years = selectableYears();
   state.members.forEach(function(m){
     (Array.isArray(m.visits) ? m.visits : []).forEach(function(x){
       var ry = parseInt(String(x.date || "").slice(0, 4), 10);
