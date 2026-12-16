@@ -898,8 +898,16 @@
           </select>
         </div>
         <div>
-          <label for="offerMonthFilter" style="font-weight:700;display:block;margin-bottom:6px">달</label>
-          <input type="month" id="offerMonthFilter" aria-label="달로 거르기" />
+          <label style="font-weight:700;display:block;margin-bottom:6px">달 고르기</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="offerYearFilter" aria-label="해 고르기" style="white-space:nowrap"></select>
+            <select id="offerMonthSelect" aria-label="달 고르기" style="white-space:nowrap">
+              <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option>
+              <option value="04">4월</option><option value="05">5월</option><option value="06">6월</option>
+              <option value="07">7월</option><option value="08">8월</option><option value="09">9월</option>
+              <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+            </select>
+          </div>
         </div>
         <div>
           <label for="offerPeriod" style="font-weight:700;display:block;margin-bottom:6px">기간</label>
@@ -1896,7 +1904,25 @@ function filterOfferings(list){
 }
 $("offerNameFilter").addEventListener("input", function(){ offerNameQ = this.value.trim(); renderOfferings(); });
 $("offerTypeFilter").addEventListener("change", function(){ offerTypeF = this.value; renderOfferings(); });
-$("offerMonthFilter").addEventListener("change", function(){ if(this.value){ curMonth = this.value; renderOfferings(); } });
+/* 달 고르기: 이상한 달력 칸 대신 '2026년'과 '12월'을 골라 누릅니다. */
+function syncOfferMonthSelects(){
+  var p = curMonth.split("-");
+  var yearSel = $("offerYearFilter"), monthSel = $("offerMonthSelect");
+  var years = selectableYears();
+  if(years.indexOf(+p[0]) === -1){ years.push(+p[0]); years.sort(function(a,b){ return a-b; }); }
+  var html = years.map(function(y){ return '<option value="' + y + '">' + y + '년</option>'; }).join("");
+  if(yearSel.innerHTML !== html) yearSel.innerHTML = html;
+  yearSel.value = p[0];
+  monthSel.value = p[1];
+}
+function pickOfferMonth(){
+  curMonth = $("offerYearFilter").value + "-" + $("offerMonthSelect").value;
+  offerPeriod = "month";
+  $("offerPeriod").value = "month";
+  renderOfferings();
+}
+$("offerYearFilter").addEventListener("change", pickOfferMonth);
+$("offerMonthSelect").addEventListener("change", pickOfferMonth);
 $("offerPeriod").addEventListener("change", function(){ offerPeriod = this.value; renderOfferings(); });
 $("offerFilterReset").addEventListener("click", function(){
   offerNameQ = ""; offerTypeF = "";
@@ -1911,7 +1937,7 @@ function renderOfferings(){
   var p = curMonth.split("-");
   $("monthTitle").textContent = (+p[0]) + "년 " + (+p[1]) + "월";
   $("monthTotalLabel").textContent = (+p[1]) + "월 헌금 합계";
-  if($("offerMonthFilter").value !== curMonth) $("offerMonthFilter").value = curMonth;
+  syncOfferMonthSelects();
   var monthList = monthOfferings(curMonth);
   var baseList = offerPeriod === "all" ? state.offerings.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); })
     : offerPeriod === "year" ? state.offerings.filter(function(o){ return (o.date||"").slice(0,4) === p[0]; })
