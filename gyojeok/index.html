@@ -5478,20 +5478,10 @@ function idbOp(mode, fn){
 var DEVICE_BACKUP_KEY = "gyojeok-device-backup-v1";
 var DEVICE_COOKIE_KEY = "gyojeok_device_v1";
 function saveDeviceCookie(payload){
-  try{
-    /* 쿠키에는 꼭 필요한 값만 둡니다. 감싼 열쇠는 서버 자료에서 다시 받습니다. */
-    var slim = { name: payload.name, authSecret: payload.authSecret, dekRaw: payload.dekRaw,
-                 wrapPw: payload.wrapPw || null, wrapRec: payload.wrapRec || null,
-                 legacyAuth: !!payload.legacyAuth };
-    var v = encodeURIComponent(b64encode(new TextEncoder().encode(JSON.stringify(slim))));
-    if(v.length > 3800){
-      slim.wrapPw = null; slim.wrapRec = null;
-      v = encodeURIComponent(b64encode(new TextEncoder().encode(JSON.stringify(slim))));
-    }
-    document.cookie = DEVICE_COOKIE_KEY + "=" + v + "; Path=/; Max-Age=31536000; SameSite=Lax" +
-      (location.protocol === "https:" ? "; Secure" : "");
-    return document.cookie.indexOf(DEVICE_COOKIE_KEY + "=") !== -1;
-  }catch(e){ return false; }
+  /* 보안 수정(2026-12-17): 자동 들어가기 열쇠를 쿠키에 두지 않습니다.
+     쿠키는 같은 주소의 서버로 함께 전송될 수 있어, 옛 쿠키를 지우기만 합니다. */
+  clearDeviceCookie();
+  return false;
 }
 function readDeviceCookie(){
   try{
@@ -5514,15 +5504,12 @@ function clearDeviceCookie(){
   }catch(e){}
 }
 function saveDeviceBackup(payload){
-  var ok = false;
-  try{
-    localStorage.setItem(DEVICE_BACKUP_KEY,
-      b64encode(new TextEncoder().encode(JSON.stringify(payload))));
-    ok = true;
-  }catch(e){}
-  /* 한곳이 지워져도 다른 곳으로 들어가게 두 곳에 보관합니다. */
-  if(saveDeviceCookie(payload)) ok = true;
-  return ok;
+  /* 보안 수정(2026-12-17): 자동 들어가기 열쇠를 평문(읽을 수 있는 형태)으로
+     기기 저장소나 쿠키에 두지 않습니다. 옛 보관본은 지우고,
+     잠긴 보관(IndexedDB의 복사 불가 열쇠)만 사용합니다. */
+  try{ localStorage.removeItem(DEVICE_BACKUP_KEY); }catch(e){}
+  clearDeviceCookie();
+  return false;
 }
 function readDeviceBackup(){
   try{
@@ -5539,9 +5526,9 @@ function enrollDevice(){
     dekRaw: b64encode(session.dekRaw), wrapPw: session.wrapPw,
     wrapRec: session.wrapRec || null, legacyAuth: !!session.legacyAuth
   };
-  /* 예비 보관을 먼저 바로 저장합니다. 열쇠 저장이 실패하는 브라우저(카톡 안 브라우저 등)에서도
-     다음부터 비밀번호 없이 들어가기 위함입니다. 이 정보는 이 기기 안에만 둡니다. */
-  var backedUp = saveDeviceBackup(payload);
+  /* 옛 평문 보관본·쿠키를 먼저 지웁니다. 잠긴 보관만 남깁니다. */
+  saveDeviceBackup(payload);
+  var backedUp = false;
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
     .then(function(key){
