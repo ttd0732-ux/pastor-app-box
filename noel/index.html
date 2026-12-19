@@ -2810,7 +2810,7 @@
 
         document.getElementById('btn-copy-text').addEventListener('click', async () => {
           const url = await encodeCardToHash();
-          const msg = `🎄 ${state.title}\n${state.recipient ? `To. ${state.recipient}\n` : ''}\n${state.message}\n\nFrom. ${state.sender || '마음을 담아'}\n✨ 카드 열기: ${url}`;
+          const msg = `🎄 ${state.sender || '마음을 담아'}님이 보낸 크리스마스 카드가 도착했습니다.\n${state.recipient ? `${state.recipient}님, 눌러서 열어보세요!\n` : '눌러서 열어보세요!\n'}\n✨ 카드 열기: ${url}`;
           copyToClipboard(msg).then(() => showToast('카카오톡·문자용 인사말과 링크를 복사했습니다!', 'message-circle'));
         });
 
@@ -2820,12 +2820,12 @@
             try {
               await navigator.share({
                 title: `${state.title} - NOEL STUDIO`,
-                text: `${state.sender || '지인'}님이 보낸 크리스마스 카드가 도착했습니다.`,
+                text: `${state.sender || '마음을 담아'}님이 보낸 크리스마스 카드가 도착했습니다. 눌러서 열어보세요!`,
                 url
               });
             } catch (e) {}
           } else {
-            await copyToClipboard(`🎄 ${state.title}\n✨ 카드 열기: ${url}`);
+            await copyToClipboard(`🎄 ${state.sender || '마음을 담아'}님이 보낸 크리스마스 카드가 도착했습니다.\n${state.recipient ? `${state.recipient}님, 눌러서 열어보세요!\n` : '눌러서 열어보세요!\n'}\n✨ 카드 열기: ${url}`);
             showToast('인사말과 링크를 복사했습니다. 카카오톡에 붙여넣어 보내세요!', 'message-circle');
             window.location.href = 'kakaotalk://';
           }
