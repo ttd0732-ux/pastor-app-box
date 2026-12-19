@@ -378,7 +378,7 @@
     <div class="ambient-orb-2"></div>
   </div>
 
-  <button id="music-start-fab" type="button" style="position:fixed;left:50%;transform:translateX(-50%);bottom:0;left:0;right:0;transform:none;width:100%;border-radius:0;z-index:60;background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;font-weight:900;font-size:16px;padding:12px 20px;white-space:nowrap;max-width:92vw;border-radius:999px;border:3px solid #fde68a;box-shadow:0 10px 30px rgba(220,38,38,.55);animation:pulse 1.2s infinite">🎵 보낼 분에게 캐롤</button>
+  <button id="music-start-fab" type="button" style="position:fixed;left:50%;transform:translateX(-50%);bottom:0;left:0;right:0;transform:none;width:100%;border-radius:0;z-index:60;background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;font-weight:900;font-size:16px;padding:12px 20px;white-space:nowrap;max-width:92vw;border-radius:999px;border:3px solid #fde68a;box-shadow:0 10px 30px rgba(220,38,38,.55);animation:pulse 1.2s infinite">🎵 캐롤 켜기</button>
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92vw] max-w-md items-center"></div>
 
@@ -418,7 +418,7 @@
               <span class="eq-bar h-3"></span>
             </span>
             <i id="header-music-icon" data-lucide="music" class="w-3.5 h-3.5 text-amber-200"></i>
-            <span id="header-audio-label">🎵 보낼 분에게 캐롤</span>
+            <span id="header-audio-label">🎵 캐롤 켜기</span>
           </button>
         </div>
 
@@ -2491,7 +2491,7 @@
           eq.classList.add('inline-flex');
           icon.classList.add('hidden');
         } else {
-          headerLabel.textContent = '🎵 보낼 분에게 캐롤'; const fab=document.getElementById('music-start-fab'); if(fab) fab.style.display = state.isPlaying ? 'none' : 'block';
+          headerLabel.textContent = '🎵 캐롤 켜기'; const fab=document.getElementById('music-start-fab'); if(fab) fab.style.display = state.isPlaying ? 'none' : 'block';
           headerBtn.classList.remove('bg-amber-200/20');
           eq.classList.add('hidden');
           eq.classList.remove('inline-flex');
