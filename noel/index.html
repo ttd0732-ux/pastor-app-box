@@ -378,7 +378,7 @@
     <div class="ambient-orb-2"></div>
   </div>
 
-  <button id="music-start-fab" type="button" style="position:fixed;left:50%;transform:translateX(-50%);bottom:0;left:0;right:0;transform:none;width:100%;border-radius:0;z-index:60;background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;font-weight:900;font-size:16px;padding:12px 20px;white-space:nowrap;max-width:92vw;border-radius:999px;border:3px solid #fde68a;box-shadow:0 10px 30px rgba(220,38,38,.55);animation:pulse 1.2s infinite">🎵 보낼 분에게 음악을 골라주세요</button>
+  <button id="music-start-fab" type="button" style="position:fixed;left:50%;transform:translateX(-50%);bottom:0;left:0;right:0;transform:none;width:100%;border-radius:0;z-index:60;background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;font-weight:900;font-size:16px;padding:12px 20px;white-space:nowrap;max-width:92vw;border-radius:999px;border:3px solid #fde68a;box-shadow:0 10px 30px rgba(220,38,38,.55);animation:pulse 1.2s infinite">🎵 보낼 분에게 캐롤</button>
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92vw] max-w-md items-center"></div>
 
@@ -406,14 +406,10 @@
         <div class="inline-flex items-center rounded-full border border-amber-200/35 bg-white/[0.06] backdrop-blur-md shadow-inner overflow-hidden">
           <label for="header-carol-select" class="inline-flex items-center gap-1 pl-3 pr-1.5 py-2 text-[11px] font-bold text-amber-300 whitespace-nowrap border-r border-amber-200/15 bg-amber-300/10 cursor-pointer">
             <i data-lucide="list-music" class="w-3.5 h-3.5"></i>
-            <span>음악을 골라주세요</span>
+            <span>캐롤</span>
           </label>
           <select id="header-carol-select" aria-label="음악 고르기" class="bg-transparent text-amber-100/95 text-xs font-medium pl-2.5 pr-2 py-2 focus:outline-none cursor-pointer max-w-[140px] sm:max-w-[205px] truncate">
-            <option value="jingle_swing" class="bg-slate-950 text-amber-100">1. 징글벨 재즈 스윙</option>
-            <option value="deck_halls" class="bg-slate-950 text-amber-100">2. 즐거운 성탄</option>
             <option value="we_wish" class="bg-slate-950 text-amber-100">3. We Wish You (오르골·캐롤)</option>
-            <option value="jingle_classic" class="bg-slate-950 text-amber-100">4. 신나는 징글벨</option>
-            <option value="housetop" class="bg-slate-950 text-amber-100">5. 지붕 위의 산타</option>
           </select>
           <button id="header-audio-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold border-l border-amber-200/20 bg-amber-300 text-slate-900 animate-pulse whitespace-nowrap">
             <span id="header-eq" class="hidden items-end gap-[2px] h-3" aria-hidden="true">
@@ -422,7 +418,7 @@
               <span class="eq-bar h-3"></span>
             </span>
             <i id="header-music-icon" data-lucide="music" class="w-3.5 h-3.5 text-amber-200"></i>
-            <span id="header-audio-label">🎵 보낼 분에게 음악을 골라주세요</span>
+            <span id="header-audio-label">🎵 보낼 분에게 캐롤</span>
           </button>
         </div>
 
@@ -970,7 +966,7 @@
         }
       ];
 
-      const TRACK_ORDER = ['jingle_swing', 'deck_halls', 'we_wish', 'jingle_classic', 'housetop'];
+      const TRACK_ORDER = ['jingle_classic', 'deck_halls', 'jingle_classic', 'jingle_classic', 'housetop'];
       const TRACK_NAMES = {
         jingle_swing: '1. 징글벨 재즈 스윙 (연속 재생)',
         deck_halls: '2. 즐거운 성탄 (연속 재생)',
@@ -995,7 +991,7 @@
         ornamentStyle: 'classic',
         snowLevel: 2,
         auroraEnabled: true,
-        carolTrack: 'jingle_swing',
+        carolTrack: 'jingle_classic',
         isPlaying: false,
         volume: 0.78,
         photos: [],
@@ -1404,7 +1400,7 @@
         }
 
         playTrack(trackKey, opts = {}) {
-          const key = this.tracks[trackKey] ? trackKey : 'jingle_swing';
+          const key = this.tracks[trackKey] ? trackKey : 'jingle_classic';
           const token = ++this.playToken;
           this._claimExclusiveAudio();
 
@@ -1456,7 +1452,7 @@
             document.removeEventListener('pointerdown', start);
             document.removeEventListener('touchstart', start);
             document.removeEventListener('keydown', start);
-            if (!this.userManuallyStopped && !state.isPlaying) this.playTrack(state.carolTrack || 'jingle_swing', { silentFail: true });
+            if (!this.userManuallyStopped && !state.isPlaying) this.playTrack(state.carolTrack || 'jingle_classic', { silentFail: true });
           };
           document.addEventListener('pointerdown', start);
           document.addEventListener('touchstart', start);
@@ -2495,7 +2491,7 @@
           eq.classList.add('inline-flex');
           icon.classList.add('hidden');
         } else {
-          headerLabel.textContent = '🎵 보낼 분에게 음악을 골라주세요'; const fab=document.getElementById('music-start-fab'); if(fab) fab.style.display = state.isPlaying ? 'none' : 'block';
+          headerLabel.textContent = '🎵 보낼 분에게 캐롤'; const fab=document.getElementById('music-start-fab'); if(fab) fab.style.display = state.isPlaying ? 'none' : 'block';
           headerBtn.classList.remove('bg-amber-200/20');
           eq.classList.add('hidden');
           eq.classList.remove('inline-flex');
@@ -2608,7 +2604,7 @@
               ornamentStyle: found.ornamentStyle,
               snowLevel: found.snowLevel,
               auroraEnabled: found.auroraEnabled,
-              carolTrack: TRACK_NAMES[found.carolTrack] ? found.carolTrack : 'jingle_swing'
+              carolTrack: TRACK_NAMES[found.carolTrack] ? found.carolTrack : 'jingle_classic'
             });
             hydrateFormInputs();
             syncCardPreview();
@@ -2800,7 +2796,7 @@
 
         // Header famous carol selector + seamless continuous toggle
         document.getElementById('header-audio-btn').addEventListener('click', () => carolPlayer.toggle());
-        document.getElementById('music-start-fab').addEventListener('click', () => { carolPlayer.playTrack(state.carolTrack || 'jingle_swing'); document.getElementById('music-start-fab').style.display='none'; });
+        document.getElementById('music-start-fab').addEventListener('click', () => { carolPlayer.playTrack(state.carolTrack || 'jingle_classic'); document.getElementById('music-start-fab').style.display='none'; });
         document.getElementById('header-carol-select').addEventListener('change', (e) => {
           state.carolTrack = e.target.value;
           syncCardPreview();
@@ -2886,7 +2882,7 @@
           }, 720);
 
           // 3. Smoothly launch the card's chosen carol right as the fanfare resolves
-          if (!carolPlayer.userManuallyStopped) { carolPlayer.playTrack(state.carolTrack || 'jingle_swing', { silentFail: true }); }
+          if (!carolPlayer.userManuallyStopped) { carolPlayer.playTrack(state.carolTrack || 'jingle_classic', { silentFail: true }); }
         });
 
         // Interactive 3D Perspective Card Tilt & Dynamic Champagne-Gold Specular Glare
@@ -2938,7 +2934,7 @@
           openEnvelopeExperience();
         } else {
           // Default to Track 1 automatically on open (falls back to 1st touch if browser blocks autoplay)
-          carolPlayer.playTrack(state.carolTrack || 'jingle_swing', { silentFail: true });
+          carolPlayer.playTrack(state.carolTrack || 'jingle_classic', { silentFail: true });
         }
       }
 
