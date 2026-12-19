@@ -451,7 +451,6 @@
       <div class="flex items-center gap-2">
         <button id="viewer-replay-btn" type="button" class="btn-glass-secondary px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-100">봉투 다시 열기</button>
         <a href="https://noel-card-studio.vercel.app/" class="btn-gold-primary px-3.5 py-1.5 rounded-xl text-xs font-bold">나도 카드 보내보기</a>
-        <button id="viewer-edit-btn" type="button" class="btn-glass-secondary px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-100">스튜디오로 돌아가기</button>
       </div>
     </div>
 
@@ -847,7 +846,6 @@
 
       <p class="mt-6 text-base sm:text-lg font-bold text-amber-100 animate-pulse">👆 눌러서 열어보세요</p>
       <p class="mt-2 text-xs text-slate-400">봉투를 누르면 축하 빵빠레와 함께 카드가 열립니다</p>
-      <button id="btn-close-envelope-direct" type="button" class="mt-3 text-xs text-slate-400 hover:text-amber-200 underline underline-offset-4 transition">스튜디오로 돌아가기</button>
     </div>
   </div>
 
@@ -2853,12 +2851,8 @@
         document.getElementById('btn-preview-envelope').addEventListener('click', openEnvelopeExperience);
         document.getElementById('viewer-replay-btn').addEventListener('click', openEnvelopeExperience);
         document.getElementById('btn-back-studio').addEventListener('click', () => setMode('studio'));
-        document.getElementById('viewer-edit-btn').addEventListener('click', () => setMode('studio'));
-        document.getElementById('btn-close-envelope-direct').addEventListener('click', () => {
-          document.getElementById('envelope-overlay').classList.add('hidden');
-          document.getElementById('envelope-overlay').classList.remove('flex');
-          setMode('studio');
-        });
+        
+        
 
         let envelopeOpening = false;
         document.getElementById('envelope-box').addEventListener('click', () => {
