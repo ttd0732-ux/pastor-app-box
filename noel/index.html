@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    if (/KAKAOTALK/i.test(navigator.userAgent) && !sessionStorage.getItem('noel-ext')) {
+      sessionStorage.setItem('noel-ext', '1');
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+    }
+  </script>
   <title>NOEL STUDIO · 나만의 프리미엄 크리스마스 카드</title>
 <meta name="description" content="누구나 1분 만에 만드는 프리미엄 크리스마스 카드. 3D 트리·사진·캐롤·축복 메시지를 담아 카카오톡으로 보내세요.">
 <meta property="og:type" content="website">
