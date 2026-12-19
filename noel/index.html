@@ -2841,7 +2841,8 @@
             if (window.Kakao) {
               if (!Kakao.isInitialized()) Kakao.init('f6050c6f5a523e397bd2a6680dee4f55');
               Kakao.Share.sendDefault({
-                objectType: 'feed',
+                objectType: 'text',
+                text: `${senderName}님이 ${recipientName}님에게 성탄 카드를 보냈습니다. 눌러서 열어보세요 🎄`,
                 content: {
                   title: `${senderName}님이 ${recipientName}님에게 성탄 카드를 보냈습니다`,
                   description: '눌러서 열어보세요 🎄',
