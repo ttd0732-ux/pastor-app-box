@@ -402,13 +402,6 @@
       <!-- Right Controls: Famous Carol Pill + Envelope Preview -->
       <div class="flex items-center gap-2.5">
         <div class="inline-flex items-center rounded-full border border-amber-200/35 bg-white/[0.06] backdrop-blur-md shadow-inner overflow-hidden">
-          <label for="header-carol-select" class="inline-flex items-center gap-1 pl-3 pr-1.5 py-2 text-[11px] font-bold text-amber-300 whitespace-nowrap border-r border-amber-200/15 bg-amber-300/10 cursor-pointer">
-            <i data-lucide="list-music" class="w-3.5 h-3.5"></i>
-            <span>캐롤</span>
-          </label>
-          <select id="header-carol-select" aria-label="음악 고르기" class="bg-transparent text-amber-100/95 text-xs font-medium pl-2.5 pr-2 py-2 focus:outline-none cursor-pointer max-w-[140px] sm:max-w-[205px] truncate">
-            <option value="we_wish" class="bg-slate-950 text-amber-100">3. We Wish You (오르골·캐롤)</option>
-          </select>
           <button id="header-audio-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold border-l border-amber-200/20 bg-amber-300 text-slate-900 animate-pulse whitespace-nowrap">
             <span id="header-eq" class="hidden items-end gap-[2px] h-3" aria-hidden="true">
               <span class="eq-bar h-3"></span>
@@ -2794,7 +2787,7 @@
 
         // Header famous carol selector + seamless continuous toggle
         document.getElementById('header-audio-btn').addEventListener('click', () => carolPlayer.toggle());
-                document.getElementById('header-carol-select').addEventListener('change', (e) => {
+                document.getElementById('header-carol-select')?.addEventListener('change', (e) => {
           state.carolTrack = e.target.value;
           syncCardPreview();
           carolPlayer.playTrack(state.carolTrack);
