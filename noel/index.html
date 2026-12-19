@@ -2926,7 +2926,8 @@
       // 9. Boot
       // ==========================================
       async function boot() {
-        const loadedFromShare = tryLoadCardFromHash() || await tryLoadShortCard();
+        const isShortCard = (window.location.hash || '').startsWith('#c=');
+        const loadedFromShare = tryLoadCardFromHash() || await tryLoadShortCard() || isShortCard;
         buildStaticSelectors();
         bindEvents();
         hydrateFormInputs();
