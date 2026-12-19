@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1B3A"/><stop offset="1" stop-color="#050814"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FBBF24" stop-opacity="0.5"/><stop offset="1" stop-color="#FBBF24" stop-opacity="0"/></radialGradient></defs>
+<rect width="720" height="300" fill="url(#bg)"/>
+<rect x="14" y="14" width="692" height="272" rx="18" fill="none" stroke="#E9C173" stroke-opacity="0.45" stroke-width="1.5"/>
+<g><circle cx="110" cy="140" r="85" fill="url(#glow)"/>
+<polygon points="110,45 55,135 165,135" fill="#14532D" stroke="#E9C173" stroke-width="1.5"/>
+<polygon points="110,95 40,195 180,195" fill="#166534" stroke="#E9C173" stroke-width="1.5"/>
+<polygon points="110,150 25,250 195,250" fill="#14532D" stroke="#E9C173" stroke-width="1.5"/>
+<circle cx="110" cy="38" r="10" fill="#FDE68A"/><circle cx="85" cy="150" r="6" fill="#FCA5A5"/><circle cx="135" cy="180" r="6" fill="#FDE68A"/><circle cx="95" cy="215" r="6" fill="#93C5FD"/></g>
+<g><circle cx="610" cy="140" r="85" fill="url(#glow)"/>
+<polygon points="610,45 555,135 665,135" fill="#14532D" stroke="#E9C173" stroke-width="1.5"/>
+<polygon points="610,95 540,195 680,195" fill="#166534" stroke="#E9C173" stroke-width="1.5"/>
+<polygon points="610,150 525,250 695,250" fill="#14532D" stroke="#E9C173" stroke-width="1.5"/>
+<circle cx="610" cy="38" r="10" fill="#FDE68A"/><circle cx="585" cy="160" r="6" fill="#FDE68A"/><circle cx="640" cy="200" r="6" fill="#FCA5A5"/></g>
+<text x="360" y="132" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="58" font-weight="800" fill="#FFFFFF">NOEL STUDIO</text>
+<rect x="326" y="152" width="68" height="3" rx="1.5" fill="#E9C173"/>
+<text x="360" y="200" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="28" font-weight="700" fill="#FDE68A">프리미엄 크리스마스 카드</text>
+</svg>
