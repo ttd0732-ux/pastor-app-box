@@ -1119,11 +1119,6 @@
 
       function applyCardData(data) {
         try {
-          let b64 = hash.slice(6).replace(/-/g, '+').replace(/_/g, '/');
-          while (b64.length % 4) b64 += '=';
-          const bin = atob(b64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           if (data.th && THEMES[data.th]) state.theme = data.th;
           if (typeof data.ti === 'string') state.title = data.ti;
           if (typeof data.su === 'string') state.subtitle = data.su;
@@ -1153,11 +1148,6 @@
         const hash = window.location.hash || '';
         if (!hash.startsWith('#card=')) return false;
         try {
-          let b64 = hash.slice(6).replace(/-/g, '+').replace(/_/g, '/');
-          while (b64.length % 4) b64 += '=';
-          const bin = atob(b64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           return applyCardData(JSON.parse(new TextDecoder().decode(bytes)));
         } catch (e) { return false; }
       }
@@ -2515,7 +2505,7 @@
         }
       }
 
-      function setMode(mode) {
+      function setMode(mode) { const fab=document.getElementById('music-start-fab'); if(fab && mode==='viewer') fab.style.display='none';
         state.mode = mode;
         const studioPanel = document.getElementById('studio-panel');
         const cardCol = document.getElementById('card-column');
