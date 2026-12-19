@@ -1102,7 +1102,7 @@
         try {
           const id = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5);
           const res = await fetch(NOEL_DB, { method: 'POST', headers: { apikey: NOEL_KEY, Authorization: 'Bearer ' + NOEL_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ id, data: payload }) });
-          if (res.ok) return `${window.location.href.split('#')[0]}#c=${id}`;
+          if (res.ok) return `${window.location.origin}${window.location.pathname}?v=3#c=${id}`;
         } catch (e) {}
         const bytes = new TextEncoder().encode(JSON.stringify(payload));
         let bin = '';
