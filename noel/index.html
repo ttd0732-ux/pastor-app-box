@@ -966,7 +966,7 @@
         }
       ];
 
-      const TRACK_ORDER = ['jingle_classic', 'deck_halls', 'jingle_classic', 'jingle_classic', 'housetop'];
+      const TRACK_ORDER = ['jingle_swing', 'deck_halls', 'jingle_swing', 'jingle_swing', 'housetop'];
       const TRACK_NAMES = {
         jingle_swing: '1. 징글벨 재즈 스윙 (연속 재생)',
         deck_halls: '2. 즐거운 성탄 (연속 재생)',
@@ -991,7 +991,7 @@
         ornamentStyle: 'classic',
         snowLevel: 2,
         auroraEnabled: true,
-        carolTrack: 'jingle_classic',
+        carolTrack: 'jingle_swing',
         isPlaying: false,
         volume: 0.78,
         photos: [],
@@ -1400,7 +1400,7 @@
         }
 
         playTrack(trackKey, opts = {}) {
-          const key = this.tracks[trackKey] ? trackKey : 'jingle_classic';
+          const key = this.tracks[trackKey] ? trackKey : 'jingle_swing';
           const token = ++this.playToken;
           this._claimExclusiveAudio();
 
@@ -1452,7 +1452,7 @@
             document.removeEventListener('pointerdown', start);
             document.removeEventListener('touchstart', start);
             document.removeEventListener('keydown', start);
-            if (!this.userManuallyStopped && !state.isPlaying) this.playTrack(state.carolTrack || 'jingle_classic', { silentFail: true });
+            if (!this.userManuallyStopped && !state.isPlaying) this.playTrack(state.carolTrack || 'jingle_swing', { silentFail: true });
           };
           document.addEventListener('pointerdown', start);
           document.addEventListener('touchstart', start);
@@ -2604,7 +2604,7 @@
               ornamentStyle: found.ornamentStyle,
               snowLevel: found.snowLevel,
               auroraEnabled: found.auroraEnabled,
-              carolTrack: TRACK_NAMES[found.carolTrack] ? found.carolTrack : 'jingle_classic'
+              carolTrack: TRACK_NAMES[found.carolTrack] ? found.carolTrack : 'jingle_swing'
             });
             hydrateFormInputs();
             syncCardPreview();
@@ -2796,7 +2796,7 @@
 
         // Header famous carol selector + seamless continuous toggle
         document.getElementById('header-audio-btn').addEventListener('click', () => carolPlayer.toggle());
-        document.getElementById('music-start-fab').addEventListener('click', () => { carolPlayer.playTrack(state.carolTrack || 'jingle_classic'); document.getElementById('music-start-fab').style.display='none'; });
+        document.getElementById('music-start-fab').addEventListener('click', () => { carolPlayer.playTrack(state.carolTrack || 'jingle_swing'); document.getElementById('music-start-fab').style.display='none'; });
         document.getElementById('header-carol-select').addEventListener('change', (e) => {
           state.carolTrack = e.target.value;
           syncCardPreview();
@@ -2882,7 +2882,7 @@
           }, 720);
 
           // 3. Smoothly launch the card's chosen carol right as the fanfare resolves
-          if (!carolPlayer.userManuallyStopped) { carolPlayer.playTrack(state.carolTrack || 'jingle_classic', { silentFail: true }); }
+          if (!carolPlayer.userManuallyStopped) { carolPlayer.playTrack(state.carolTrack || 'jingle_swing', { silentFail: true }); }
         });
 
         // Interactive 3D Perspective Card Tilt & Dynamic Champagne-Gold Specular Glare
@@ -2934,7 +2934,7 @@
           openEnvelopeExperience();
         } else {
           // Default to Track 1 automatically on open (falls back to 1st touch if browser blocks autoplay)
-          carolPlayer.playTrack(state.carolTrack || 'jingle_classic', { silentFail: true });
+          carolPlayer.playTrack(state.carolTrack || 'jingle_swing', { silentFail: true });
         }
       }
 
