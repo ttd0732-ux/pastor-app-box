@@ -695,12 +695,6 @@
             </div>
           </div>
 
-          <div>
-            <label for="input-blessing" class="block text-[11px] font-semibold text-amber-200/90 uppercase tracking-[0.12em] mb-1.5">
-              꼭대기 별 숨겨진 축복 (별 클릭 시 공개)
-            </label>
-            <input id="input-blessing" type="text" maxlength="100" placeholder="별을 누르면 나타나는 깜짝 축복 문구" class="studio-input w-full rounded-xl px-3.5 py-3 text-base sm:text-sm text-white" />
-          </div>
 
           <div class="grid grid-cols-3 gap-2 pt-1">
             <button type="button" data-goto-tab="design" class="step-next-btn btn-glass-secondary py-3 rounded-2xl text-xs font-semibold text-slate-200">← 이전</button>
@@ -2632,7 +2626,7 @@
         document.getElementById('input-recipient').value = state.recipient;
         document.getElementById('input-sender').value = state.sender;
         document.getElementById('input-message').value = state.message;
-        document.getElementById('input-blessing').value = state.hiddenBlessing;
+        
         document.getElementById('snow-slider').value = state.snowLevel;
 
         document.querySelectorAll('.theme-choice-btn').forEach(btn => {
@@ -2758,7 +2752,7 @@
         document.getElementById('input-recipient').addEventListener('input', (e) => { state.recipient = e.target.value; syncCardPreview(); });
         document.getElementById('input-sender').addEventListener('input', (e) => { state.sender = e.target.value; syncCardPreview(); });
         document.getElementById('input-message').addEventListener('input', (e) => { state.message = e.target.value; syncCardPreview(); });
-        document.getElementById('input-blessing').addEventListener('input', (e) => { state.hiddenBlessing = e.target.value; });
+        
 
         document.getElementById('photo-upload-input').addEventListener('change', (e) => {
           Array.from(e.target.files || []).forEach(file => {
