@@ -1067,7 +1067,9 @@
         }
       }
 
-      function encodeCardToHash() {
+      const NOEL_DB = 'https://kqbuicgrytpmsymnnqxm.supabase.co/rest/v1/noel_cards';
+      const NOEL_KEY = 'sb_publishable_WtBimV45QjFK5AGY2qYpkQ_oIHKaful';
+      function buildCardPayload() {
         const sharedPhotos = state.photos.slice(0, 3).map(p => ({
           n: (p.name || '추억').slice(0, 14),
           d: compressPhotoForShare(p.imgObj)
@@ -1088,6 +1090,15 @@
           tr: state.carolTrack,
           ph: sharedPhotos
         };
+        return payload;
+      }
+      async function encodeCardToHash() {
+        const payload = buildCardPayload();
+        try {
+          const id = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5);
+          const res = await fetch(NOEL_DB, { method: 'POST', headers: { apikey: NOEL_KEY, Authorization: 'Bearer ' + NOEL_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ id, data: payload }) });
+          if (res.ok) return `${window.location.href.split('#')[0]}#c=${id}`;
+        } catch (e) {}
         const bytes = new TextEncoder().encode(JSON.stringify(payload));
         let bin = '';
         bytes.forEach(b => (bin += String.fromCharCode(b)));
@@ -1095,16 +1106,13 @@
         return `${window.location.href.split('#')[0]}#card=${b64}`;
       }
 
-      function tryLoadCardFromHash() {
-        const hash = window.location.hash || '';
-        if (!hash.startsWith('#card=')) return false;
+      function applyCardData(data) {
         try {
           let b64 = hash.slice(6).replace(/-/g, '+').replace(/_/g, '/');
           while (b64.length % 4) b64 += '=';
           const bin = atob(b64);
           const bytes = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const data = JSON.parse(new TextDecoder().decode(bytes));
           if (data.th && THEMES[data.th]) state.theme = data.th;
           if (typeof data.ti === 'string') state.title = data.ti;
           if (typeof data.su === 'string') state.subtitle = data.su;
@@ -1129,6 +1137,29 @@
         } catch (e) {
           return false;
         }
+      }
+      function tryLoadCardFromHash() {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#card=')) return false;
+        try {
+          let b64 = hash.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return applyCardData(JSON.parse(new TextDecoder().decode(bytes)));
+        } catch (e) { return false; }
+      }
+      async function tryLoadShortCard() {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#c=')) return false;
+        try {
+          const id = hash.slice(3).replace(/[^a-z0-9]/gi, '');
+          const res = await fetch(`${NOEL_DB}?id=eq.${id}&select=data`, { headers: { apikey: NOEL_KEY, Authorization: 'Bearer ' + NOEL_KEY } });
+          const rows = await res.json();
+          if (rows && rows[0] && rows[0].data) return applyCardData(rows[0].data);
+        } catch (e) {}
+        return false;
       }
 
       // ==========================================
@@ -2773,18 +2804,18 @@
         document.getElementById('close-blessing-btn').addEventListener('click', hideStarBlessing);
 
 
-        document.getElementById('btn-copy-link').addEventListener('click', () => {
-          copyToClipboard(encodeCardToHash()).then(() => showToast('나만의 카드 공유 링크를 복사했습니다!', 'link'));
+        document.getElementById('btn-copy-link').addEventListener('click', async () => {
+          copyToClipboard(await encodeCardToHash()).then(() => showToast('나만의 카드 공유 링크를 복사했습니다!', 'link'));
         });
 
-        document.getElementById('btn-copy-text').addEventListener('click', () => {
-          const url = encodeCardToHash();
+        document.getElementById('btn-copy-text').addEventListener('click', async () => {
+          const url = await encodeCardToHash();
           const msg = `🎄 ${state.title}\n${state.recipient ? `To. ${state.recipient}\n` : ''}\n${state.message}\n\nFrom. ${state.sender || '마음을 담아'}\n✨ 카드 열기: ${url}`;
           copyToClipboard(msg).then(() => showToast('카카오톡·문자용 인사말과 링크를 복사했습니다!', 'message-circle'));
         });
 
         document.getElementById('btn-native-share').addEventListener('click', async () => {
-          const url = encodeCardToHash();
+          const url = await encodeCardToHash();
           if (navigator.share) {
             try {
               await navigator.share({
@@ -2879,8 +2910,8 @@
       // ==========================================
       // 9. Boot
       // ==========================================
-      function boot() {
-        const loadedFromShare = tryLoadCardFromHash();
+      async function boot() {
+        const loadedFromShare = tryLoadCardFromHash() || await tryLoadShortCard();
         buildStaticSelectors();
         bindEvents();
         hydrateFormInputs();
