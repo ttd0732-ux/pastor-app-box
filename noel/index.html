@@ -2794,8 +2794,7 @@
 
         // Header famous carol selector + seamless continuous toggle
         document.getElementById('header-audio-btn').addEventListener('click', () => carolPlayer.toggle());
-        document.getElementById('music-start-fab').addEventListener('click', () => { carolPlayer.playTrack(state.carolTrack || 'we_wish'); document.getElementById('music-start-fab').style.display='none'; });
-        document.getElementById('header-carol-select').addEventListener('change', (e) => {
+                document.getElementById('header-carol-select').addEventListener('change', (e) => {
           state.carolTrack = e.target.value;
           syncCardPreview();
           carolPlayer.playTrack(state.carolTrack);
