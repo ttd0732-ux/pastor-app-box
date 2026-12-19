@@ -17,6 +17,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Gowun+Batang:wght@400;700&family=Inter:wght@400;500;600;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
@@ -2820,19 +2821,26 @@
 
         document.getElementById('btn-native-share').addEventListener('click', async () => {
           const url = await encodeCardToHash();
-          if (navigator.share) {
-            try {
-              await navigator.share({
-                title: `${state.title} - NOEL STUDIO`,
-                text: `${state.sender || '마음을 담아'}님이 보낸 크리스마스 카드가 도착했습니다. 눌러서 열어보세요!`,
-                url
+          const senderName = state.sender || '마음을 담아';
+          const recipientName = state.recipient || '사랑하는 분';
+          try {
+            if (window.Kakao) {
+              if (!Kakao.isInitialized()) Kakao.init('f6050c6f5a523e397bd2a6680dee4f55');
+              Kakao.Share.sendDefault({
+                objectType: 'feed',
+                content: {
+                  title: `${senderName}님이 ${recipientName}님에게 성탄 카드를 보냈습니다`,
+                  description: '눌러서 열어보세요 🎄',
+                  imageUrl: 'https://noel-card-studio.vercel.app/gift.png',
+                  link: { mobileWebUrl: url, webUrl: url }
+                },
+                buttons: [{ title: '카드 열어보기', link: { mobileWebUrl: url, webUrl: url } }]
               });
-            } catch (e) {}
-          } else {
-            await copyToClipboard(`🎄 ${state.sender || '마음을 담아'}님이 보낸 크리스마스 카드가 도착했습니다.\n${state.recipient ? `${state.recipient}님, 눌러서 열어보세요!\n` : '눌러서 열어보세요!\n'}\n✨ 카드 열기: ${url}`);
-            showToast('인사말과 링크를 복사했습니다. 카카오톡에 붙여넣어 보내세요!', 'message-circle');
-            window.location.href = 'kakaotalk://';
-          }
+              return;
+            }
+          } catch (e) {}
+          await copyToClipboard(`🎄 ${senderName}님이 보낸 크리스마스 카드가 도착했습니다.\n${recipientName}님, 눌러서 열어보세요!\n\n✨ 카드 열기: ${url}`);
+          showToast('인사말과 링크를 복사했습니다. 카카오톡에 붙여넣어 보내세요!', 'message-circle');
         });
 
         document.getElementById('btn-save-draft').addEventListener('click', saveCurrentCardToStorage);
