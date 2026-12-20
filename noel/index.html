@@ -356,23 +356,63 @@
         height: 24px;
       }
     }
-      .title-preset-btn, .msg-preset-btn {
-      background: rgba(255,255,255,.08) !important;
-      color: #fde68a !important;
+    /* Eye-catching Music CTA Flash/Glow when Music is OFF */
+    @keyframes musicAttention {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.78), 0 0 18px rgba(251, 191, 36, 0.55);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 9px rgba(251, 191, 36, 0), 0 0 28px rgba(254, 240, 138, 0.92);
+      }
+    }
+    .music-attention-glow {
+      animation: musicAttention 1.25s ease-in-out infinite !important;
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%) !important;
+      color: #0f172a !important;
       font-weight: 800 !important;
-      font-size: 13px !important;
-      padding: 8px 14px !important;
-      border: 1.5px solid rgba(233,193,115,.85) !important;
-      box-shadow: none;
+    }
+
+    /* Clearly distinguished step-2 section cards & preset tag chips */
+    .step-section-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .title-preset-btn {
+      background: rgba(251, 191, 36, 0.10) !important;
+      color: #fde68a !important;
+      font-weight: 600 !important;
+      font-size: 12px !important;
+      padding: 6px 11px !important;
+      border: 1px dashed rgba(251, 191, 36, 0.45) !important;
+      border-radius: 9999px !important;
+      transition: all 0.15s ease;
+    }
+    .title-preset-btn:hover {
+      background: rgba(251, 191, 36, 0.22) !important;
+      border-style: solid !important;
+    }
+    .msg-preset-btn {
+      background: rgba(56, 189, 248, 0.10) !important;
+      color: #e0f2fe !important;
+      font-weight: 600 !important;
+      font-size: 12px !important;
+      padding: 6px 12px !important;
+      border: 1px dashed rgba(125, 211, 252, 0.42) !important;
+      border-radius: 9999px !important;
+      transition: all 0.15s ease;
+    }
+    .msg-preset-btn:hover {
+      background: rgba(56, 189, 248, 0.22) !important;
+      border-style: solid !important;
     }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-300/30 selection:text-amber-100">
-  <audio id="audio-jingle_swing" playsinline preload="auto" class="hidden"></audio>
-  <audio id="audio-deck_halls" playsinline preload="auto" class="hidden"></audio>
   <audio id="audio-we_wish" playsinline preload="auto" class="hidden"></audio>
-  <audio id="audio-jingle_classic" playsinline preload="auto" class="hidden"></audio>
-  <audio id="audio-housetop" playsinline preload="auto" class="hidden"></audio>
   <div class="ambient-cinema-bg" aria-hidden="true">
     <div class="ambient-orb-1"></div>
     <div class="ambient-orb-2"></div>
@@ -402,14 +442,14 @@
       <!-- Right Controls: Famous Carol Pill + Envelope Preview -->
       <div class="flex items-center gap-2.5">
         <div class="inline-flex items-center rounded-full border border-amber-200/35 bg-white/[0.06] backdrop-blur-md shadow-inner overflow-hidden">
-          <button id="header-audio-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold border-l border-amber-200/20 bg-amber-300 text-slate-900 animate-pulse whitespace-nowrap">
+          <button id="header-audio-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-extrabold border-l border-amber-200/20 music-attention-glow whitespace-nowrap rounded-full">
             <span id="header-eq" class="hidden items-end gap-[2px] h-3" aria-hidden="true">
               <span class="eq-bar h-3"></span>
               <span class="eq-bar h-2"></span>
               <span class="eq-bar h-3"></span>
             </span>
-            <i id="header-music-icon" data-lucide="music" class="w-3.5 h-3.5 text-amber-200"></i>
-            <span id="header-audio-label">🎵 캐롤 켜기를 먼저 눌러주세요</span>
+            <i id="header-music-icon" data-lucide="music" class="w-3.5 h-3.5"></i>
+            <span id="header-audio-label">🎵 여기 눌러 캐롤 켜기!</span>
           </button>
         </div>
 
@@ -500,7 +540,7 @@
             </svg>
 
             <div class="max-w-xl mx-auto text-center sm:text-left break-words">
-              <p id="card-recipient-display" class="text-xs sm:text-[13px] font-semibold text-amber-300/95 tracking-wider mb-1 break-words"></p>
+              <p id="card-recipient-display" class="text-sm sm:text-base font-semibold text-amber-300 tracking-wider mb-1.5 break-words"></p>
               <h1 id="card-title-display" class="font-display text-[30px] sm:text-[44px] font-bold gold-foil-text tracking-tight leading-[1.15] break-words" style="text-shadow: 0 4px 24px rgba(233,193,115,0.22);">Merry Christmas</h1>
               <p id="card-subtitle-display" class="text-xs sm:text-sm text-amber-200/85 mt-1.5 font-serif-kr tracking-wide break-words"></p>
               <div class="flex items-center justify-center gap-3 mt-3.5 mb-1 opacity-60" aria-hidden="true">
@@ -509,10 +549,10 @@
                 <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-amber-200/70"></span>
               </div>
 
-              <div id="card-message-box" class="mt-4 text-sm sm:text-[15px] text-slate-100/95 leading-[1.85] whitespace-pre-line break-words"></div>
+              <div id="card-message-box" class="mt-5 text-[18px] sm:text-[21px] text-amber-50/95 leading-[1.85] whitespace-pre-line break-words tracking-[0.01em]" style="text-shadow: 0 1px 12px rgba(0,0,0,0.45);"></div>
 
               <div class="mt-5 pt-3.5 border-t border-amber-200/15 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-100">
+                <div class="flex items-center gap-2 text-sm sm:text-base text-amber-100">
                   <span class="font-display italic text-amber-300/80 text-sm">From.</span>
                   <span id="card-sender-display" class="font-semibold tracking-wide"></span>
                 </div>
@@ -651,46 +691,73 @@
         </div>
 
         <!-- TAB 2: MESSAGE -->
-        <div id="tab-message" class="tab-content hidden space-y-4">
+        <div id="tab-message" class="tab-content hidden space-y-3.5">
           <div class="rounded-xl bg-amber-200/[0.07] border border-amber-200/20 px-3.5 py-2.5 text-xs text-amber-100/90 flex items-center gap-2">
             <span class="w-5 h-5 rounded-full bg-amber-300/20 text-amber-200 font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
-            <span>받는 분 이름과 인사를 적어보세요. 적은 글씨는 위 미리보기에서 바뀐 것을 확인하세요.</span>
+            <span>아래 3가지만 순서대로 적으시면 카드가 완성됩니다.</span>
           </div>
-          <div>
-            <label for="input-title" class="block text-xs font-semibold text-amber-200/95 mb-2">카드 큰 제목</label>
-            <input id="input-title" type="text" maxlength="36" class="studio-input w-full rounded-xl px-3.5 py-3 text-base sm:text-sm text-white" />
-            <div class="flex flex-wrap gap-1.5 mt-2.5">
-              <button type="button" data-title-preset="Merry Christmas" class="title-preset-btn btn-glass-secondary px-2.5 py-1 rounded-full text-[11px] text-slate-200">Merry Christmas</button>
-              <button type="button" data-title-preset="Joy to the World" class="title-preset-btn btn-glass-secondary px-2.5 py-1 rounded-full text-[11px] text-slate-200">Joy to the World</button>
-              <button type="button" data-title-preset="기쁜 성탄절 되세요" class="title-preset-btn btn-glass-secondary px-2.5 py-1 rounded-full text-[11px] text-slate-200">기쁜 성탄절 되세요</button>
-              <button type="button" data-title-preset="Warm & Bright" class="title-preset-btn btn-glass-secondary px-2.5 py-1 rounded-full text-[11px] text-slate-200">Warm &amp; Bright</button>
+
+          <!-- Section 1: Card Title -->
+          <div class="step-section-card border-l-[3px] border-l-amber-300/80">
+            <div class="flex items-center justify-between mb-2">
+              <label for="input-title" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-200">
+                <span class="px-1.5 py-0.5 rounded bg-amber-300/20 text-amber-200 text-[10px]">①</span>
+                <span>카드 큰 제목</span>
+              </label>
+              <span class="text-[10px] text-slate-400">직접 입력 또는 아래 선택</span>
+            </div>
+            <input id="input-title" type="text" maxlength="36" placeholder="예: Merry Christmas" class="studio-input w-full rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white" />
+            <div class="mt-2.5 pt-2.5 border-t border-white/[0.06]">
+              <div class="text-[10px] text-amber-200/70 mb-1.5">✨ 추천 제목 (누르면 바로 입력)</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-title-preset="Merry Christmas" class="title-preset-btn">Merry Christmas</button>
+                <button type="button" data-title-preset="Joy to the World" class="title-preset-btn">Joy to the World</button>
+                <button type="button" data-title-preset="기쁜 성탄절 되세요" class="title-preset-btn">기쁜 성탄절 되세요</button>
+                <button type="button" data-title-preset="Warm & Bright" class="title-preset-btn">Warm &amp; Bright</button>
+              </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="input-sender" class="block text-sm font-bold text-amber-100 mb-1.5">보내는 사람 (적어보세요)</label>
-              <input id="input-sender" type="text" maxlength="30" placeholder="보내는 사람 이름을 적어보세요" class="studio-input w-full rounded-xl px-3.5 py-3 text-base sm:text-sm text-white" />
+          <!-- Section 2: Recipient (To.) & Sender (From.) clearly separated by color -->
+          <div class="step-section-card border-l-[3px] border-l-rose-300/80">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-slate-100 mb-2.5">
+              <span class="px-1.5 py-0.5 rounded bg-rose-400/20 text-rose-200 text-[10px]">②</span>
+              <span>받는 분 · 보내는 분 이름</span>
             </div>
-            <div>
-              <label for="input-recipient" class="block text-sm font-bold text-amber-100 mb-1.5">받는 사람 (적어보세요)</label>
-              <input id="input-recipient" type="text" maxlength="30" placeholder="받는 사람 이름을 적어보세요" class="studio-input w-full rounded-xl px-3.5 py-3 text-base sm:text-sm text-white" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-rose-400/[0.06] border border-rose-300/25 p-2.5">
+                <label for="input-recipient" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-200 mb-1.5">
+                  <span class="px-1.5 py-0.5 rounded-md bg-rose-400/20 text-[10px] tracking-wide">To.</span>
+                  <span>받는 사람</span>
+                </label>
+                <input id="input-recipient" type="text" maxlength="30" placeholder="예: 사랑하는 엄마께" class="studio-input w-full rounded-lg px-3 py-2 text-base sm:text-sm text-white" />
+              </div>
+              <div class="rounded-xl bg-emerald-400/[0.06] border border-emerald-300/25 p-2.5">
+                <label for="input-sender" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-200 mb-1.5">
+                  <span class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-[10px] tracking-wide">From.</span>
+                  <span>보내는 사람</span>
+                </label>
+                <input id="input-sender" type="text" maxlength="30" placeholder="예: 마음을 담아" class="studio-input w-full rounded-lg px-3 py-2 text-base sm:text-sm text-white" />
+              </div>
             </div>
           </div>
 
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="input-message" class="text-[11px] font-semibold text-amber-200/90 uppercase tracking-[0.12em]">마음을 담은 메시지</label>
+          <!-- Section 3: Letter Message -->
+          <div class="step-section-card border-l-[3px] border-l-sky-300/80">
+            <div class="flex items-center justify-between mb-2">
+              <label for="input-message" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-200">
+                <span class="px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-200 text-[10px]">③</span>
+                <span>편지 내용 (마음을 담은 메시지)</span>
+              </label>
               <span id="char-count" class="text-[11px] text-slate-400 font-mono">0 / 500</span>
             </div>
             <textarea id="input-message" rows="4" maxlength="500" placeholder="따뜻한 성탄 인사를 적어보세요..." class="studio-input w-full rounded-xl px-3.5 py-3 text-base sm:text-sm text-white leading-relaxed resize-none"></textarea>
 
-            <div class="mt-2.5">
-              <div class="text-[11px] text-slate-400 mb-2">원클릭 추천 문구 &amp; 성탄 말씀</div>
+            <div class="mt-2.5 pt-2.5 border-t border-white/[0.06]">
+              <div class="text-[10px] text-sky-200/80 mb-1.5">💡 추천 인사말 · 성탄 말씀 (누르면 바로 채워져요)</div>
               <div class="flex flex-wrap gap-1.5" id="message-presets"></div>
             </div>
           </div>
-
 
           <div class="grid grid-cols-3 gap-2 pt-1">
             <button type="button" data-goto-tab="design" class="step-next-btn btn-glass-secondary py-3 rounded-2xl text-xs font-semibold text-slate-200">← 이전</button>
@@ -773,7 +840,7 @@
             </div>
 
             <p class="text-[11px] text-slate-400 leading-relaxed bg-black/25 rounded-xl p-3 border border-white/[0.06]">
-              복사한 링크를 열면 360° 회전 트리, 첨부한 사진(최대 3장), 편지글, 캐롤이 그대로 재생됩니다.
+              복사한 링크를 열면 360° 회전 트리, 첨부한 사진(최대 3장), 편지글, 선택한 캐롤이 그대로 재생됩니다.
             </p>
           </div>
 
@@ -957,11 +1024,11 @@
         }
       ];
 
-      const TRACK_ORDER = ['we_wish', 'deck_halls', 'we_wish', 'we_wish', 'housetop'];
+      const TRACK_ORDER = ['we_wish'];
       const TRACK_NAMES = {
-        jingle_swing: '1. 징글벨 재즈 스윙 (연속 재생)',
-        deck_halls: '2. 즐거운 성탄 (연속 재생)',
-        we_wish: 'We Wish You (오르골·캐롤 · 연속 재생)',
+        jingle_swing: '2. 징글벨 재즈 스윙 (연속 재생)',
+        deck_halls: '3. 즐거운 성탄 (연속 재생)',
+        we_wish: '1. We Wish You (오르골 · 연속 재생)',
         jingle_classic: '4. 신나는 징글벨 (연속 재생)',
         housetop: '5. 지붕 위의 산타 (연속 재생)'
       };
@@ -1183,7 +1250,7 @@
 
           TRACK_ORDER.forEach((key) => {
             const el = document.getElementById('audio-' + key) || new Audio();
-            el.preload = 'auto';
+            el.preload = (key === 'we_wish') ? 'auto' : 'none';
             el.playsInline = true;
             el.muted = true;
             el.volume = state.volume;
@@ -1437,24 +1504,36 @@
         }
 
         _armFirstGestureAutoPlay() {
-          if (this._gestureArmed) return;
+          if (this._gestureArmed || this.userManuallyStopped) return;
           this._gestureArmed = true;
-          const start = () => {
-            document.removeEventListener('pointerdown', start);
-            document.removeEventListener('touchstart', start);
-            document.removeEventListener('keydown', start);
-            if (!this.userManuallyStopped && !state.isPlaying) this.playTrack(state.carolTrack || 'we_wish', { silentFail: true });
+          const events = ['click', 'touchend', 'pointerup', 'pointerdown', 'keydown'];
+          const cleanup = () => {
+            this._gestureArmed = false;
+            events.forEach((evName) => document.removeEventListener(evName, unlock, true));
           };
-          document.addEventListener('pointerdown', start);
-          document.addEventListener('touchstart', start);
-          document.addEventListener('keydown', start);
+          const unlock = (ev) => {
+            if (this.userManuallyStopped || state.isPlaying) {
+              cleanup();
+              return;
+            }
+            const t = ev && ev.target;
+            if (t && t.closest && (t.closest('#header-audio-btn') || t.closest('#header-carol-select') || t.closest('#envelope-box'))) {
+              cleanup();
+              return;
+            }
+            cleanup();
+            this.playTrack(state.carolTrack || 'we_wish', { silentFail: true });
+          };
+          events.forEach((evName) => document.addEventListener(evName, unlock, true));
         }
 
         start(forceReload = false) {
+          this.userManuallyStopped = false;
           this.playTrack(state.carolTrack);
         }
 
-        stop() {
+        stop(isUserAction = false) {
+          if (isUserAction) this.userManuallyStopped = true;
           this.playToken++;
           this.activeKey = null;
           this.isLoading = false;
@@ -2458,10 +2537,19 @@
 
         const msgBox = document.getElementById('card-message-box');
         msgBox.textContent = state.message || '';
-        msgBox.classList.remove('font-serif-kr', 'font-hand-kr', 'font-sans-kr', 'text-xl');
-        if (state.font === 'hand') msgBox.classList.add('font-hand-kr', 'text-xl');
-        else if (state.font === 'sans') msgBox.classList.add('font-sans-kr');
-        else msgBox.classList.add('font-serif-kr');
+        msgBox.classList.remove(
+          'font-serif-kr', 'font-hand-kr', 'font-sans-kr',
+          'text-xl', 'text-[18px]', 'sm:text-[21px]',
+          'text-[26px]', 'sm:text-[31px]', 'leading-[1.7]',
+          'text-[17px]', 'sm:text-[20px]', 'leading-[1.85]', 'font-medium'
+        );
+        if (state.font === 'hand') {
+          msgBox.classList.add('font-hand-kr', 'text-[26px]', 'sm:text-[31px]', 'leading-[1.7]');
+        } else if (state.font === 'sans') {
+          msgBox.classList.add('font-sans-kr', 'text-[17px]', 'sm:text-[20px]', 'leading-[1.85]', 'font-medium');
+        } else {
+          msgBox.classList.add('font-serif-kr', 'text-[18px]', 'sm:text-[21px]', 'leading-[1.85]');
+        }
 
         document.getElementById('char-count').textContent = `${state.message.length} / 500`;
         document.getElementById('theme-dot').style.backgroundColor = theme.dot;
@@ -2477,13 +2565,15 @@
         const icon = document.getElementById('header-music-icon');
         if (state.isPlaying) {
           headerLabel.textContent = (typeof carolPlayer !== 'undefined' && carolPlayer.isLoading) ? '불러오는 중' : '캐롤 끄기';
-          headerBtn.classList.add('bg-amber-200/20');
+          headerBtn.classList.remove('bg-amber-300', 'text-slate-900', 'animate-pulse', 'music-attention-glow');
+          headerBtn.classList.add('bg-amber-200/20', 'text-amber-100');
           eq.classList.remove('hidden');
           eq.classList.add('inline-flex');
           icon.classList.add('hidden');
         } else {
-          headerLabel.textContent = '🎵 캐롤 켜기를 먼저 눌러주세요'; const fab=document.getElementById('music-start-fab'); if(fab) fab.style.display = state.isPlaying ? 'none' : 'block';
-          headerBtn.classList.remove('bg-amber-200/20');
+          headerLabel.textContent = '🎵 여기 눌러 캐롤 켜기!';
+          headerBtn.classList.remove('bg-amber-200/20', 'text-amber-100');
+          headerBtn.classList.add('music-attention-glow');
           eq.classList.add('hidden');
           eq.classList.remove('inline-flex');
           icon.classList.remove('hidden');
@@ -2790,6 +2880,7 @@
                 document.getElementById('header-carol-select')?.addEventListener('change', (e) => {
           state.carolTrack = e.target.value;
           syncCardPreview();
+          carolPlayer.userManuallyStopped = false;
           carolPlayer.playTrack(state.carolTrack);
         });
 
@@ -2846,9 +2937,25 @@
           envelopeOpening = true;
           document.getElementById('envelope-box').classList.add('envelope-open');
 
-          // 1. Pause any background carol so the celebration fanfare rings out crystal clear
+          // 1. Pause any background carol, prime <audio> synchronously inside user gesture (for iOS Safari), then play fanfare
           carolPlayer.stop(false);
           carolPlayer.userManuallyStopped = false;
+          try {
+            const primeEl = carolPlayer.tracks[state.carolTrack || 'we_wish'] || carolPlayer.tracks['we_wish'];
+            if (primeEl) {
+              primeEl.muted = true;
+              primeEl.currentTime = 0;
+              const pr = primeEl.play();
+              if (pr && typeof pr.then === 'function') {
+                pr.then(() => {
+                  if (!state.isPlaying) {
+                    primeEl.pause();
+                    try { primeEl.currentTime = 0; } catch (e) {}
+                  }
+                }).catch(() => {});
+              }
+            }
+          } catch (e) {}
           carolPlayer.playCelebrationFanfare();
 
           // 2. Multi-wave luxury golden confetti cannons
@@ -2872,7 +2979,11 @@
           }, 720);
 
           // 3. Smoothly launch the card's chosen carol right as the fanfare resolves
-          if (!carolPlayer.userManuallyStopped) { carolPlayer.playTrack(state.carolTrack || 'we_wish', { silentFail: true }); }
+          setTimeout(() => {
+            if (!carolPlayer.userManuallyStopped) {
+              carolPlayer.playTrack(state.carolTrack || 'we_wish', { silentFail: true });
+            }
+          }, 1350);
         });
 
         // Interactive 3D Perspective Card Tilt & Dynamic Champagne-Gold Specular Glare
@@ -2928,8 +3039,12 @@
         }
       }
 
-      window.addEventListener('load', boot);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
     })();
   </script>
-<button id="music-banner" type="button" onclick="document.getElementById('header-audio-btn').click();this.style.display='none'" style="position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:70;background:#f59e0b;color:#111827;font-weight:900;font-size:18px;padding:14px 22px;border-radius:999px;border:3px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pulse 1s infinite;white-space:nowrap">🎵 캐롤 켜기를 먼저 눌러주세요</button></body>
+</body>
 </html>
