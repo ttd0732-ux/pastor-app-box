@@ -718,26 +718,26 @@
             </div>
           </div>
 
-          <!-- Section 2: Recipient (To.) & Sender (From.) clearly separated by color -->
-          <div class="step-section-card border-l-[3px] border-l-rose-300/80">
+          <!-- Section 2: Sender (From.) FIRST & Recipient (To.) SECOND — clearly labeled so KakaoTalk & Envelope never mix up -->
+          <div class="step-section-card border-l-[3px] border-l-emerald-300/80">
             <div class="flex items-center gap-1.5 text-xs font-bold text-slate-100 mb-2.5">
-              <span class="px-1.5 py-0.5 rounded bg-rose-400/20 text-rose-200 text-[10px]">②</span>
-              <span>받는 분 · 보내는 분 이름</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-200 text-[10px]">②</span>
+              <span>보내는 사람 · 받는 사람 이름</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-xl bg-rose-400/[0.06] border border-rose-300/25 p-2.5">
-                <label for="input-recipient" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-200 mb-1.5">
-                  <span class="px-1.5 py-0.5 rounded-md bg-rose-400/20 text-[10px] tracking-wide">To.</span>
-                  <span>받는 사람</span>
-                </label>
-                <input id="input-recipient" type="text" maxlength="30" placeholder="예: 사랑하는 엄마께" class="studio-input w-full rounded-lg px-3 py-2 text-base sm:text-sm text-white" />
-              </div>
               <div class="rounded-xl bg-emerald-400/[0.06] border border-emerald-300/25 p-2.5">
                 <label for="input-sender" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-200 mb-1.5">
                   <span class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-[10px] tracking-wide">From.</span>
-                  <span>보내는 사람</span>
+                  <span>보내는 사람 (내 이름)</span>
                 </label>
-                <input id="input-sender" type="text" maxlength="30" placeholder="예: 마음을 담아" class="studio-input w-full rounded-lg px-3 py-2 text-base sm:text-sm text-white" />
+                <input id="input-sender" type="text" maxlength="30" placeholder="예: 홍길동 (내 이름)" class="studio-input w-full rounded-lg px-3 py-2 text-base sm:text-sm text-white" />
+              </div>
+              <div class="rounded-xl bg-rose-400/[0.06] border border-rose-300/25 p-2.5">
+                <label for="input-recipient" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-200 mb-1.5">
+                  <span class="px-1.5 py-0.5 rounded-md bg-rose-400/20 text-[10px] tracking-wide">To.</span>
+                  <span>받는 사람 (상대방)</span>
+                </label>
+                <input id="input-recipient" type="text" maxlength="30" placeholder="예: 사랑하는 엄마께" class="studio-input w-full rounded-lg px-3 py-2 text-base sm:text-sm text-white" />
               </div>
             </div>
           </div>
@@ -1160,7 +1160,7 @@
         try {
           const id = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5);
           const res = await fetch(NOEL_DB, { method: 'POST', headers: { apikey: NOEL_KEY, Authorization: 'Bearer ' + NOEL_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ id, data: payload }) });
-          if (res.ok) return `${window.location.origin}${window.location.pathname}?v=3#c=${id}`;
+          if (res.ok) return `${window.location.origin}${window.location.pathname}?v=7#c=${id}`;
         } catch (e) {}
         const bytes = new TextEncoder().encode(JSON.stringify(payload));
         let bin = '';
@@ -1200,6 +1200,11 @@
         const hash = window.location.hash || '';
         if (!hash.startsWith('#card=')) return false;
         try {
+          let b64 = hash.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           return applyCardData(JSON.parse(new TextDecoder().decode(bytes)));
         } catch (e) { return false; }
       }
@@ -2900,8 +2905,8 @@
 
         document.getElementById('btn-native-share').addEventListener('click', async () => {
           const url = await encodeCardToHash();
-          const senderName = state.sender || '마음을 담아';
-          const recipientName = state.recipient || '사랑하는 분';
+          const senderName = (state.sender || '').trim() || '마음을 담아';
+          const recipientName = (state.recipient || '').trim() || '사랑하는 분';
           try {
             if (window.Kakao) {
               if (!Kakao.isInitialized()) Kakao.init('f6050c6f5a523e397bd2a6680dee4f55');
