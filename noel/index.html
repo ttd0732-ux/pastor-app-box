@@ -53,6 +53,28 @@
     .font-display {
       font-family: 'Cormorant Garamond', 'Gowun Batang', Georgia, serif;
     }
+    /* Mobile card text alignment: every phrase centered and evenly wrapped */
+    #card-recipient-display,
+    #card-title-display,
+    #card-subtitle-display,
+    #card-message-box {
+      text-align: center;
+      text-wrap: balance;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #card-message-box {
+      max-width: 34rem;
+      line-height: 1.8;
+    }
+    @media (max-width: 640px) {
+      #card-recipient-display { font-size: 15px; line-height: 1.5; }
+      #card-title-display { font-size: 34px; line-height: 1.18; }
+      #card-subtitle-display { font-size: 14px; line-height: 1.6; }
+      #card-message-box { font-size: 18px; line-height: 1.78; padding-left: 2px; padding-right: 2px; }
+    }
     .font-serif-kr {
       font-family: 'Gowun Batang', Georgia, serif;
     }
@@ -539,7 +561,7 @@
               <path d="M30 18V28C30 29.105 29.105 30 28 30H18" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
             </svg>
 
-            <div class="max-w-xl mx-auto text-center sm:text-left break-words">
+            <div class="max-w-xl mx-auto text-center break-words">
               <p id="card-recipient-display" class="text-sm sm:text-base font-semibold text-amber-300 tracking-wider mb-1.5 break-words"></p>
               <h1 id="card-title-display" class="font-display text-[30px] sm:text-[44px] font-bold gold-foil-text tracking-tight leading-[1.15] break-words" style="text-shadow: 0 4px 24px rgba(233,193,115,0.22);">Merry Christmas</h1>
               <p id="card-subtitle-display" class="text-xs sm:text-sm text-amber-200/85 mt-1.5 font-serif-kr tracking-wide break-words"></p>
@@ -551,8 +573,8 @@
 
               <div id="card-message-box" class="mt-5 text-[18px] sm:text-[21px] text-amber-50/95 leading-[1.85] whitespace-pre-line break-words tracking-[0.01em]" style="text-shadow: 0 1px 12px rgba(0,0,0,0.45);"></div>
 
-              <div class="mt-5 pt-3.5 border-t border-amber-200/15 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 text-sm sm:text-base text-amber-100">
+              <div class="mt-5 pt-3.5 border-t border-amber-200/15 flex flex-wrap items-center justify-center gap-2 text-center">
+                <div class="flex items-center justify-center gap-2 text-sm sm:text-base text-amber-100 text-center">
                   <span class="font-display italic text-amber-300/80 text-sm">From.</span>
                   <span id="card-sender-display" class="font-semibold tracking-wide"></span>
                 </div>
