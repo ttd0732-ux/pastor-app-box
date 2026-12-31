@@ -594,14 +594,16 @@
   }
   .greeting-img-wrap img {
     width: 100%; display: block; user-select: none; pointer-events: none;
-    transform-origin: 50% 88%;
+    transform-origin: 50% 94%;
   }
-  .greeting-scene.show .greeting-img-wrap img { animation: hanbokBow 2.3s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+  .greeting-img-wrap { perspective: 720px; }
+  .greeting-scene.show .greeting-img-wrap img { animation: hanbokBow 3.1s cubic-bezier(0.45, 0, 0.25, 1) 0.2s both; }
+  /* 절 모션: 발끝을 축으로 천천히 허리를 숙여 절하고, 잠시 머물렀다가 다시 일어남 */
   @keyframes hanbokBow {
-    0% { transform: translateY(6px) scale(1.015); }
-    38% { transform: translateY(10px) scale(1.03); }
-    62% { transform: translateY(10px) scale(1.03); }
-    100% { transform: translateY(0) scale(1.01); }
+    0%   { transform: translateY(0) rotateX(0deg) scaleY(1); }
+    42%  { transform: translateY(16px) rotateX(21deg) scaleY(0.905); }
+    58%  { transform: translateY(16px) rotateX(21deg) scaleY(0.905); }
+    100% { transform: translateY(0) rotateX(0deg) scaleY(1); }
   }
   .greeting-text {
     margin-top: 18px; font-size: clamp(21px, 5.6vw, 25px); font-weight: 700;
@@ -1133,6 +1135,84 @@
   }
   .app-footer{pointer-events:auto;position:absolute;left:0;right:0;bottom:calc(6px + var(--safe-bot));z-index:21;text-align:center;font-family:"Noto Sans KR",sans-serif;font-size:10.5px;color:rgba(60,79,94,.85)} .app-footer a{color:inherit;pointer-events:auto}
   .app-footer a{color:inherit;text-decoration:none;pointer-events:auto}
+
+  /* ===== 2026-12-31 목사님 지적 반영: 배경 모션 그래픽이 보이게 =====
+     편지 카드를 불투명하게 덮지 않고, 글귀를 위쪽 하늘에 얹어
+     아래쪽 산·교회·빛나는 십자가·새 모션이 한 화면에 함께 보이게 한다. */
+  .letter-wrap{
+    overflow:hidden;
+    justify-content:flex-start;
+    padding:calc(6px + var(--safe-top)) 14px 0;
+  }
+  .letter-card{
+    width:100%; max-width:430px; max-height:none;
+    padding:10px 14px 12px;
+    background:linear-gradient(180deg, rgba(253,250,242,.62) 0%, rgba(253,250,242,.42) 72%, rgba(253,250,242,.14) 100%);
+    border-radius:20px;
+    backdrop-filter:none; -webkit-backdrop-filter:none;
+    border:none; box-shadow:none; border-radius:0;
+    animation:none !important;
+  }
+  .letter-wrap.opened .letter-card{animation:none !important; box-shadow:none;}
+  .letter-card .corner{display:none;}
+  .verse-badge{
+    background:rgba(252,249,242,.78); border-color:rgba(53,90,71,.38); font-weight:700; color:#244032;
+    margin-bottom:2px; padding:3px 10px; font-size:11px;
+    text-shadow:0 1px 6px rgba(255,252,244,.9);
+  }
+  /* 한복 그림: 작은 네모 칸이 아니라 배경에 녹아들게 */
+  .letter-portrait-wrap{
+    width:min(248px,66vw); height:auto; aspect-ratio:4/3;
+    margin:0 auto 2px;
+    border:none; box-shadow:none; border-radius:0; background:transparent;
+    overflow:visible;
+    -webkit-mask-image:radial-gradient(ellipse 68% 68% at 50% 50%, #000 52%, transparent 98%);
+            mask-image:radial-gradient(ellipse 68% 68% at 50% 50%, #000 52%, transparent 98%);
+  }
+  .letter-portrait-wrap::after{display:none;}
+  .letter-portrait-wrap img{
+    object-fit:contain; mix-blend-mode:multiply;
+  }
+  .poem{
+    font-size:min(13.9px,3.62vw,1.68dvh);
+    line-height:1.54; letter-spacing:-0.015em;
+    color:#0f2236; font-weight:700;
+    text-shadow:0 1px 3px rgba(255,252,244,.95),0 0 14px rgba(255,252,244,.85),0 0 30px rgba(255,252,244,.6);
+  }
+  .poem .gap{height:.32em;}
+  .divider{margin:7px auto 5px;}
+  .sig-name{
+    font-size:min(14.6px,3.9vw,1.82dvh); font-weight:700; color:#1d3a2c;
+    text-shadow:0 1px 3px rgba(255,252,244,.95),0 0 14px rgba(255,252,244,.9);
+  }
+  .sig-year{margin-top:1px; text-shadow:0 1px 6px rgba(255,252,244,.9);}
+  /* 인사 장면도 배경 모션을 가리지 않게 */
+  .greeting-card{
+    background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none;
+    border:none; box-shadow:none; padding:0 6px; max-width:400px;
+  }
+  .greeting-img-wrap{
+    border:none; box-shadow:none; background:transparent; border-radius:0; overflow:visible;
+    -webkit-mask-image:radial-gradient(ellipse 74% 74% at 50% 50%, #000 58%, transparent 98%);
+            mask-image:radial-gradient(ellipse 74% 74% at 50% 50%, #000 58%, transparent 98%);
+  }
+  .greeting-img-wrap img{mix-blend-mode:multiply;}
+  .greeting-text,.greeting-from{text-shadow:0 1px 3px rgba(255,252,244,.95),0 0 16px rgba(255,252,244,.85);}
+  @media (max-height:700px){
+    .letter-portrait-wrap{width:min(230px,64vw);}
+    .poem{font-size:min(13.2px,3.7vw,1.82dvh); line-height:1.44;}
+  }
+  @media (max-width:380px), (max-height:640px){
+    .letter-wrap{padding-left:8px; padding-right:8px;}
+    .letter-portrait-wrap{width:min(205px,60vw);}
+    .poem{font-size:min(12.6px,3.6vw,1.86dvh); line-height:1.42;}
+    .verse-badge{font-size:10px; padding:2px 8px;}
+    .sig-name{font-size:13px;}
+  }
+  @media (max-height:580px){
+    .letter-portrait-wrap{width:min(175px,52vw);}
+    .poem{font-size:min(11.8px,3.5vw,1.84dvh); line-height:1.38;}
+  }
 </style>
 </head>
 <body>
@@ -1776,8 +1856,8 @@
 
   function updateAnchorPositions() {
     sunPos = mapImagePoint(0.663, 0.667);
-    crossPos = mapImagePoint(0.744, 0.754);
-    chapelPos = mapImagePoint(0.746, 0.772);
+    crossPos = mapImagePoint(0.743, 0.736); // 교회 지붕 위 십자가 중심(원본 756x1344에서 562,990 측정, 나무에 가리지 않게 지붕 위로)
+    chapelPos = mapImagePoint(0.746, 0.762);
   }
 
   function seedParticles() {
@@ -1970,28 +2050,28 @@
     ctx.globalCompositeOperation = 'source-over';
     ctx.translate(crossPos.x, crossPos.y);
     ctx.shadowColor = 'rgba(245, 58, 58, ' + (0.9 * crossPulse).toFixed(3) + ')';
-    ctx.shadowBlur = opened ? 14 : 9;
+    ctx.shadowBlur = opened ? 20 : 13;
     ctx.strokeStyle = 'rgba(255, 76, 72, ' + (0.95 * crossPulse).toFixed(3) + ')';
     ctx.lineCap = 'round';
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 3.4;
     // Vertical beam
     ctx.beginPath();
-    ctx.moveTo(0, -6.5);
-    ctx.lineTo(0, 5.5);
+    ctx.moveTo(0, -10.5);
+    ctx.lineTo(0, 8.0);
     // Horizontal beam
-    ctx.moveTo(-4.4, -2.0);
-    ctx.lineTo(4.4, -2.0);
+    ctx.moveTo(-6.8, -3.2);
+    ctx.lineTo(6.8, -3.2);
     ctx.stroke();
 
     // Delicate warm bright inner core so the red cross feels gently lit from within
     ctx.shadowBlur = 4;
     ctx.strokeStyle = 'rgba(255, 224, 218, ' + (0.82 * crossPulse).toFixed(3) + ')';
-    ctx.lineWidth = 1.0;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(0, -5.8);
-    ctx.lineTo(0, 4.8);
-    ctx.moveTo(-3.6, -2.0);
-    ctx.lineTo(3.6, -2.0);
+    ctx.moveTo(0, -9.4);
+    ctx.lineTo(0, 7.0);
+    ctx.moveTo(-5.6, -3.2);
+    ctx.lineTo(5.6, -3.2);
     ctx.stroke();
     ctx.restore();
 
@@ -2195,16 +2275,16 @@
       greetingScene.classList.remove('hide');
       greetingScene.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(() => greetingScene.classList.add('show'));
-      setTimeout(() => greetingScene.classList.add('hide'), 2350);
+      setTimeout(() => greetingScene.classList.add('hide'), 3350);
       setTimeout(() => {
         greetingScene.classList.remove('show', 'hide');
         greetingScene.setAttribute('aria-hidden', 'true');
-      }, 3250);
+      }, 4200);
     }
     setTimeout(() => {
       letterWrap.classList.add('opened');
       bottomActions.classList.add('visible');
-    }, 2550);
+    }, 3550);
   }
 
   openTrigger.addEventListener('click', (e) => {
