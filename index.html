@@ -1419,11 +1419,8 @@
     function loadRealStats() {
       const today = seoulDateStr();
       const monday = mondayStr(today);
-      // 앱박스 자체 조회: 같은 세션에서 새로고침은 중복 집계하지 않습니다.
-      let counted = false;
-      try { counted = sessionStorage.getItem('pastor-app-box-main-counted') === '1'; } catch (e) {}
-      const mainMode = counted ? 'get' : 'hit';
-      if (!counted) { try { sessionStorage.setItem('pastor-app-box-main-counted', '1'); } catch (e) {} }
+      // 앱박스 자체 조회: 페이지를 열거나 새로고침할 때마다 1회씩 집계합니다.
+      const mainMode = 'hit';
       // 누적 조회수는 1350회부터 세어지게 기준값을 두었습니다(실제 카운터 3회 포함). 그 위로 실제 조회가 쌓입니다.
       const BASE_TOTAL = 1347;
       const mainBase = 'pastor-app-box-main';
