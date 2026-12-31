@@ -1216,6 +1216,29 @@
     .letter-portrait-wrap{width:min(175px,52vw);}
     .poem{font-size:min(11.8px,3.5vw,1.84dvh); line-height:1.38;}
   }
+
+  /* ===== 앱박스 링크 구분 ===== */
+  .app-footer{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 10px}
+  .app-footer .inquiry{font-size:10.5px;color:rgba(60,79,94,.85)}
+  .app-footer .inquiry a{color:inherit;text-decoration:none}
+  .app-footer .appbox-link{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:999px;background:rgba(36,64,50,.92);color:#fff8e8 !important;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(36,64,50,.28);border:1px solid rgba(231,201,136,.8)}
+  .app-footer .appbox-link:active{transform:scale(.97)}
+
+  /* ===== 절 영상 장면 ===== */
+  .greeting-scene{padding:0;justify-content:flex-end}
+  .greeting-card{position:absolute;inset:0;max-width:none;padding:0}
+  .greeting-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#f5f0e5}
+  .greeting-img-wrap{display:none}
+  .greeting-scene.video-failed .greeting-video{display:none}
+  .greeting-scene.video-failed .greeting-img-wrap{display:block;position:absolute;inset:0}
+  .greeting-scene.video-failed .greeting-img-wrap img{width:100%;height:100%;object-fit:cover}
+  .greeting-caption{position:absolute;left:0;right:0;bottom:0;padding:64px 22px calc(46px + var(--safe-bot));text-align:center;background:linear-gradient(180deg,rgba(253,250,242,0) 0%,rgba(253,250,242,.72) 42%,rgba(253,250,242,.94) 100%)}
+  .greeting-line{width:0;height:2px;margin:0 auto 14px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transition:width 1.1s cubic-bezier(.22,1,.36,1) .7s}
+  .greeting-scene.show .greeting-line{width:min(220px,58vw)}
+  .greeting-text{margin-top:0;font-size:clamp(23px,6.2vw,29px);letter-spacing:-.01em;transform:translateY(16px) scale(.97);filter:blur(4px);transition:opacity .9s ease .8s,transform .9s cubic-bezier(.22,1,.36,1) .8s,filter .9s ease .8s}
+  .greeting-scene.show .greeting-text{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+  .greeting-from{font-size:15.5px;transform:translateY(10px);transition:opacity .9s ease 1.55s,transform .9s cubic-bezier(.22,1,.36,1) 1.55s}
+  .greeting-scene.show .greeting-from{opacity:1;transform:translateY(0)}
 </style>
 </head>
 <body>
@@ -1260,9 +1283,13 @@
       <!-- STAGE 1.5: Hanbok greeting -->
       <section class="greeting-scene" id="greetingScene" aria-label="한복 입은 남녀의 새해 인사" aria-hidden="true">
         <div class="greeting-card">
+          <video class="greeting-video" id="greetingVideo" src="/api/bow" muted playsinline preload="auto" aria-label="한복을 입은 남녀가 공손히 절하는 영상"></video>
           <div class="greeting-img-wrap"><img id="greetingImg" alt="한복을 입은 남녀가 나란히 서서 공손히 인사하는 수채화"></div>
-          <p class="greeting-text">2027년 새해 복 많이 받으십시오</p>
-          <p class="greeting-from">살아나는 교회 신현성목사 문설이 사모</p>
+          <div class="greeting-caption">
+            <div class="greeting-line" aria-hidden="true"></div>
+            <p class="greeting-text">2027년 새해 복 많이 받으십시오</p>
+            <p class="greeting-from">살아나는 교회 신현성목사 문설이 사모</p>
+          </div>
         </div>
       </section>
 
@@ -1324,7 +1351,7 @@
         <p class="toast" id="verseToast" role="status" aria-live="polite"></p>
       </div>
     </div>
-      <div class="app-footer">앱 문의) shs목사 · <a href="mailto:ttd0732@hanmail.net">ttd0732@hanmail.net</a> · <a href="https://pastor-app-box.vercel.app" target="_blank" rel="noopener">Pastor 앱 box</a></div>
+      <div class="app-footer"><span class="inquiry">앱 문의) shs목사 · <a href="mailto:ttd0732@hanmail.net">ttd0732@hanmail.net</a></span><a class="appbox-link" href="https://pastor-app-box.vercel.app" target="_blank" rel="noopener">Pastor 앱 box 들어가기 ›</a></div>
   </main>
 
 <script>
@@ -2259,17 +2286,25 @@
     musicBtn.classList.add('visible');
     const greetingScene = document.getElementById('greetingScene');
     const greetingImg = document.getElementById('greetingImg');
+    const greetingVideo = document.getElementById('greetingVideo');
     const coverImg = document.querySelector('.cover-portrait-wrap img');
     if (greetingImg && coverImg && !greetingImg.src) greetingImg.src = coverImg.src;
+    if (greetingVideo) {
+      greetingVideo.addEventListener('error', () => greetingScene && greetingScene.classList.add('video-failed'), { once: true });
+      try { greetingVideo.currentTime = 0; } catch (e) {}
+      const playPromise = greetingVideo.play();
+      if (playPromise && playPromise.catch) playPromise.catch(() => {});
+    }
     if (greetingScene) {
       greetingScene.classList.remove('hide');
       greetingScene.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(() => greetingScene.classList.add('show'));
-      setTimeout(() => greetingScene.classList.add('hide'), 3350);
+      setTimeout(() => greetingScene.classList.add('hide'), 4750);
       setTimeout(() => {
         greetingScene.classList.remove('show', 'hide');
         greetingScene.setAttribute('aria-hidden', 'true');
-      }, 4200);
+        if (greetingVideo) greetingVideo.pause();
+      }, 5650);
     }
     /* 절이 끝난 뒤 모션 그래픽이 딱 열린다 */
     setTimeout(() => {
@@ -2281,12 +2316,12 @@
         void dawnBloom.offsetWidth;
         dawnBloom.classList.add('active');
       }
-    }, 3400);
+    }, 4800);
     /* 모션이 열린 뒤 편지가 딱 나온다 */
     setTimeout(() => {
       letterWrap.classList.add('opened');
       bottomActions.classList.add('visible');
-    }, 3950);
+    }, 5350);
   }
 
   openTrigger.addEventListener('click', (e) => {
