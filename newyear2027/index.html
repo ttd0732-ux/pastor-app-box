@@ -1258,7 +1258,7 @@
       <section class="greeting-scene" id="greetingScene" aria-label="한복 입은 남녀의 새해 인사" aria-hidden="true">
         <div class="greeting-card">
           <div class="greeting-img-wrap"><img id="greetingImg" alt="한복을 입은 남녀가 나란히 서서 공손히 인사하는 수채화"></div>
-          <p class="greeting-text">새해 복 많이 받으세요</p>
+          <p class="greeting-text">2027년 새해 복 많이 받으십시오</p>
           <p class="greeting-from">살아나는 교회 신현성목사 문설이 사모</p>
         </div>
       </section>
@@ -2257,15 +2257,8 @@
     if (isOpened) return;
     isOpened = true;
     startMusic();
-    burstSparkles(x ?? W / 2, y ?? H * 0.35, 32);
-    launchSunriseFountain();
-    if (dawnBloom) {
-      dawnBloom.classList.remove('active');
-      void dawnBloom.offsetWidth;
-      dawnBloom.classList.add('active');
-    }
+    /* 순서: 1) 한복 남녀가 절한다  2) 모션 그래픽이 열린다  3) 편지가 나온다 */
     cover.classList.add('opened');
-    frame.classList.add('opened');
     musicBtn.classList.add('visible');
     const greetingScene = document.getElementById('greetingScene');
     const greetingImg = document.getElementById('greetingImg');
@@ -2281,10 +2274,22 @@
         greetingScene.setAttribute('aria-hidden', 'true');
       }, 4200);
     }
+    /* 절이 끝난 뒤 모션 그래픽이 딱 열린다 */
+    setTimeout(() => {
+      frame.classList.add('opened');
+      burstSparkles(W / 2, H * 0.35, 40);
+      launchSunriseFountain();
+      if (dawnBloom) {
+        dawnBloom.classList.remove('active');
+        void dawnBloom.offsetWidth;
+        dawnBloom.classList.add('active');
+      }
+    }, 3400);
+    /* 모션이 열린 뒤 편지가 딱 나온다 */
     setTimeout(() => {
       letterWrap.classList.add('opened');
       bottomActions.classList.add('visible');
-    }, 3550);
+    }, 3950);
   }
 
   openTrigger.addEventListener('click', (e) => {
