@@ -404,6 +404,15 @@ var APPS = {
     who: '성도님들과 가족, 지인에게 성탄 카드를 보내고 싶은 모든 분이 쓰세요.',
     tips: ['공유 링크에는 사진 앞의 3장이 함께 갑니다.', '받는 분은 봉투의 왁스 실을 누르면 카드가 열립니다.', '카드 링크는 카카오톡이나 문자로 바로 보낼 수 있습니다.']
   },
+  newyear2027: {
+    icon: '🌅', title: '2027 새해 축복 카드', url: 'https://revive-newyear-2027.vercel.app/', access: 'free',
+    desc: '잔잔한 피아노 선율과 함께 열리는 2027 새해 축복 카드입니다. 보내는 사람 이름과 인사말을 바꾸어 카카오톡으로 보낼 수 있고, 카톡 미리보기 글씨에 보내는 사람 이름이 나옵니다. 비번 없이 무료로 누구나 쓸 수 있습니다.',
+    features: ['새벽 산과 해돋이 수채화 카드 · 피아노·스트링 선율', '보내는 사람 이름과 인사말 바꾸기 (기본·A·B·직접 쓰기)', '카톡 미리보기에 ○○님이 보낸 새해편지로 표시', '2027 축복 말씀 뽑기와 말씀 복사', '받는 분도 자기 이름으로 다시 보내기'],
+    steps: ['카드를 열어 축복 인사를 확인합니다.', '내 이름으로 보내기를 눌러 이름과 인사말을 적습니다.', '링크를 복사해 카카오톡으로 보냅니다.'],
+    shot: 'shot-newyear2027.svg', shotCaption: '2027 새해 축복 카드 소개 그림입니다. 해돋이 산 위로 새해 인사를 전합니다.',
+    who: '성도님들과 가족, 지인에게 새해 축복 인사를 보내고 싶은 모든 분이 쓰세요.',
+    tips: ['공유 링크를 카톡에 붙여넣으면 보내는 사람 이름이 미리보기에 나옵니다.', '받는 분은 카드 아래 내 이름으로 보내기로 자기 이름으로 다시 보낼 수 있습니다.']
+  },
   gyojeok: {
     icon: '📒', title: '교회관리수첩', url: 'https://pastor-app-box.vercel.app/gyojeok/', access: 'free',
     desc: '교회관리수첩 — 교적 · 헌금 · 심방 기록. 어느 교회든 쓰는 앱입니다. 성도를 등록하고 검색하며, 헌금을 기록하면 종류별·성도별 합산이 바로 나옵니다. 성도마다 심방기록도 적을 수 있습니다. 자료는 각 교회 기기 안에만 저장되어 다른 교회 자료와 섞이지 않습니다.',
@@ -437,7 +446,7 @@ var ACCENTS = {
   suyang: ['#86EFAC','#DCFCE7'], cheongbing: ['#FDBA74','#FFEDD5'],
   wallpaper: ['#FDA4AF','#FFE4E6'], daesimbang: ['#FDA4AF','#FFE4E6'],
   seal: ['#FCA5A5','#FEE2E2'], collage: ['#F0ABFC','#FAE8FF'],
-  advent: ['#FCD34D','#FEF3C7'], noel: ['#E9C173','#FEF3C7'], gyojeok: ['#5EEAD4','#CCFBF1']
+  advent: ['#FCD34D','#FEF3C7'], noel: ['#E9C173','#FEF3C7'], newyear2027: ['#F6C453','#FEF3C7'], gyojeok: ['#5EEAD4','#CCFBF1']
 };
 var acc = ACCENTS[slug] || ACCENTS.graceslide;
 document.documentElement.style.setProperty('--accent', acc[0]);

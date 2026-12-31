@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F2E7"/><stop offset="0.62" stop-color="#F3E3C2"/><stop offset="1" stop-color="#DCE5DD"/></linearGradient>
+<radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFE9B0"/><stop offset="1" stop-color="#FFE9B0" stop-opacity="0"/></radialGradient></defs>
+<rect width="720" height="300" fill="url(#bg)"/>
+<circle cx="560" cy="205" r="95" fill="url(#sun)"/>
+<circle cx="560" cy="205" r="30" fill="#F6C453"/>
+<path d="M0 225 L120 165 L235 215 L350 155 L470 220 L585 170 L720 225 L720 300 L0 300 Z" fill="#7E97A8" opacity="0.75"/>
+<path d="M0 258 L150 205 L300 252 L450 200 L600 255 L720 218 L720 300 L0 300 Z" fill="#355A47" opacity="0.88"/>
+<rect x="14" y="14" width="692" height="272" rx="18" fill="none" stroke="#B8883B" stroke-opacity="0.5" stroke-width="1.5"/>
+<text x="360" y="88" text-anchor="middle" font-family="'Pretendard','Inter',sans-serif" font-size="34" font-weight="700" letter-spacing="10" fill="#B8883B">2027</text>
+<text x="360" y="152" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="56" font-weight="800" fill="#1A2B3C">새해 축복 카드</text>
+<text x="360" y="198" text-anchor="middle" font-family="'Pretendard',sans-serif" font-size="25" font-weight="600" fill="#355A47">내 이름으로 보내는 새해편지</text>
+</svg>
