@@ -571,10 +571,11 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: calc(24px + var(--safe-top)) 22px calc(40px + var(--safe-bot));
     opacity: 0; pointer-events: none;
-    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.9s ease;
+    transform: scale(1.02); filter: blur(2px);
   }
-  .greeting-scene.show { opacity: 1; }
-  .greeting-scene.hide { opacity: 0; transition-duration: 0.8s; }
+  .greeting-scene.show { opacity: 1; transform: scale(1); filter: blur(0); }
+  .greeting-scene.hide { opacity: 0; transform: scale(0.98) translateY(-10px); filter: blur(3px); transition-duration: 0.85s; }
   .greeting-card {
     width: 100%; max-width: 372px; text-align: center;
     padding: 22px 20px 24px; border-radius: 26px;
@@ -632,9 +633,10 @@
     justify-content: flex-start;
     padding: calc(clamp(12px, 2.6vh, 28px) + var(--safe-top)) 16px calc(92px + var(--safe-bot));
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(26px) scale(0.97);
+    filter: blur(3px);
     pointer-events: none;
-    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), filter 1s ease;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -643,7 +645,8 @@
 
   .letter-wrap.opened {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+    filter: blur(0);
     pointer-events: auto;
   }
 
@@ -1296,12 +1299,6 @@
             <polyline points="3 3 3 8 8 8"/>
           </svg>
           <span>다시 보기</span>
-        </button>
-        <button class="pill-btn verse-btn" id="drawVerseBtn" type="button" aria-label="2027 축복 말씀 뽑기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9L12 3z"/>
-          </svg>
-          <span>축복 말씀</span>
         </button>
       </div>
     </div>
@@ -2365,7 +2362,7 @@
     showVerseToast._t = setTimeout(() => { verseToast.textContent = ''; }, 2400);
   }
 
-  drawVerseBtn.addEventListener('click', (e) => {
+  drawVerseBtn && drawVerseBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     verseToast.textContent = '';
     drawRandomVerse();
@@ -2373,7 +2370,7 @@
     verseModal.classList.add('open');
   });
 
-  redrawVerseBtn.addEventListener('click', () => {
+  redrawVerseBtn && drawVerseBtn.addEventListener('click', () => {
     drawRandomVerse();
     showVerseToast('새로운 2027 축복 말씀을 뽑았습니다.');
   });
