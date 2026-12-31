@@ -1239,6 +1239,31 @@
   .greeting-scene.show .greeting-text{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
   .greeting-from{order:3;margin:auto 0 0;font-size:15.5px;line-height:1.5;transform:translateY(10px);transition:opacity .9s ease 1.55s,transform .9s cubic-bezier(.22,1,.36,1) 1.55s}
   .greeting-scene.show .greeting-from{opacity:1;transform:translateY(0)}
+
+  /* ===== 글씨 겹침 방지: 하단 영역 분리 =====
+     맨 아래 문의·앱박스 줄(약 34px)과 그 위 이름/다시 보기 버튼이
+     서로 닿지 않도록 각자 자리를 나눈다. */
+  .app-footer{
+    bottom:calc(8px + var(--safe-bot));
+    flex-wrap:nowrap; gap:7px; padding:0 8px;
+    min-height:26px;
+  }
+  .app-footer .inquiry{font-size:10px;white-space:nowrap}
+  .app-footer .appbox-link{white-space:nowrap;flex:0 0 auto}
+  /* 인사 장면: 이름은 문의 줄보다 충분히 위에서 끝난다 */
+  .greeting-caption{padding-bottom:calc(88px + var(--safe-bot))}
+  .greeting-from{margin:auto 0 0}
+  /* 편지 화면: 다시 보기 버튼은 문의 줄 위로 올린다 */
+  .bottom-actions{bottom:calc(52px + var(--safe-bot))}
+  /* 편지 본문이 버튼·문의 줄 뒤로 들어가지 않게 아래 여백 확보 */
+  .letter-wrap{padding-bottom:calc(104px + var(--safe-bot))}
+  @media (max-width:380px){
+    .app-footer{gap:5px;padding:0 6px}
+    .app-footer .inquiry{font-size:9.3px}
+    .app-footer .appbox-link{font-size:9.8px;padding:3px 8px}
+    .greeting-caption{padding-bottom:calc(84px + var(--safe-bot))}
+    .bottom-actions{bottom:calc(50px + var(--safe-bot))}
+  }
 </style>
 </head>
 <body>
