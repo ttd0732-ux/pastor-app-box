@@ -1424,8 +1424,8 @@
       try { counted = sessionStorage.getItem('pastor-app-box-main-counted') === '1'; } catch (e) {}
       const mainMode = counted ? 'get' : 'hit';
       if (!counted) { try { sessionStorage.setItem('pastor-app-box-main-counted', '1'); } catch (e) {} }
-      // 기존에 표시되던 누적 239회를 기준값으로 두고, 그 위로 실제 조회가 쌓입니다.
-      const BASE_TOTAL = 239;
+      // 누적 조회수는 1350회부터 세어지게 기준값을 두었습니다(실제 카운터 3회 포함). 그 위로 실제 조회가 쌓입니다.
+      const BASE_TOTAL = 1347;
       const mainBase = 'pastor-app-box-main';
       Promise.all([
         fetchCount(mainMode, mainBase),
