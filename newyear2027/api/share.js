@@ -11,7 +11,7 @@ module.exports = (req, res) => {
     + '<meta property="og:type" content="website">'
     + '<meta property="og:title" content="' + esc(title) + '">'
     + '<meta property="og:description" content="' + esc(desc) + '">'
-    + '<meta property="og:image" content="https://revive-newyear-2027.vercel.app/api/og?v=2">'
+    + '<meta property="og:image" content="https://revive-newyear-2027.vercel.app/api/og?v=3">'
     + '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
     + '<meta name="twitter:card" content="summary_large_image">'
     + '<meta http-equiv="refresh" content="0;url=' + esc(target) + '">'
