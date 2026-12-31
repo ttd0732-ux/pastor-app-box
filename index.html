@@ -431,7 +431,7 @@
               <div class="hero-stat-div"></div>
               <div class="hero-stat"><b class="gold">6</b><span>무료</span></div>
               <div class="hero-stat-div"></div>
-              <div class="hero-stat"><b id="heroTotalViews" class="gold">239</b><span>조회</span></div>
+              <div class="hero-stat"><b id="heroTotalViews" class="gold">-</b><span>조회</span></div>
             </div>
           </div>
         </div>
@@ -567,7 +567,7 @@
 
       <div class="kpi-total reveal">
         <div class="kpi-label">누적 조회</div>
-        <div id="kpiTotal" class="kpi-num">239회</div>
+        <div id="kpiTotal" class="kpi-num">집계 중</div>
       </div>
 
       <div id="statsLock" class="stats-lock">
@@ -583,11 +583,11 @@
         <div class="kpi-row">
           <div class="kpi-card">
             <div class="kpi-label">오늘 조회</div>
-            <div id="kpiToday" class="kpi-num">1회</div>
+            <div id="kpiToday" class="kpi-num">집계 중</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">이번 주 조회</div>
-            <div id="kpiWeek" class="kpi-num">4회</div>
+            <div id="kpiWeek" class="kpi-num">집계 중</div>
           </div>
         </div>
 
@@ -755,22 +755,22 @@
     })();
 
     const INITIAL_APPS = [
-      { id: 'graceslide-pro', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=graceslide', name: 'GraceSlide Pro', category: '설교 준비', access: 'password', banner: '설교 슬라이드 메이커 · 성경구절 · 테마 25종', description: '성경 본문을 넣으면 설교 슬라이드가 만들어집니다. 글자 크기와 사진 크기를 자유롭게 조절해 강단 화면에 맞게 쓸 수 있습니다.', motif: 'slide', shot: 'shot-graceslide.svg', today: 0, week: 0, total: 19, inStatsTable: true },
-      { id: 'sermon-prompter', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=prompter', name: '설교프롬프터', category: '설교 준비', access: 'free', banner: '목회자 원고설교연습 도우미 · 마리아·다윗·바울 · 자동 스크롤', description: '설교 원고를 붙여넣으면 화면이 천천히 흘러가며 낭독까지 도와줍니다. 강단에서 원고를 들고 읽지 않아도 되는 프롬프터입니다.', motif: 'prompter', shot: 'shot-prompter.svg', today: 0, week: 0, total: 15, inStatsTable: true },
-      { id: 'sermon-shorts-studio', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=shorts', name: '설교 쇼츠 스튜디오', category: '설교 준비', access: 'password', banner: '유튜브 쇼츠 자동화 · 진짜 영상 자르기 · 무료', description: '설교 유튜브 링크를 넣으면 AI가 쇼츠 대목을 골라 진짜 설교 영상(장면+소리)을 잘라 세로 쇼츠를 만들고, 디자인과 배경음악을 쇼츠마다 따로 골라 MP4로 받는 데스크톱 프로그램입니다. 유튜브에는 직접 올립니다.', motif: 'shorts', shot: 'shot-shorts.svg', today: 0, week: 0, total: 7, inStatsTable: true },
-      { id: 'bible-3d-atlas', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=atlas', name: '성경지도 3D 아틀라스', category: '성경 공부', access: 'free', banner: '고대 지형 · 현대 지도 · 역사 사료 · 28개 성경 지명', description: '28개 성경 지명을 3D 지형과 현대 지도에서 찾아봅니다. 여정 경로와 말씀 본문, 역사 사료까지 함께 볼 수 있습니다.', motif: 'atlas', shot: 'shot-bible-atlas.svg', today: 0, week: 0, total: 1, inStatsTable: true },
-      { id: 'praise-conti', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=chanyang', name: '찬양콘티', category: '예배 · 찬양', access: 'password', banner: '악보 사진으로 만드는 콘티 · A4·A3 · 자동 배치 · PDF 저장', description: '악보 사진을 붙여넣으면 예배 순서에 맞게 자동으로 배치해 인쇄용 콘티를 만듭니다. A4·A3, 8곡·10곡 배치가 됩니다.', motif: 'conti', shot: 'shot-chanyang.svg', today: 0, week: 1, total: 16, inStatsTable: true },
-      { id: 'ad-video-maker', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=admaker', name: '광고영상메이커', category: '예배 · 찬양', access: 'password', banner: '주일 예배 광고 영상 · 성우 목소리 · 배경음악 · 배경', description: '광고 내용을 적으면 성우 같은 목소리로 읽어주는 광고 영상을 만듭니다. 목소리·배경음악·배경이 합쳐진 완성 영상을 다운로드받아 교회에서 바로 씁니다.', motif: 'video', shot: 'shot-admaker.svg', today: 0, week: 0, total: 0, inStatsTable: false },
-      { id: 'retreat-list', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=suyang', name: '전국 수련회 장소 리스트', category: '교회 · 사역', access: 'free', banner: '교회 수련회 장소 찾기 · 276곳 · 전화 · 지도', description: '전국 276곳의 수련회 장소를 지역별로 찾아보고, 지도와 전화번호를 바로 확인할 수 있습니다. 방문 전에는 꼭 전화로 먼저 확인하세요.', motif: 'map', shot: 'shot-suyang.svg', today: 0, week: 0, total: 5, inStatsTable: true },
-      { id: 'honam-call-helper', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=cheongbing', name: '호남 청빙 도우미', category: '교회 · 사역', access: 'free', banner: '호남신학대 청빙 한눈에 · 매일 아침 자동 업데이트', description: '호남신학대 관련 청빙 소식을 매일 정리해 보여줍니다. 새로운 소식이 올라오면 자동으로 갱신됩니다.', motif: 'feed', shot: 'shot-cheongbing.svg', today: 0, week: 0, total: 9, inStatsTable: true },
-      { id: 'advent-devotion', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=advent', name: '대림절 묵상', category: '교회 · 사역', access: 'password', banner: '11월 29일~12월 25일 27일 · 매일 성경 속 한 사람 · 출석·느낀점', description: '대림절 27일 동안 매일 성경 속 한 사람을 만나 묵상하는 앱입니다. 소망·평안·기쁨·사랑 네 막으로 이어지고, 어른용·어린이용 전환, 출석과 느낀점 나눔이 됩니다.', motif: 'advent', shot: 'shot-advent.svg', today: 0, week: 0, total: 0, inStatsTable: true },
-      { id: 'noel-studio', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=noel', name: 'NOEL STUDIO 크리스마스 카드', category: '교회 · 사역', access: 'free', banner: '1분 만에 만드는 성탄 카드 · 3D 트리 · 사진 · 캐롤', description: '누구나 1분 만에 프리미엄 크리스마스 카드를 만드는 앱입니다. 3D 트리에 추억 사진을 걸고 캐롤과 축복 메시지를 담아 카카오톡으로 보낼 수 있습니다. 비번 없이 무료입니다.', motif: 'noel', shot: 'shot-noel.svg', today: 0, week: 0, total: 0, inStatsTable: true },
-      { id: 'newyear-2027', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=newyear2027', name: '2027 새해 축복 카드', category: '교회 · 사역', access: 'password', banner: '살아나는 교회 신현성목사 문설이사모 · 피아노 선율', description: '잔잔한 피아노 선율과 함께 열리는 2027 새해 축복 카드입니다. 살아나는 교회 신현성목사 문설이사모가 전하는 새해편지로, 카톡 미리보기에 2027년 새해카드 글씨가 나옵니다. 앱박스에서 열 때는 비번이 필요합니다.', motif: 'newyear', shot: 'shot-newyear2027.svg', today: 0, week: 0, total: 0, inStatsTable: true },
-      { id: 'monthly-wallpaper', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=wallpaper', name: '목회 월별 배경화면 제작소', category: '교회 · 사역', access: 'password', banner: '2027년 12개월 · 달력 배경화면 · PNG 내려받기', description: '2027년 1~12월 교회 절기·계절에 맞춘 배경화면을 만드는 앱입니다. 핸드폰용·노트북·컴퓨터용·설교용 3종류를 골라 교회 이름과 목회 메시지를 적고 PNG로 내려받아 배경화면으로 씁니다.', motif: 'calendar', shot: 'shot-wallpaper.svg', today: 0, week: 0, total: 8, inStatsTable: true },
-      { id: 'great-visitation', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=daesimbang', name: '대심방', category: '심방', access: 'password', banner: '심방 가실 때, 상황별 말씀·기도 · 12개 카테고리 · 60개 상황', description: '목사님이 심방 가실 때, 상황별·구절별로 말씀과 기도를 바로 찾는 앱입니다. 12개 카테고리·60개 상황, 구절별 11단계 심방 순서와 녹음·변환, 전체 다운로드가 됩니다.', motif: 'visitation', shot: 'shot-daesimbang.svg', today: 0, week: 0, total: 14, inStatsTable: true },
-      { id: 'stamp-maker', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=seal', name: '도장 메이커', category: '교회행정', access: 'free', banner: '이름만 적으면 바로 만드는 도장 · PNG · JPG 무료', description: '이름만 적으면 개인·교회 도장 샘플이 바로 나옵니다. 로그인·비번 없이 누구나 무료로 쓰고, PNG·JPG로 내려받아 문서에 찍을 수 있습니다.', motif: 'stamp', shot: 'shot-seal-wide.svg', today: 0, week: 0, total: 13, inStatsTable: true },
-      { id: 'chueok-hanjang', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=collage', name: '추억 한 장', category: '교회행정', access: 'free', banner: '사진 최대 500장 · 구도 30가지 · 한 장으로 모아 저장', description: '교회 행사 사진을 최대 500장까지 골라 십자가·하트 모양, 격자, 포스터 등 30가지 구도로 한 장에 모아 저장합니다. 제목·교회 이름·말씀 구절을 넣을 수 있고, 사진은 기기 안에서만 처리됩니다.', motif: 'collage', shot: 'shot-collage.svg', today: 0, week: 0, total: 0, inStatsTable: true },
-      { id: 'gyojeok-heongeum', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=gyojeok', name: '교회관리수첩', category: '교회행정', access: 'free', banner: '교적 · 헌금 · 심방 기록', description: '교회관리수첩 — 교적 · 헌금 · 심방 기록. 어느 교회든 쓰는 앱입니다. 성도 등록·검색, 헌금 기록과 종류별·성도별 합산, 심방기록, 연말 헌금 확인서 인쇄가 됩니다. 자료는 각 교회 기기에만 저장되어 서로 섞이지 않습니다.', motif: 'ledger', shot: 'shot-gyojeok.svg', today: 0, week: 0, total: 0, inStatsTable: true }
+      { id: 'graceslide-pro', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=graceslide', name: 'GraceSlide Pro', category: '설교 준비', access: 'password', banner: '설교 슬라이드 메이커 · 성경구절 · 테마 25종', description: '성경 본문을 넣으면 설교 슬라이드가 만들어집니다. 글자 크기와 사진 크기를 자유롭게 조절해 강단 화면에 맞게 쓸 수 있습니다.', motif: 'slide', shot: 'shot-graceslide.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'sermon-prompter', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=prompter', name: '설교프롬프터', category: '설교 준비', access: 'free', banner: '목회자 원고설교연습 도우미 · 마리아·다윗·바울 · 자동 스크롤', description: '설교 원고를 붙여넣으면 화면이 천천히 흘러가며 낭독까지 도와줍니다. 강단에서 원고를 들고 읽지 않아도 되는 프롬프터입니다.', motif: 'prompter', shot: 'shot-prompter.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'sermon-shorts-studio', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=shorts', name: '설교 쇼츠 스튜디오', category: '설교 준비', access: 'password', banner: '유튜브 쇼츠 자동화 · 진짜 영상 자르기 · 무료', description: '설교 유튜브 링크를 넣으면 AI가 쇼츠 대목을 골라 진짜 설교 영상(장면+소리)을 잘라 세로 쇼츠를 만들고, 디자인과 배경음악을 쇼츠마다 따로 골라 MP4로 받는 데스크톱 프로그램입니다. 유튜브에는 직접 올립니다.', motif: 'shorts', shot: 'shot-shorts.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'bible-3d-atlas', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=atlas', name: '성경지도 3D 아틀라스', category: '성경 공부', access: 'free', banner: '고대 지형 · 현대 지도 · 역사 사료 · 28개 성경 지명', description: '28개 성경 지명을 3D 지형과 현대 지도에서 찾아봅니다. 여정 경로와 말씀 본문, 역사 사료까지 함께 볼 수 있습니다.', motif: 'atlas', shot: 'shot-bible-atlas.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'praise-conti', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=chanyang', name: '찬양콘티', category: '예배 · 찬양', access: 'password', banner: '악보 사진으로 만드는 콘티 · A4·A3 · 자동 배치 · PDF 저장', description: '악보 사진을 붙여넣으면 예배 순서에 맞게 자동으로 배치해 인쇄용 콘티를 만듭니다. A4·A3, 8곡·10곡 배치가 됩니다.', motif: 'conti', shot: 'shot-chanyang.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'ad-video-maker', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=admaker', name: '광고영상메이커', category: '예배 · 찬양', access: 'password', banner: '주일 예배 광고 영상 · 성우 목소리 · 배경음악 · 배경', description: '광고 내용을 적으면 성우 같은 목소리로 읽어주는 광고 영상을 만듭니다. 목소리·배경음악·배경이 합쳐진 완성 영상을 다운로드받아 교회에서 바로 씁니다.', motif: 'video', shot: 'shot-admaker.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'retreat-list', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=suyang', name: '전국 수련회 장소 리스트', category: '교회 · 사역', access: 'free', banner: '교회 수련회 장소 찾기 · 276곳 · 전화 · 지도', description: '전국 276곳의 수련회 장소를 지역별로 찾아보고, 지도와 전화번호를 바로 확인할 수 있습니다. 방문 전에는 꼭 전화로 먼저 확인하세요.', motif: 'map', shot: 'shot-suyang.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'honam-call-helper', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=cheongbing', name: '호남 청빙 도우미', category: '교회 · 사역', access: 'free', banner: '호남신학대 청빙 한눈에 · 매일 아침 자동 업데이트', description: '호남신학대 관련 청빙 소식을 매일 정리해 보여줍니다. 새로운 소식이 올라오면 자동으로 갱신됩니다.', motif: 'feed', shot: 'shot-cheongbing.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'advent-devotion', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=advent', name: '대림절 묵상', category: '교회 · 사역', access: 'password', banner: '11월 29일~12월 25일 27일 · 매일 성경 속 한 사람 · 출석·느낀점', description: '대림절 27일 동안 매일 성경 속 한 사람을 만나 묵상하는 앱입니다. 소망·평안·기쁨·사랑 네 막으로 이어지고, 어른용·어린이용 전환, 출석과 느낀점 나눔이 됩니다.', motif: 'advent', shot: 'shot-advent.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'noel-studio', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=noel', name: 'NOEL STUDIO 크리스마스 카드', category: '교회 · 사역', access: 'free', banner: '1분 만에 만드는 성탄 카드 · 3D 트리 · 사진 · 캐롤', description: '누구나 1분 만에 프리미엄 크리스마스 카드를 만드는 앱입니다. 3D 트리에 추억 사진을 걸고 캐롤과 축복 메시지를 담아 카카오톡으로 보낼 수 있습니다. 비번 없이 무료입니다.', motif: 'noel', shot: 'shot-noel.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'newyear-2027', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=newyear2027', name: '2027 새해 축복 카드', category: '교회 · 사역', access: 'password', banner: '살아나는 교회 신현성목사 문설이사모 · 피아노 선율', description: '잔잔한 피아노 선율과 함께 열리는 2027 새해 축복 카드입니다. 살아나는 교회 신현성목사 문설이사모가 전하는 새해편지로, 카톡 미리보기에 2027년 새해카드 글씨가 나옵니다. 앱박스에서 열 때는 비번이 필요합니다.', motif: 'newyear', shot: 'shot-newyear2027.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'monthly-wallpaper', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=wallpaper', name: '목회 월별 배경화면 제작소', category: '교회 · 사역', access: 'password', banner: '2027년 12개월 · 달력 배경화면 · PNG 내려받기', description: '2027년 1~12월 교회 절기·계절에 맞춘 배경화면을 만드는 앱입니다. 핸드폰용·노트북·컴퓨터용·설교용 3종류를 골라 교회 이름과 목회 메시지를 적고 PNG로 내려받아 배경화면으로 씁니다.', motif: 'calendar', shot: 'shot-wallpaper.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'great-visitation', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=daesimbang', name: '대심방', category: '심방', access: 'password', banner: '심방 가실 때, 상황별 말씀·기도 · 12개 카테고리 · 60개 상황', description: '목사님이 심방 가실 때, 상황별·구절별로 말씀과 기도를 바로 찾는 앱입니다. 12개 카테고리·60개 상황, 구절별 11단계 심방 순서와 녹음·변환, 전체 다운로드가 됩니다.', motif: 'visitation', shot: 'shot-daesimbang.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'stamp-maker', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=seal', name: '도장 메이커', category: '교회행정', access: 'free', banner: '이름만 적으면 바로 만드는 도장 · PNG · JPG 무료', description: '이름만 적으면 개인·교회 도장 샘플이 바로 나옵니다. 로그인·비번 없이 누구나 무료로 쓰고, PNG·JPG로 내려받아 문서에 찍을 수 있습니다.', motif: 'stamp', shot: 'shot-seal-wide.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'chueok-hanjang', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=collage', name: '추억 한 장', category: '교회행정', access: 'free', banner: '사진 최대 500장 · 구도 30가지 · 한 장으로 모아 저장', description: '교회 행사 사진을 최대 500장까지 골라 십자가·하트 모양, 격자, 포스터 등 30가지 구도로 한 장에 모아 저장합니다. 제목·교회 이름·말씀 구절을 넣을 수 있고, 사진은 기기 안에서만 처리됩니다.', motif: 'collage', shot: 'shot-collage.svg', today: null, week: null, total: null, inStatsTable: true },
+      { id: 'gyojeok-heongeum', detailUrl: 'https://pastor-app-box.vercel.app/detail.html?app=gyojeok', name: '교회관리수첩', category: '교회행정', access: 'free', banner: '교적 · 헌금 · 심방 기록', description: '교회관리수첩 — 교적 · 헌금 · 심방 기록. 어느 교회든 쓰는 앱입니다. 성도 등록·검색, 헌금 기록과 종류별·성도별 합산, 심방기록, 연말 헌금 확인서 인쇄가 됩니다. 자료는 각 교회 기기에만 저장되어 서로 섞이지 않습니다.', motif: 'ledger', shot: 'shot-gyojeok.svg', today: null, week: null, total: null, inStatsTable: true }
     ];
 
     function getMotifVisual(motif) {
@@ -834,7 +834,7 @@
       searchQuery: '',
       favorites: [],
       viewedInSession: new Set(),
-      boxViews: { today: 1, week: 4, total: 239 },
+      boxViews: { today: null, week: null, total: null },
       sortDesc: true,
       currentModalAppId: null,
       statsChart: null
@@ -986,7 +986,7 @@
             <div class="card-foot">
               <button type="button" data-open-id="${app.id}" class="open-app-btn">
                 <i data-lucide="info"></i>
-                <span>${app.inStatsTable ? `조회 ${app.total}회` : '안내'}</span>
+                <span>${app.total === null || app.total === undefined ? '조회 집계 중' : `조회 ${app.total}회`}</span>
               </button>
               <a href="${app.detailUrl}" class="go-btn">
                 <span>${app.access === 'free' ? '바로 사용하기' : '앱 열기'}</span>
@@ -1011,11 +1011,7 @@
       const app = state.apps.find(a => a.id === id);
       if (!app) return;
       state.currentModalAppId = id;
-      if (!state.viewedInSession.has(id)) {
-        state.viewedInSession.add(id);
-        app.today += 1; app.week += 1; app.total += 1; app.inStatsTable = true;
-        renderApps(); renderStats();
-      }
+      state.viewedInSession.add(id);
       const acc = APP_ACCENTS[app.id] || { accent: '#67E8F9', tint: '#E0F2FE' };
       const mh = document.getElementById('modalVisualHeader');
       mh.style.background = 'linear-gradient(135deg,' + acc.tint + ',#FFFDF8)';
@@ -1032,7 +1028,7 @@
       document.getElementById('modalBanner').textContent = app.banner;
       document.getElementById('modalDesc').textContent = app.description;
       document.getElementById('modalPasswordNotice').classList.toggle('hidden', app.access !== 'password');
-      document.getElementById('modalViews').textContent = `${app.total}회`;
+      document.getElementById('modalViews').textContent = app.total === null || app.total === undefined ? '집계 중' : `${app.total}회`;
       document.getElementById('modalContactBtn').setAttribute('href', app.detailUrl);
       document.getElementById('modalFavBtn').textContent = state.favorites.includes(id) ? '저장됨 ★' : '즐겨찾기';
       document.getElementById('appModal').classList.remove('hidden');
@@ -1051,10 +1047,11 @@
     function renderStats() {
       const tableApps = state.apps.filter(a => a.inStatsTable);
       const sorted = [...tableApps].sort((a, b) => state.sortDesc ? b.total - a.total : a.total - b.total);
-      document.getElementById('kpiToday').textContent = `${state.boxViews.today}회`;
-      document.getElementById('kpiWeek').textContent = `${state.boxViews.week}회`;
-      document.getElementById('kpiTotal').textContent = `${state.boxViews.total}회`;
-      document.getElementById('heroTotalViews').textContent = state.boxViews.total;
+      const fmtViews = v => v === null || v === undefined ? '집계 중' : `${Number(v).toLocaleString('ko-KR')}회`;
+      document.getElementById('kpiToday').textContent = fmtViews(state.boxViews.today);
+      document.getElementById('kpiWeek').textContent = fmtViews(state.boxViews.week);
+      document.getElementById('kpiTotal').textContent = fmtViews(state.boxViews.total);
+      document.getElementById('heroTotalViews').textContent = state.boxViews.total === null || state.boxViews.total === undefined ? '-' : Number(state.boxViews.total).toLocaleString('ko-KR');
       document.getElementById('sortLabel').textContent = state.sortDesc ? '누적 높은 순' : '누적 낮은 순';
 
       const tbody = document.getElementById('statsTableBody');
@@ -1063,7 +1060,7 @@
           <td class="app-name">${app.name}</td>
           <td class="num">${app.today > 0 ? app.today : '-'}</td>
           <td class="num">${app.week > 0 ? app.week : '-'}</td>
-          <td class="total">${app.total}</td>
+          <td class="total">${app.total === null || app.total === undefined ? '-' : app.total}</td>
         </tr>
       `).join('');
       tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => openAppModal(tr.dataset.rowId)));
@@ -1079,7 +1076,7 @@
         data: {
           labels: chartApps.map(a => a.name),
           datasets: [{
-            data: chartApps.map(a => a.total),
+            data: chartApps.map(a => a.total || 0),
             backgroundColor: chartApps.map((_, i) => i === 0 ? '#22D3EE' : '#A855F7'),
             borderRadius: 6,
             barThickness: 14
@@ -1393,7 +1390,63 @@
       else animate();
     })();
 
-    loadSavedState(); initEvents(); renderCategoryTabs(); renderApps(); renderStats(); lucide.createIcons();
+
+    // ---- 실제 조회 통계 (상세 페이지와 같은 무료 카운터) ----
+    function seoulDateStr() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const o = {}; parts.forEach(part => { o[part.type] = part.value; });
+        return o.year + '-' + o.month + '-' + o.day;
+      } catch (e) {
+        const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      }
+    }
+    function mondayStr(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const day = d.getDay();
+      d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+    function fetchCount(mode, key) {
+      return fetch('https://countapi.mileshilliard.com/api/v1/' + mode + '/' + encodeURIComponent(key))
+        .then(r => { if (r.status === 404) return 0; if (!r.ok) throw new Error('bad'); return r.json().then(j => j.value); })
+        .catch(() => null);
+    }
+    function appSlug(app) {
+      const m = /[?&]app=([^&]+)/.exec(app.detailUrl || '');
+      return m ? decodeURIComponent(m[1]) : app.id;
+    }
+    function loadRealStats() {
+      const today = seoulDateStr();
+      const monday = mondayStr(today);
+      // 앱박스 자체 조회: 같은 세션에서 새로고침은 중복 집계하지 않습니다.
+      let counted = false;
+      try { counted = sessionStorage.getItem('pastor-app-box-main-counted') === '1'; } catch (e) {}
+      const mainMode = counted ? 'get' : 'hit';
+      if (!counted) { try { sessionStorage.setItem('pastor-app-box-main-counted', '1'); } catch (e) {} }
+      // 기존에 표시되던 누적 239회를 기준값으로 두고, 그 위로 실제 조회가 쌓입니다.
+      const BASE_TOTAL = 239;
+      const mainBase = 'pastor-app-box-main';
+      Promise.all([
+        fetchCount(mainMode, mainBase),
+        fetchCount(mainMode, mainBase + '-day-' + today),
+        fetchCount(mainMode, mainBase + '-week-' + monday)
+      ]).then(vals => {
+        if (vals[0] !== null) state.boxViews.total = BASE_TOTAL + vals[0];
+        if (vals[1] !== null) state.boxViews.today = vals[1];
+        if (vals[2] !== null) state.boxViews.week = vals[2];
+        renderStats();
+      });
+      // 앱별 조회: 상세 페이지가 쌓아 온 카운터를 그대로 불러옵니다.
+      state.apps.forEach(app => {
+        const base = 'pastor-app-box-detail-' + appSlug(app);
+        fetchCount('get', base).then(v => { if (v !== null) { app.total = v; renderApps(); renderStats(); } });
+        fetchCount('get', base + '-day-' + today).then(v => { if (v !== null) { app.today = v; renderStats(); } });
+        fetchCount('get', base + '-week-' + monday).then(v => { if (v !== null) { app.week = v; renderStats(); } });
+      });
+    }
+
+    loadSavedState(); initEvents(); renderCategoryTabs(); renderApps(); renderStats(); lucide.createIcons(); loadRealStats();
   </script>
 </body>
 </html>
