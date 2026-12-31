@@ -508,6 +508,61 @@
     letter-spacing: 0.01em;
   }
 
+
+  /* ==================== STAGE 1.5: HANBOK GREETING ==================== */
+  .greeting-scene {
+    position: absolute; inset: 0; z-index: 14;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(24px + var(--safe-top)) 22px calc(40px + var(--safe-bot));
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .greeting-scene.show { opacity: 1; }
+  .greeting-scene.hide { opacity: 0; transition-duration: 0.8s; }
+  .greeting-card {
+    width: 100%; max-width: 372px; text-align: center;
+    padding: 22px 20px 24px; border-radius: 26px;
+    background: var(--ivory-strong);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(184, 136, 59, 0.34);
+    box-shadow: 0 24px 54px rgba(26, 43, 60, 0.16), inset 0 0 0 5px rgba(255,255,255,0.55), inset 0 0 0 6px rgba(184,136,59,0.16);
+    transform: translateY(18px) scale(0.97);
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .greeting-scene.show .greeting-card { transform: translateY(0) scale(1); }
+  .greeting-img-wrap {
+    border-radius: 20px; overflow: hidden;
+    border: 1.5px solid rgba(184, 136, 59, 0.36);
+    box-shadow: 0 12px 28px rgba(26, 43, 60, 0.13);
+    background: #f7f1e3;
+  }
+  .greeting-img-wrap img {
+    width: 100%; display: block; user-select: none; pointer-events: none;
+    transform-origin: 50% 88%;
+  }
+  .greeting-scene.show .greeting-img-wrap img { animation: hanbokBow 2.3s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+  @keyframes hanbokBow {
+    0% { transform: translateY(6px) scale(1.015); }
+    38% { transform: translateY(10px) scale(1.03); }
+    62% { transform: translateY(10px) scale(1.03); }
+    100% { transform: translateY(0) scale(1.01); }
+  }
+  .greeting-text {
+    margin-top: 18px; font-size: clamp(21px, 5.6vw, 25px); font-weight: 700;
+    line-height: 1.45; color: var(--ink); word-break: keep-all;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.8s ease 0.55s, transform 0.8s ease 0.55s;
+  }
+  .greeting-scene.show .greeting-text { opacity: 1; transform: translateY(0); }
+  .greeting-from {
+    margin-top: 8px; font-size: 14.5px; font-weight: 700; color: var(--olive);
+    word-break: keep-all; opacity: 0; transition: opacity 0.8s ease 0.85s;
+  }
+  .greeting-scene.show .greeting-from { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .greeting-scene.show .greeting-img-wrap img { animation: none; }
+  }
+
   /* ==================== STAGE 2: OPENED LETTER ==================== */
   .letter-wrap {
     position: absolute;
@@ -1059,6 +1114,16 @@
           <p class="cover-from" id="coverFrom">살아나는 교회 신현성목사 문설이 사모</p>
           <div class="open-btn" id="openBtn">축복 카드 열어보기</div>
           <p class="sound-hint">따뜻한 피아노·스트링 선율과 함께 열립니다</p>
+        </div>
+      </section>
+
+      
+      <!-- STAGE 1.5: Hanbok greeting -->
+      <section class="greeting-scene" id="greetingScene" aria-label="한복 입은 남녀의 새해 인사" aria-hidden="true">
+        <div class="greeting-card">
+          <div class="greeting-img-wrap"><img id="greetingImg" alt="한복을 입은 남녀가 나란히 서서 공손히 인사하는 수채화"></div>
+          <p class="greeting-text">새해 복 많이 받으세요</p>
+          <p class="greeting-from">살아나는 교회 신현성목사 문설이 사모</p>
         </div>
       </section>
 
@@ -2063,10 +2128,24 @@
     cover.classList.add('opened');
     frame.classList.add('opened');
     musicBtn.classList.add('visible');
+    const greetingScene = document.getElementById('greetingScene');
+    const greetingImg = document.getElementById('greetingImg');
+    const coverImg = document.querySelector('.cover-portrait-wrap img');
+    if (greetingImg && coverImg && !greetingImg.src) greetingImg.src = coverImg.src;
+    if (greetingScene) {
+      greetingScene.classList.remove('hide');
+      greetingScene.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => greetingScene.classList.add('show'));
+      setTimeout(() => greetingScene.classList.add('hide'), 2350);
+      setTimeout(() => {
+        greetingScene.classList.remove('show', 'hide');
+        greetingScene.setAttribute('aria-hidden', 'true');
+      }, 3250);
+    }
     setTimeout(() => {
       letterWrap.classList.add('opened');
       bottomActions.classList.add('visible');
-    }, 420);
+    }, 2550);
   }
 
   openTrigger.addEventListener('click', (e) => {
