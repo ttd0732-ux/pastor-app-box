@@ -510,6 +510,38 @@
   }
 
 
+
+  /* 한 화면에 글귀와 그림이 한눈에 보이게 (스크롤 없음) */
+  .letter-wrap {
+    overflow: hidden;
+    padding-top: calc(clamp(8px, 1.6dvh, 20px) + var(--safe-top));
+    padding-bottom: calc(78px + var(--safe-bot));
+    justify-content: center;
+  }
+  .letter-card {
+    max-height: calc(100dvh - 96px - var(--safe-top) - var(--safe-bot));
+    padding: clamp(10px, 1.8dvh, 14px) 18px clamp(9px, 1.5dvh, 13px);
+  }
+  .letter-portrait-wrap {
+    width: auto;
+    height: min(148px, 19dvh);
+    aspect-ratio: 4 / 3;
+    margin-bottom: clamp(6px, 1.2dvh, 10px);
+  }
+  .verse-badge { margin-bottom: clamp(5px, 1dvh, 9px); }
+  .poem {
+    font-size: min(13.4px, 1.92dvh);
+    line-height: 1.52;
+  }
+  .poem .gap { height: 0.34em; }
+  .divider { margin: clamp(6px, 1.2dvh, 10px) auto clamp(5px, 1dvh, 8px); }
+  .sig-name { font-size: min(14px, 2dvh); }
+  @media (max-height: 640px) {
+    .letter-portrait-wrap { height: 17dvh; }
+    .poem { font-size: min(12.4px, 1.86dvh); line-height: 1.46; }
+    .verse-badge { font-size: 10.5px; padding: 4px 10px; }
+  }
+
   /* ==================== STAGE 1.5: HANBOK GREETING ==================== */
   .greeting-scene {
     position: absolute; inset: 0; z-index: 14;
