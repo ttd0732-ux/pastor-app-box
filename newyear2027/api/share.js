@@ -3,8 +3,8 @@
 const SENDER = '살아나는 교회 신현성목사 문설이 사모';
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 module.exports = (req, res) => {
-  const title = '2027년 새해카드 · 살아나는 교회 신현성목사 문설이사모';
-  const desc = SENDER + '님이 보낸 새해편지 · 보라 내가 새 일을 행하리니 (이사야 43:19)';
+  const title = '2027년 새해 인사';
+  const desc = SENDER;
   const target = '/';
   const html = '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">'
     + '<title>' + esc(title) + '</title>'
