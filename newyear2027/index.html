@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f4efe4">
 <title>2027 새해 축복 카드 · 살아나는 교회</title>
-<meta name="description" content="살아나는 교회 신현성 목사, 문설이 사모가 전하는 2027 새해 축복 인사 카드입니다.">
+<meta name="description" content="살아나는 교회 신현성목사 문설이 사모가 전하는 2027 새해 축복 인사 카드입니다.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="2027 새해 축복 카드 · 살아나는 교회">
+<meta property="og:title" content="살아나는 교회 신현성목사 문설이 사모님이 보낸 새해편지">
 <meta property="og:description" content="잔잔한 피아노 선율과 함께 열리는 2027 새해 축복 인사">
 <meta property="og:url" content="https://revive-newyear-2027.vercel.app/">
 <meta property="og:image" content="https://revive-newyear-2027.vercel.app/api/og">
@@ -420,9 +420,9 @@
 
   .letter-portrait-wrap {
     position: relative;
-    width: 136px;
-    height: 92px;
-    margin: 0 auto 9px;
+    width: 132px;
+    height: 78px;
+    margin: 0 auto 8px;
     border-radius: 18px;
     overflow: hidden;
     border: 1.5px solid rgba(184, 136, 59, 0.36);
@@ -517,7 +517,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding: calc(clamp(20px, 4.2vh, 44px) + var(--safe-top)) 18px calc(86px + var(--safe-bot));
+    padding: calc(clamp(12px, 2.6vh, 28px) + var(--safe-top)) 16px calc(92px + var(--safe-bot));
     opacity: 0;
     transform: translateY(20px);
     pointer-events: none;
@@ -538,10 +538,10 @@
     position: relative;
     width: 100%;
     max-width: 372px;
-    max-height: 60%;
-    overflow-y: auto;
-    scrollbar-width: none;
-    padding: 15px 18px 14px;
+    max-height: none;
+    overflow: visible;
+    flex: 0 0 auto;
+    padding: 14px 18px 13px;
     border-radius: 20px;
     background: rgba(252, 249, 242, 0.85);
     backdrop-filter: blur(11px);
@@ -1016,11 +1016,11 @@
     .cover-portrait-wrap { width: 128px; height: 96px; margin-bottom: 10px; }
     .letter-wrap { padding-top: calc(16px + var(--safe-top)); }
     .letter-card { padding: 15px 16px 14px; }
-    .letter-portrait-wrap { width: 138px; height: 96px; margin-bottom: 9px; }
+    .letter-portrait-wrap { width: 128px; height: 74px; margin-bottom: 7px; }
     .poem { font-size: 13.2px; line-height: 1.66; }
     .verse-badge { margin-bottom: 8px; }
   }
-  .app-footer{position:absolute;left:0;right:0;bottom:calc(6px + var(--safe-bot));z-index:21;text-align:center;font-family:"Noto Sans KR",sans-serif;font-size:10.5px;color:rgba(60,79,94,.85);pointer-events:none}
+  .app-footer{pointer-events:auto;position:absolute;left:0;right:0;bottom:calc(6px + var(--safe-bot));z-index:21;text-align:center;font-family:"Noto Sans KR",sans-serif;font-size:10.5px;color:rgba(60,79,94,.85)} .app-footer a{color:inherit;pointer-events:auto}
   .app-footer a{color:inherit;text-decoration:none;pointer-events:auto}
 </style>
 </head>
@@ -1056,7 +1056,7 @@
           </div>
           <div class="cover-year">2027</div>
           <h1 class="cover-title">새해 축복의 인사가<br>도착했습니다</h1>
-          <p class="cover-from" id="coverFrom">살아나는 교회 신현성 목사, 문설이 사모</p>
+          <p class="cover-from" id="coverFrom">살아나는 교회 신현성목사 문설이 사모</p>
           <div class="open-btn" id="openBtn">축복 카드 열어보기</div>
           <p class="sound-hint">따뜻한 피아노·스트링 선율과 함께 열립니다</p>
         </div>
@@ -1081,7 +1081,7 @@
           <div class="divider" aria-hidden="true"></div>
 
           <footer class="signature">
-            <div class="sig-name" id="sigName">살아나는 교회 신현성 목사, 문설이 사모</div>
+            <div class="sig-name" id="sigName">살아나는 교회 신현성목사 문설이 사모</div>
             <div class="sig-year">2027</div>
           </footer>
         </article>
@@ -1101,13 +1101,6 @@
             <path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9L12 3z"/>
           </svg>
           <span>축복 말씀</span>
-        </button>
-        <button class="pill-btn primary" id="customizeBtn" type="button" aria-label="내 이름으로 새해 카드 보내기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9"/>
-            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
-          </svg>
-          <span>내 이름으로 보내기</span>
         </button>
       </div>
     </div>
@@ -1133,43 +1126,6 @@
         <p class="toast" id="verseToast" role="status" aria-live="polite"></p>
       </div>
     </div>
-
-    <!-- Customize & Share Modal -->
-    <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
-      <div class="modal">
-        <h3 id="shareModalTitle">내 이름으로 새해 카드 보내기</h3>
-        <p class="modal-desc">보내는 분 이름과 인사말을 바꾸어 바로 적용하거나 공유 링크를 만들 수 있습니다.</p>
-
-        <label class="field-label" for="senderInput">보내는 사람</label>
-        <input class="name-input" id="senderInput" type="text" maxlength="34" placeholder="예: 살아나는 교회 신현성 목사, 문설이 사모" autocomplete="off">
-
-        <span class="field-label" id="msgLabel" style="margin-top:12px;">전할 문구</span>
-        <div class="msg-options" role="radiogroup" aria-labelledby="msgLabel">
-          <label class="msg-chip"><input type="radio" name="msgChoice" value="default" checked><span>기본 목회 인사</span></label>
-          <label class="msg-chip"><input type="radio" name="msgChoice" value="a"><span>A. 은혜와 축복</span></label>
-          <label class="msg-chip"><input type="radio" name="msgChoice" value="b"><span>B. 감사와 안부</span></label>
-          <label class="msg-chip"><input type="radio" name="msgChoice" value="custom"><span>직접 쓰기</span></label>
-        </div>
-
-        <div class="custom-wrap" id="customWrap">
-          <label class="field-label" for="customText" style="margin-bottom:5px;">문구 미리보기 · 직접 수정 (배경 보호: 최대 180자 · 8줄)</label>
-          <textarea class="custom-text" id="customText" maxlength="180" rows="5" placeholder="전할 새해 인사를 직접 적어 주세요. (최대 180자 · 8줄)"></textarea>
-          <div class="char-count" id="charCount">0 / 180자 · 1 / 8줄</div>
-        </div>
-
-        <div class="preview-box">
-          <div><span>표시 이름</span><strong id="previewName">살아나는 교회 신현성 목사, 문설이 사모</strong></div>
-          <div><span>선택 문구</span><strong id="previewMsg">기본 목회 인사</strong></div>
-        </div>
-
-        <div class="modal-actions">
-          <button class="m-btn accent" id="applyCardBtn" type="button">카드에 바로 적용</button>
-          <button class="m-btn" id="copyLinkBtn" type="button">링크 복사</button>
-          <button class="m-btn full" id="closeShareModalBtn" type="button">닫기</button>
-        </div>
-        <p class="toast" id="shareToast" role="status" aria-live="polite"></p>
-      </div>
-    </div>
       <div class="app-footer">앱 문의) shs목사 · <a href="mailto:ttd0732@hanmail.net">ttd0732@hanmail.net</a> · <a href="https://pastor-app-box.vercel.app" target="_blank" rel="noopener">Pastor 앱 box</a></div>
   </main>
 
@@ -1177,7 +1133,7 @@
 (async () => {
   'use strict';
 
-  const DEFAULT_SENDER = '살아나는 교회 신현성 목사, 문설이 사모';
+  const DEFAULT_SENDER = '살아나는 교회 신현성목사 문설이 사모';
   const DEFAULT_LINES = [
     '2027년 새 아침, 살아나는 교회를 품고',
     '기도로 함께해 주신 은혜에 깊이 감사드립니다.',
@@ -1303,30 +1259,9 @@
     return obj && typeof obj === 'object' ? obj : null;
   }
 
-  // ---------- Read URL personalization ----------
-  const params = new URLSearchParams(window.location.search);
-  let zFrom = '', zText = '', zMsg = '';
-  if (params.get('z')) {
-    try {
-      const payload = await decompressPayload(params.get('z'));
-      if (payload) {
-        if (typeof payload.f === 'string') zFrom = payload.f;
-        if (typeof payload.t === 'string') zText = payload.t;
-        if (typeof payload.m === 'string') zMsg = payload.m;
-      }
-    } catch (err) { /* fallback to defaults */ }
-  }
-
-  const rawFrom = clip(normNL(zFrom || params.get('from') || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim(), MAX_NAME);
-  const rawText = clip(normNL(zText || params.get('text') || '').trim(), MAX_TEXT);
-  const rawMsg = (zMsg || params.get('msg') || '').trim().toLowerCase();
-
-  let currentSender = rawFrom || DEFAULT_SENDER;
-  let currentMode = rawText
-    ? { msg: 'custom', text: rawText }
-    : (rawMsg === 'a' || rawMsg === 'b' || rawMsg === 'default')
-      ? { msg: rawMsg, text: '' }
-      : { msg: 'default', text: '' };
+  // 보내는 사람과 인사말은 고정입니다. 주소에 다른 이름이 들어와도 바꾸지 않습니다.
+  let currentSender = DEFAULT_SENDER;
+  let currentMode = { msg: 'default', text: '' };
 
   // ---------- DOM elements ----------
   const stage = document.getElementById('stage');
@@ -1341,7 +1276,6 @@
   const bottomActions = document.getElementById('bottomActions');
   const replayBtn = document.getElementById('replayBtn');
   const drawVerseBtn = document.getElementById('drawVerseBtn');
-  const customizeBtn = document.getElementById('customizeBtn');
 
   // Verse modal elements
   const verseModal = document.getElementById('verseModal');
@@ -1354,19 +1288,6 @@
   const closeVerseModalBtn = document.getElementById('closeVerseModalBtn');
   const verseToast = document.getElementById('verseToast');
 
-  // Share modal elements
-  const shareModal = document.getElementById('shareModal');
-  const senderInput = document.getElementById('senderInput');
-  const customWrap = document.getElementById('customWrap');
-  const customText = document.getElementById('customText');
-  const charCount = document.getElementById('charCount');
-  const previewName = document.getElementById('previewName');
-  const previewMsg = document.getElementById('previewMsg');
-  const applyCardBtn = document.getElementById('applyCardBtn');
-  const copyLinkBtn = document.getElementById('copyLinkBtn');
-  const closeShareModalBtn = document.getElementById('closeShareModalBtn');
-  const shareToast = document.getElementById('shareToast');
-  const msgRadios = Array.from(document.querySelectorAll('input[name="msgChoice"]'));
 
   function renderCardContent() {
     coverFrom.textContent = currentSender;
@@ -2171,7 +2092,7 @@
 
   // Gentle tap sparkles on opened card
   stage.addEventListener('click', (e) => {
-    if (!isOpened || shareModal.classList.contains('open') || verseModal.classList.contains('open')) return;
+    if (!isOpened || verseModal.classList.contains('open')) return;
     const rect = frame.getBoundingClientRect();
     burstSparkles(e.clientX - rect.left, e.clientY - rect.top, 10);
   });
@@ -2245,159 +2166,9 @@
     if (e.target === verseModal) verseModal.classList.remove('open');
   });
 
-  // ---------- Customize & Share Modal ----------
-  function selectedChoice() {
-    const c = msgRadios.find((r) => r.checked);
-    return c ? c.value : 'default';
-  }
-
-  function cleanCustom() {
-    return clip(normNL(customText.value).trim(), MAX_TEXT);
-  }
-
-  function enforceTextLimits(raw) {
-    let v = normNL(raw);
-    const lines = v.split('\n');
-    if (lines.length > MAX_LINES) {
-      v = lines.slice(0, MAX_LINES).join('\n');
-    }
-    if (Array.from(v).length > MAX_TEXT) {
-      v = clip(v, MAX_TEXT);
-    }
-    return v;
-  }
-
-  function updateCharCount() {
-    const len = Array.from(customText.value).length;
-    const lineCnt = customText.value ? customText.value.split('\n').length : 0;
-    charCount.textContent = len + ' / ' + MAX_TEXT + '자 · ' + lineCnt + ' / ' + MAX_LINES + '줄';
-    charCount.classList.toggle('near', len >= MAX_TEXT - 12 || lineCnt >= MAX_LINES);
-  }
-
-  function getTemplateText(key) {
-    return (TEMPLATES[key] || DEFAULT_LINES).join('\n');
-  }
-
-  function loadTemplateIntoEditor(choice) {
-    if (choice === 'custom') {
-      customText.value = '';
-      customText.focus();
-    } else {
-      customText.value = getTemplateText(choice);
-    }
-    updateCharCount();
-    syncShareUI();
-  }
-
-  function syncShareUI() {
-    const choice = selectedChoice();
-    const name = clip(senderInput.value.trim(), MAX_NAME);
-    previewName.textContent = name || DEFAULT_SENDER;
-    const edited = cleanCustom();
-    if (choice === 'custom') {
-      previewMsg.textContent = edited ? '직접 수정한 문구' : '기본 목회 인사';
-    } else if (edited && edited !== getTemplateText(choice).trim()) {
-      previewMsg.textContent = MSG_LABELS[choice] + ' (수정됨)';
-    } else {
-      previewMsg.textContent = MSG_LABELS[choice];
-    }
-  }
-
-  function showShareToast(msg) {
-    shareToast.textContent = msg;
-    clearTimeout(showShareToast._t);
-    showShareToast._t = setTimeout(() => { shareToast.textContent = ''; }, 2600);
-  }
-
-  async function buildShareUrl() {
-    const base = 'https://revive-newyear-2027.vercel.app/s';
-    const name = clip(senderInput.value.trim(), MAX_NAME);
-    let choice = selectedChoice();
-
-    const txt = cleanCustom();
-    const isModifiedPreset = choice !== 'custom' && txt && txt !== getTemplateText(choice).trim();
-    if (choice === 'custom' || isModifiedPreset) {
-      if (txt) {
-        try {
-          const z = await compressPayload({ f: name, t: txt });
-          if (z) return { url: base + '?from=' + encodeURIComponent(name || DEFAULT_SENDER) + '&z=' + z, name: name || DEFAULT_SENDER };
-        } catch (err) { /* fallback */ }
-        const u = new URL(base);
-        u.searchParams.set('from', name || DEFAULT_SENDER);
-        u.searchParams.set('text', txt);
-        return { url: u.toString(), name: name || DEFAULT_SENDER };
-      }
-      choice = 'default';
-    }
-
-    try {
-      const payload = { m: choice };
-      if (name) payload.f = name;
-      const z = await compressPayload(payload);
-      if (z) return { url: base + '?from=' + encodeURIComponent(name || DEFAULT_SENDER) + '&z=' + z, name: name || DEFAULT_SENDER };
-    } catch (err) { /* fallback */ }
-    const u = new URL(base);
-    u.searchParams.set('from', name || DEFAULT_SENDER);
-    if (choice !== 'default') u.searchParams.set('msg', choice);
-    return { url: u.toString(), name: name || DEFAULT_SENDER };
-  }
-
-  customizeBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    shareToast.textContent = '';
-    senderInput.value = currentSender === DEFAULT_SENDER ? '' : currentSender;
-    msgRadios.forEach((r) => { r.checked = (r.value === currentMode.msg); });
-    customText.value = currentMode.msg === 'custom'
-      ? currentMode.text
-      : getTemplateText(currentMode.msg);
-    updateCharCount();
-    syncShareUI();
-    shareModal.classList.add('open');
-    setTimeout(() => senderInput.focus(), 160);
-  });
-
-  senderInput.addEventListener('input', syncShareUI);
-  msgRadios.forEach((r) => r.addEventListener('change', () => loadTemplateIntoEditor(r.value)));
-  customText.addEventListener('input', () => {
-    const limited = enforceTextLimits(customText.value);
-    if (customText.value !== limited) customText.value = limited;
-    updateCharCount();
-    syncShareUI();
-  });
-
-  applyCardBtn.addEventListener('click', () => {
-    const name = clip(senderInput.value.trim(), MAX_NAME);
-    const choice = selectedChoice();
-    const edited = cleanCustom();
-    currentSender = name || DEFAULT_SENDER;
-    if (edited && (choice === 'custom' || edited !== getTemplateText(choice).trim())) {
-      currentMode = { msg: 'custom', text: edited };
-    } else if (choice === 'a' || choice === 'b') {
-      currentMode = { msg: choice, text: '' };
-    } else {
-      currentMode = { msg: 'default', text: '' };
-    }
-    renderCardContent();
-    shareModal.classList.remove('open');
-    burstSparkles(W / 2, H * 0.4, 20);
-  });
-
-  copyLinkBtn.addEventListener('click', async () => {
-    const { url, name } = await buildShareUrl();
-    const ok = await copyTextToClipboard(url);
-    showShareToast(ok
-      ? '‘' + name + '’ 새해 카드 링크가 복사되었습니다.'
-      : '링크 복사에 실패했어요. 다시 눌러 주세요.');
-  });
-
-  closeShareModalBtn.addEventListener('click', () => shareModal.classList.remove('open'));
-  shareModal.addEventListener('click', (e) => {
-    if (e.target === shareModal) shareModal.classList.remove('open');
-  });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      shareModal.classList.remove('open');
       verseModal.classList.remove('open');
     }
   });
