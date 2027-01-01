@@ -52,6 +52,12 @@
   .lock,.free{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:900;padding:9px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
   .lock{background:var(--lock-bg);color:var(--lock-ink);border:1.5px solid var(--lock-line)}
   .free{background:var(--free-bg);color:var(--free-ink);border:1.5px solid var(--free-line)}
+
+  .big-download{margin-top:22px;background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(168,85,247,.22));border:2px solid rgba(94,234,212,.65);border-radius:26px;padding:26px 24px;text-align:center;box-shadow:0 18px 44px rgba(34,211,238,.22)}
+  .big-download h2{font-size:clamp(26px,5vw,38px);font-weight:900;line-height:1.3;margin-bottom:10px}
+  .big-download p{font-size:17.5px;color:var(--body);line-height:1.75;max-width:700px;margin:0 auto 18px}
+  .big-download .dl-big{display:block;background:linear-gradient(90deg,#5EEAD4,#22D3EE);color:#05060B;text-decoration:none;text-align:center;padding:22px 24px;border-radius:999px;font-weight:900;font-size:clamp(21px,4vw,29px);box-shadow:0 12px 30px rgba(34,211,238,.4)}
+  .big-download small{display:block;margin-top:14px;font-size:15.5px;color:var(--body);line-height:1.7}
   .hero-visual{position:relative;margin-top:38px}
   .hero-visual::before{content:'';position:absolute;inset:-30px -10px;background:radial-gradient(60% 80% at 50% 40%,var(--accent) 0%,transparent 70%);opacity:.16;filter:blur(34px);pointer-events:none}
   #appShot{position:relative;width:100%;display:block;border-radius:28px;border:1px solid rgba(255,255,255,.14);box-shadow:0 26px 60px rgba(0,0,0,.55)}
@@ -198,6 +204,12 @@
       <div class="hero-actions">
         <a class="open" id="appOpenTop" href="index.html" target="_blank" rel="noopener">앱 열기 →</a>
         <span id="appBadge" class="free">✓ 무료</span>
+      </div>
+      <div class="big-download" id="bigDownload" style="display:none">
+        <h2>내려받아 내 컴퓨터에서 사용하세요</h2>
+        <p>이 교회관리수첩은 인터넷에서 쓰는 앱이 아닙니다. 아래 큰 버튼을 눌러 파일을 내 컴퓨터에 내려받은 뒤, 내려받은 파일을 두 번 눌러 여세요.</p>
+        <a class="dl-big" id="bigDownloadBtn" href="https://pastor-app-box.vercel.app/gyojeok/index.html" download="교회관리수첩-로컬.html">⬇ 교회관리수첩 파일 내려받기</a>
+        <small>기록은 자기 컴퓨터 브라우저에만 저장되고 외부로 반출되지 않습니다. 내려받은 뒤에는 앱박스와 상관없이 자기 교회 컴퓨터에서 사용하실 수 있습니다.</small>
       </div>
       <div class="hero-visual" id="heroShotWrap">
         <img id="appShot" src="" alt="" onerror="document.getElementById('heroShotWrap').style.display='none'">
@@ -420,7 +432,7 @@ var APPS = {
     icon: '📔', title: '교회관리수첩', url: 'https://pastor-app-box.vercel.app/gyojeok/', access: 'free', openText: '교회관리수첩 열기 →',
     desc: '어느 교회든 내려받아 자기 컴퓨터에서 쓰는 빈 양식 교회관리수첩입니다. 교적·심방·출석 통계와 교회재정 장부, 분기 보고서, 연말 세금·기부금 서류까지 한 파일에 들어 있습니다.',
     features: ['교적 등록·검색, 심방 기록, 출석 통계','성도가 50명, 100명인 교회도 엑셀·한글·DOC 파일로 교적부에 성도들을 한 번에 다 넣을 수 있습니다. 양식 내려받기와 올리기 전 미리보기가 됩니다', '장부 쓰기: 헌금·지출 기록, 지출결의서·지출명세서 인쇄', '우리 교회 살림 보기와 분기 회계 보고서 인쇄', '연말 교역자 세금 서류와 성도 기부금영수증 인쇄', '자료는 각 교회 컴퓨터 브라우저 안에만 저장, 백업 내려받기·불러오기'],
-    steps: ['교회관리수첩을 열고 맨 아래 교회관리수첩 파일로 내려받기를 눌러 컴퓨터에 저장합니다.', '내려받은 파일을 두 번 눌러 열고 기초설정에 교회 이름·주소·전화·담임목사님 성함을 적습니다.', '교적에 성도를 등록하고 장부 쓰기에서 헌금과 지출을 기록합니다.'],
+    steps: ['위쪽 큰 내려받기 버튼을 눌러 교회관리수첩 파일을 내 컴퓨터에 저장합니다.', '내려받은 파일을 두 번 눌러 열고 기초설정에 교회 이름·주소·전화·담임목사님 성함을 적습니다.', '교적에 성도를 등록하고 장부 쓰기에서 헌금과 지출을 기록합니다.'],
     shot: 'shot-gyojeok.svg', shotCaption: '교회관리수첩 소개 그림입니다. 내려받아 자기 컴퓨터에서 교적과 재정을 함께 관리합니다.',
     who: '교적·헌금·지출·심방·출석을 한 파일로 관리하고 싶은 교회, 자료를 인터넷에 올리지 않고 자기 컴퓨터에만 두고 싶은 교회에 쓰세요.',
     tips: ['로컬로 내려받아 자기 교회에서 사용하세요. 기록은 자기 브라우저에만 저장되고 외부로 반출되지 않습니다.','처음에는 빈 양식입니다. 기초설정에서 우리 교회 정보를 먼저 적어 주세요.', '자료는 파일을 연 컴퓨터의 브라우저 안에만 저장됩니다. 다른 컴퓨터와 자동으로 이어지지 않습니다.', '컴퓨터를 바꾸기 전에는 기초설정에서 백업을 내려받아 새 컴퓨터에서 불러오세요.', '브라우저 기록을 지우면 자료가 사라질 수 있어 백업이 중요합니다.']  },
@@ -477,6 +489,7 @@ if (topBtn) {
   if (app.downloads) { topBtn.href = '#downloadSection'; topBtn.removeAttribute('target'); topBtn.textContent = app.openText || '설치파일 받기 →'; }
   else { topBtn.href = app.url; topBtn.textContent = app.openText || (app.title + ' 앱 열기 →'); }
 }
+if (slug === 'gyojeok') { var bd = document.getElementById('bigDownload'); if (bd) bd.style.display = 'block'; }
 var MOTION = {
   graceslide: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><g class="m-slide"><rect x="18" y="14" width="84" height="54" rx="8" class="m-fill"/><rect x="30" y="28" width="44" height="7" rx="3.5" class="m-line"/><rect x="30" y="42" width="60" height="7" rx="3.5" class="m-line dim"/></g><path d="M60 68 L44 84 M60 68 L76 84" class="m-stroke"/></svg>',
   prompter: '<svg viewBox="0 0 120 90" class="motif" aria-hidden="true"><rect x="22" y="10" width="76" height="58" rx="14" class="m-fill"/><clipPath id="cpPrompter"><rect x="30" y="18" width="60" height="42" rx="8"/></clipPath><g clip-path="url(#cpPrompter)"><g class="m-scroll"><rect x="34" y="24" width="52" height="6" rx="3" class="m-line"/><rect x="34" y="38" width="40" height="6" rx="3" class="m-line dim"/><rect x="34" y="52" width="52" height="6" rx="3" class="m-line"/><rect x="34" y="66" width="40" height="6" rx="3" class="m-line dim"/><rect x="34" y="80" width="52" height="6" rx="3" class="m-line"/></g></g><path d="M44 68 L40 82 L58 68" class="m-fill"/></svg>',

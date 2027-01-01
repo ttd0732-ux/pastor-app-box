@@ -162,6 +162,14 @@ details.link-fix summary{cursor:pointer;font-weight:800;font-size:17px}
 .bulk-head{display:grid;grid-template-columns:1fr 170px 150px 1fr 76px;gap:8px;font-weight:800;margin:14px 0 8px}
 .bulkrow.expense,.bulk-head.expense{grid-template-columns:1fr 150px 1fr 130px 1fr 76px}
 @media(max-width:760px){.accrow{grid-template-columns:1fr 1fr}.bulk-head{display:none}}
+.download-banner{max-width:1080px;margin:18px auto 0;padding:0 18px}
+.download-box{background:linear-gradient(135deg,#2f6b4f,#1e4d36);color:#fff;border-radius:22px;padding:26px 24px;text-align:center;box-shadow:0 14px 34px rgba(47,107,79,.28)}
+.download-box h2{margin:0 0 8px;font-size:clamp(26px,4.5vw,36px);line-height:1.3}
+.download-box p{margin:0 auto 18px;font-size:18px;line-height:1.65;max-width:760px;color:#e8f2ec}
+.download-big{display:block;width:100%;max-width:760px;margin:0 auto;background:#fff;color:#1e4d36;border:none;border-radius:999px;padding:22px 24px;font-size:clamp(22px,4vw,30px);font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.download-big:hover{filter:brightness(.97)}
+.download-box small{display:block;margin-top:14px;font-size:16px;color:#d9eadf;line-height:1.6}
+@media print{.download-banner{display:none!important}}
 footer{max-width:1080px;margin:auto;padding:0 18px 40px;color:var(--muted);font-size:14px}
 @media(max-width:760px){
  .grid,.grid2{grid-template-columns:1fr}
@@ -228,8 +236,16 @@ footer{max-width:1080px;margin:auto;padding:0 18px 40px;color:var(--muted);font-
 <div><h1 id="churchTitle">교회관리수첩</h1><div class="sub">내 컴퓨터에만 저장되는 우리 교회 장부</div></div>
 <nav id="nav"></nav>
 </div></header>
+<section class="download-banner" aria-label="교회관리수첩 내려받기">
+<div class="download-box">
+<h2>내려받아 내 컴퓨터에서 사용하세요</h2>
+<p>이 교회관리수첩은 인터넷에서 쓰는 앱이 아닙니다. 아래 큰 버튼을 눌러 파일을 내 컴퓨터에 내려받은 뒤, 내려받은 파일을 두 번 눌러 여세요.</p>
+<button type="button" class="download-big" onclick="downloadNotebookFile()">⬇ 교회관리수첩 파일 내려받기</button>
+<small>기록은 자기 컴퓨터 브라우저에만 저장되고 외부로 반출되지 않습니다. 내려받은 뒤에는 앱박스와 상관없이 자기 교회 컴퓨터에서 사용하실 수 있습니다.</small>
+</div>
+</section>
 <main id="app"></main>
-<footer>자료는 이 컴퓨터의 브라우저 안에만 저장됩니다. 컴퓨터를 바꾸기 전에 기초설정에서 백업을 내려받아 두세요. 세금 계산은 참고용이며, 최종 신고 전 국세청 안내를 확인하세요.<br><a href="index.html" download="교회관리수첩-로컬.html">교회관리수첩 파일로 내려받기</a> · <a href="https://pastor-app-box.vercel.app/">Pastor 앱 box 돌아가기</a> · 앱 문의) shs목사 · ttd0732@hanmail.net</footer>
+<footer>자료는 이 컴퓨터의 브라우저 안에만 저장됩니다. 컴퓨터를 바꾸기 전에 기초설정에서 백업을 내려받아 두세요. 세금 계산은 참고용이며, 최종 신고 전 국세청 안내를 확인하세요.<br><a href="#" onclick="downloadNotebookFile();return false">교회관리수첩 파일 내려받기</a> · <a href="https://pastor-app-box.vercel.app/">Pastor 앱 box 돌아가기</a> · 앱 문의) shs목사 · ttd0732@hanmail.net</footer>
 <div id="printArea"></div>
 <script>
 "use strict";
@@ -257,6 +273,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch(e){S=defaults()}
 if(!S.settings)S=defaults();
 S.members=S.members||[];S.visits=S.visits||[];S.attendance=S.attendance||{};S.attendanceDates=S.attendanceDates||[];
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function downloadNotebookFile(){var b=new Blob(["<!DOCTYPE html>\n"+document.documentElement.outerHTML],{type:"text/html;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="교회관리수첩-로컬.html";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
 if(!S.members.length&&!S.seededMembers){S.members=JSON.parse(JSON.stringify(SEED_MEMBERS));S.seededMembers=true;save()}
 function ensurePastorMember(){S.pastorMemberAdded=true}
 ensurePastorMember();
