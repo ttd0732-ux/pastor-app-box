@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>교회수첩 (로컬)</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#fbf6ec;--card:#fffdf8;--ink:#2b2620;--muted:#7a6f60;--line:#e7dcc8;--green:#2f6b4f;--green2:#e8f2ec;--red:#b3402e;--blue:#2b4c8c}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:17px;line-height:1.55;word-break:keep-all}
+header{background:#fffdf8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.head{max-width:1080px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+h1{font-size:24px;margin:0;font-family:"Nanum Myeongjo",Georgia,serif}
+.sub{color:var(--muted);font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+nav button,.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font-size:16px;cursor:pointer;font-family:inherit}
+nav button.on{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
+main{max-width:1080px;margin:auto;padding:22px 18px 70px}
+.hero h2{font-family:"Nanum Myeongjo",Georgia,serif;font-size:38px;margin:8px 0 4px}
+.hero p{color:var(--muted);margin:0 0 18px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 2px 10px rgba(90,70,30,.05)}
+.card .label{color:var(--muted);font-size:15px}
+.card .big{font-size:30px;font-weight:800;margin-top:4px}
+.menu{cursor:pointer;text-align:left;width:100%;font-family:inherit;color:var(--ink)}
+.menu:hover{border-color:var(--green)}
+.menu .ic{width:52px;height:52px;border-radius:15px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin-bottom:12px}
+.menu h3{margin:0 0 6px;font-size:24px}
+.menu p{margin:0;color:var(--muted)}
+.go{color:var(--blue);font-weight:700;margin-top:12px;display:block}
+h2.page{font-family:"Nanum Myeongjo",Georgia,serif;font-size:34px;margin:4px 0}
+.desc{color:var(--muted);margin:0 0 18px}
+.tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.tabs button{flex:1;min-width:140px;padding:14px;font-size:19px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--green);color:#fff;font-weight:800;border-color:var(--green)}
+.finance-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 22px}
+.finance-tabs button{padding:14px 8px;font-size:17px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;line-height:1.35}
+.finance-tabs button.on{background:var(--green);color:#fff;font-weight:800;border-color:var(--green)}
+.finance-tabs button small{display:block;font-size:13px;font-weight:400;opacity:.85;margin-top:4px;line-height:1.4}
+.finance-body h2.page{font-size:28px}
+@media(max-width:760px){.finance-tabs{grid-template-columns:repeat(2,1fr)}}
+.monthbar{display:flex;align-items:center;gap:12px;justify-content:center;margin:16px 0}
+.monthbar .m{font-size:24px;font-weight:800;min-width:170px;text-align:center}
+label{display:block;font-weight:700;margin:16px 0 7px}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid #cfc2a8;border-radius:12px;font-size:17px;background:#fff;font-family:inherit}
+input[type=checkbox]{width:22px;height:22px;vertical-align:-4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:11px 15px;border-radius:999px;border:1px solid #cfc2a8;background:#fff;cursor:pointer;font-size:16px;font-family:inherit}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.quick button{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--green2);cursor:pointer;font-size:15px;font-family:inherit}
+.kor{color:var(--green);font-weight:800;font-size:19px;margin-top:6px;min-height:28px}
+.primary{background:var(--green);color:#fff;border:none;width:100%;padding:16px;border-radius:14px;font-size:19px;font-weight:800;cursor:pointer;margin-top:20px;font-family:inherit}
+.small{font-size:14px;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.day{margin-top:22px}
+.dayhead{display:flex;justify-content:space-between;font-weight:800;border-bottom:2px solid var(--line);padding-bottom:6px}
+.entry{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid #efe6d4;flex-wrap:wrap}
+.tag{background:var(--green2);color:var(--green);border-radius:999px;padding:3px 11px;font-size:14px;font-weight:700}
+.entry .amt{margin-left:auto;font-weight:800;font-size:18px}
+.mini{padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;font-size:14px}
+.totalbar{display:flex;justify-content:space-between;font-size:21px;font-weight:800;background:var(--green2);border-radius:14px;padding:16px;margin-top:18px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #d8cdb6;padding:10px;text-align:left}
+th{background:#f3ecdc}
+td.num,th.num{text-align:right}
+.bulkrow{display:grid;grid-template-columns:1fr 170px 150px 1fr 76px;gap:8px;margin-bottom:8px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 150px;gap:12px;align-items:center;margin:10px 0}
+.bar{height:22px;background:#efe6d4;border-radius:999px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.progress{height:16px;background:#efe6d4;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--green)}
+.over{color:var(--red);font-weight:800}
+.notice{background:#fff7e0;border:1px solid #ecd9a0;border-radius:14px;padding:15px;margin:16px 0}
+
+.step{font-size:21px;font-weight:800;margin:24px 0 10px}
+.bigbtn{padding:24px 18px;font-size:23px;font-weight:800;border-radius:18px;border:2px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;color:var(--ink);line-height:1.4}
+.bigbtn small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:6px}
+.bigbtn.on{background:var(--green);color:#fff;border-color:var(--green)}
+.bigbtn.on small{color:#e8f2ec}
+.preview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto;margin-top:14px}
+.preview .official,.preview .receipt{min-width:640px}
+.cat-totals{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cat-totals span{background:var(--green2);color:var(--green);border-radius:999px;padding:5px 13px;font-size:15px;font-weight:700}
+.receipt,.official{color:#000;background:#fff}
+.receipt .form-no,.official .form-no{text-align:left;font-size:12px;margin:0 0 4px}
+.receipt .serial,.official .serial{text-align:right;font-size:13px;margin:0 0 2px}
+.receipt .serial-box{border-collapse:collapse;width:auto!important;margin:0 0 2px}
+.receipt .serial-box td{border:1px solid #000;padding:5px 12px;font-size:12.5px;text-align:center;background:#fff}
+.receipt .serial-box td.lbl2{background:#f5f5f5;font-weight:700;white-space:nowrap}
+.receipt .sub{font-size:11px;font-weight:400}
+.receipt h2.receipt-title{text-align:center;font-size:26px;letter-spacing:14px;text-indent:14px;margin:6px 0 16px;font-weight:800}
+.official h2{text-align:center;font-size:23px;letter-spacing:3px;margin:6px 0 12px;font-weight:800}
+.receipt table,.official table{width:100%;border-collapse:collapse;font-size:13px;margin:0}
+.receipt th,.receipt td,.official th,.official td{border:1px solid #000;padding:7px 9px;background:#fff;vertical-align:middle}
+.receipt .sec th,.official .sec th{background:#e9e9e9;text-align:left;font-size:14px;font-weight:800;padding:7px 9px}
+.receipt .lbl,.official .lbl{background:#f5f5f5;text-align:center;font-weight:700;white-space:nowrap}
+.receipt .items th,.official .items th{background:#f5f5f5;text-align:center;font-weight:700}
+.receipt .items td,.official .items td{text-align:center}
+.receipt .items td.left{text-align:left}
+.receipt .items td.num,.official td.num,.official th.num{text-align:right}
+.receipt .items tfoot th,.receipt .items tfoot td,.official tfoot th,.official tfoot td{background:#f5f5f5;font-weight:800}
+.receipt .certify{text-align:center;font-size:15px;margin:24px 0 8px;line-height:1.7}
+.receipt .issue-date{text-align:center;font-size:15px;margin:0 0 20px;letter-spacing:2px}
+.receipt .sign,.official .sign{text-align:right;font-size:15px;line-height:2.05;padding-right:10px;margin-top:14px}
+.receipt .sign .seal-mark,.official .seal-mark{display:inline-block;width:44px;height:44px;line-height:44px;text-align:center;border:1px solid #000;border-radius:50%;margin-left:8px;vertical-align:middle;font-size:14px}
+.receipt .note,.official .note{font-size:11px;color:#333;margin-top:16px;line-height:1.6}
+.receipt .back h2{text-align:center;font-size:22px;letter-spacing:10px;text-indent:10px;margin:8px 0 16px}
+.receipt .back{font-size:12.5px;line-height:1.65}
+.receipt .back table{font-size:12px;margin:8px 0}
+@media print{.page-break{page-break-before:always}}
+
+.donor-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.donor-head .who{flex:1;min-width:200px}
+.donor-head .who b{font-size:23px}
+.donor-head .who .role{color:var(--muted);font-size:17px;font-weight:400}
+.donor-head .sum{color:var(--ink);margin-top:2px}
+.badge{border:1px solid #cfc2a8;background:#f3ecdc;color:#5c5344;border-radius:12px;padding:12px 18px;font-weight:700;white-space:nowrap}
+.badge.on{background:var(--green2);border-color:var(--green);color:var(--green)}
+.badge.off{background:#f7e8e8;border-color:#d8aaaa;color:#8c2f2f}
+.exclude-btn{border:1.5px solid #d8aaaa;background:#fff;color:#8c2f2f;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.exclude-btn.restore{border-color:var(--green);color:var(--green)}
+.donor-btn{background:var(--blue);color:#fff;border:none;border-radius:12px;padding:15px 22px;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.donor-btn.open{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.memo-line{margin-top:8px;background:#fff7e0;border:1px solid #ecd9a0;border-radius:10px;padding:8px 12px;font-size:15px;white-space:pre-wrap}
+.detail-box{margin-top:16px;border-top:2px dashed var(--line);padding-top:6px}
+.safe-note{color:var(--green);font-size:15px;margin-top:8px;line-height:1.5}
+.cat-box{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:18px;background:#fff}
+.cat-box h4{margin:0 0 6px;font-size:18px}
+.cat-edit-row{display:grid;grid-template-columns:1fr 190px auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #efe6d4}
+.cat-edit-row:last-of-type{border-bottom:none}
+.cat-edit-row input{text-align:right;font-weight:700}
+.cat-edit-row .orig{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.cat-edit-row{grid-template-columns:1fr 1fr}.donor-btn{width:100%}}
+
+.tax-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0 4px;font-size:18px}
+.tax-summary b{font-size:21px}
+details.extra-box{margin-top:18px;border:1.5px dashed #c9b98f;border-radius:14px;padding:14px 18px;background:#fffaf0}
+details.extra-box>summary{cursor:pointer;font-weight:800;font-size:18px}
+.year-row{max-width:320px}
+.info-box{background:#eef3fb;border:1px solid #c3d2ee;border-radius:14px;padding:15px 18px;margin-top:16px;line-height:1.6}
+.link-btn{background:none;border:none;color:var(--blue);text-decoration:underline;cursor:pointer;font-family:inherit;font-size:inherit;padding:0}
+details.link-fix{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:#fff}
+details.link-fix summary{cursor:pointer;font-weight:800;font-size:17px}
+#printArea{display:none}
+.chip{display:inline-flex;align-items:center}
+.chip input{width:auto;margin:0 7px 0 0}
+.panel-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;font-size:22px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink);text-align:left}
+.panel-head small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:4px}
+.accrow{display:grid;grid-template-columns:1.25fr 1.25fr .85fr 76px;gap:8px;align-items:start;margin-bottom:10px}
+.accrow .hint{font-size:13px;color:var(--muted);margin-top:4px}
+.radio-line{display:block;font-weight:400;margin:10px 0}
+.radio-line input{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
+.pay-ok{color:var(--green);font-weight:800}
+.pay-no{color:var(--red);font-weight:800}
+.pay-na{color:var(--muted)}
+.bulk-head{display:grid;grid-template-columns:1fr 170px 150px 1fr 76px;gap:8px;font-weight:800;margin:14px 0 8px}
+.bulkrow.expense,.bulk-head.expense{grid-template-columns:1fr 150px 1fr 130px 1fr 76px}
+@media(max-width:760px){.accrow{grid-template-columns:1fr 1fr}.bulk-head{display:none}}
+footer{max-width:1080px;margin:auto;padding:0 18px 40px;color:var(--muted);font-size:14px}
+@media(max-width:760px){
+ .grid,.grid2{grid-template-columns:1fr}
+ .hero h2{font-size:31px}.card .big{font-size:26px}
+ nav{margin-left:0}nav button{padding:8px 11px;font-size:14px}
+ .bulkrow,.bulkrow.expense{grid-template-columns:1fr 1fr}
+ .bar-row{grid-template-columns:105px 1fr 105px;font-size:14px}
+ main{padding:16px 12px 60px}
+ table{font-size:14px}th,td{padding:7px}
+ .monthbar .m{min-width:140px;font-size:21px}
+}
+@media print{
+ body{background:#fff}header,main,footer{display:none!important}
+ #printArea{display:block;color:#000;font-size:14px}
+ #printArea h2{text-align:center;font-size:24px;margin:0 0 6px}
+ #printArea .center{text-align:center}
+ #printArea table{font-size:13px}
+ #printArea th{background:#eee}
+ .approval{margin-left:auto;width:300px}
+ .approval td{height:52px;text-align:center;vertical-align:top}
+ .seal{height:90px;border:1px solid #999;display:flex;align-items:center;justify-content:center;color:#666;margin-top:12px}
+ /* 기부금 영수증 공식 양식 (별지 제45호의2서식) */
+ .receipt{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#000}
+ .receipt .form-no{text-align:left;font-size:11px;margin:0 0 4px}
+ .receipt .serial{text-align:right;font-size:12px;margin:0 0 2px}
+ .receipt h2.receipt-title{text-align:center;font-size:26px;letter-spacing:14px;text-indent:14px;margin:6px 0 16px;font-weight:800}
+ .receipt table{width:100%;border-collapse:collapse;font-size:13px;margin:0}
+ .receipt th,.receipt td{border:1px solid #000;padding:7px 9px;background:#fff;vertical-align:middle}
+ .receipt .sec th{background:#e9e9e9;text-align:left;font-size:14px;font-weight:800;padding:7px 9px}
+ .receipt .lbl{background:#f5f5f5;text-align:center;font-weight:700;width:18%;white-space:nowrap}
+ .receipt .val{width:32%}
+ .receipt .items th{background:#f5f5f5;text-align:center;font-weight:700}
+ .receipt .items td{text-align:center}
+ .receipt .items td.left{text-align:left}
+ .receipt .items td.num{text-align:right}
+ .receipt .items tfoot th,.receipt .items tfoot td{background:#f5f5f5;font-weight:800}
+ .receipt .items thead{display:table-header-group}
+ .receipt .total-kor{border:1px solid #000;border-top:none;padding:9px;font-size:14px}
+ .receipt .certify{text-align:center;font-size:15px;margin:26px 0 8px}
+ .receipt .issue-date{text-align:center;font-size:15px;margin:0 0 22px;letter-spacing:2px}
+ .receipt .sign{text-align:right;font-size:16px;line-height:2.1;padding-right:10px}
+ .receipt .sign .seal-mark{display:inline-block;width:44px;height:44px;line-height:44px;text-align:center;border:1px solid #000;border-radius:50%;margin-left:8px;vertical-align:middle;font-size:15px}
+ .receipt .note{font-size:11px;color:#333;margin-top:18px;line-height:1.6}
+ .official{color:#000}
+ .official h2{letter-spacing:6px;text-indent:6px}
+ .official table{width:100%;border-collapse:collapse;font-size:13px}
+ .official th,.official td{border:1px solid #000;padding:7px 9px;background:#fff;vertical-align:middle}
+ .official .sec th{background:#e9e9e9;text-align:left;font-size:14px;font-weight:800}
+ .official .lbl{background:#f5f5f5;text-align:center;font-weight:700;white-space:nowrap}
+ .official td.num,.official th.num{text-align:right}
+ .official .sign{text-align:right;font-size:15px;line-height:2;margin-top:18px}
+ .official .seal-mark{display:inline-block;width:42px;height:42px;line-height:42px;text-align:center;border:1px solid #000;border-radius:50%;margin-left:8px;vertical-align:middle}
+ .official .note{font-size:11px;margin-top:14px;line-height:1.6}
+ .voucher-amount{font-size:17px;font-weight:800;text-align:center;padding:12px!important}
+ @page{size:A4;margin:15mm}
+}
+</style>
+</head>
+<body>
+</div>
+
+<header><div class="head">
+<div class="logo">살</div>
+<div><h1 id="churchTitle">교회수첩 (로컬)</h1><div class="sub">내 컴퓨터에만 저장되는 우리 교회 장부</div></div>
+<nav id="nav"></nav>
+</div></header>
+<main id="app"></main>
+<footer>자료는 이 컴퓨터의 브라우저 안에만 저장됩니다. 컴퓨터를 바꾸기 전에 기초설정에서 백업을 내려받아 두세요. 세금 계산은 참고용이며, 최종 신고 전 국세청 안내를 확인하세요.<br><a href="index.html" download="교회수첩-로컬.html">교회수첩 파일로 내려받기</a> · <a href="https://pastor-app-box.vercel.app/">Pastor 앱 box 돌아가기</a> · 앱 문의) shs목사 · ttd0732@hanmail.net</footer>
+<div id="printArea"></div>
+<script>
+"use strict";
+const KEY="church-notebook-local-v1";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const SEED_MEMBERS=[];
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function defaults(){return{
+ settings:{church:"",regNo:"",address:"",phone:"",accountant:"",openDate:"",foundation:"denomination",lawCode:"405",pastor:"",pastorStart:"",opening:0,approval:["담임목사","재정부장","회계"],clergy:[]},
+ incomeAccounts:[
+  {id:"inc1",name:"주일헌금",receipt:true,budget:0},{id:"inc2",name:"십일조헌금",receipt:true,budget:0},
+  {id:"inc3",name:"감사헌금",receipt:true,budget:0},{id:"inc4",name:"선교·구제헌금",receipt:true,budget:0},
+  {id:"inc5",name:"절기헌금(부활·추수·성탄)",receipt:true,budget:0},
+  {id:"inc6",name:"교회 기타 수입",receipt:false,budget:0}],
+ expenseAccounts:[
+  {id:"exp1",name:"목사님 사례비",tax:"taxable",budget:0},
+  {id:"exp2",name:"목회 활동비",tax:"nontax",budget:0},
+  {id:"exp4",name:"예배·교육비",tax:"operating",budget:0},
+  {id:"exp5",name:"선교·구제비",tax:"operating",budget:0},
+  {id:"exp6",name:"교회 관리·공과금",tax:"operating",budget:0}],
+ entries:[],donorInfo:{},clergyInfo:{},receiptIssues:{},receiptSeq:{},receiptAdjustments:{},donorMemos:{},receiptGroups:{},receiptIssueNames:{},receiptExcluded:{},members:JSON.parse(JSON.stringify(SEED_MEMBERS)),seededMembers:true,pastorMemberAdded:true,visits:[],attendance:{},attendanceDates:[]
+}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch(e){S=defaults()}
+if(!S.settings)S=defaults();
+S.members=S.members||[];S.visits=S.visits||[];S.attendance=S.attendance||{};S.attendanceDates=S.attendanceDates||[];
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+if(!S.members.length&&!S.seededMembers){S.members=JSON.parse(JSON.stringify(SEED_MEMBERS));S.seededMembers=true;save()}
+function ensurePastorMember(){S.pastorMemberAdded=true}
+ensurePastorMember();
+
+function ensureTaxData(){
+ S.donorInfo=S.donorInfo||{};S.clergyInfo=S.clergyInfo||{};
+ S.receiptIssues=S.receiptIssues||{};S.receiptSeq=S.receiptSeq||{};
+ S.receiptAdjustments=S.receiptAdjustments||{};S.donorMemos=S.donorMemos||{};S.receiptGroups=S.receiptGroups||{};S.receiptIssueNames=S.receiptIssueNames||{};S.receiptExcluded=S.receiptExcluded||{};
+ let changed=false;
+ Object.values(S.donorInfo).forEach(v=>{if(v&&v.rrn){delete v.rrn;changed=true}});
+ Object.values(S.clergyInfo).forEach(v=>{if(v&&v.rrn){delete v.rrn;changed=true}});
+ if(changed)save();
+}
+ensureTaxData();
+const CANON_INC=[["주일헌금",true],["십일조헌금",true],["감사헌금",true],["선교·구제헌금",true],["절기헌금(부활·추수·성탄)",true],["교회 기타 수입",false]];
+const CANON_EXP=[["목사님 사례비","taxable"],["목회 활동비","nontax"],["예배·교육비","operating"],["선교·구제비","operating"],["교회 관리·공과금","operating"]];
+const RENAME_INC={"십일조":"십일조헌금","선교헌금":"선교·구제헌금","기타수입":"교회 기타 수입","기타 수입":"교회 기타 수입","절기헌금":"절기헌금(부활·추수·성탄)"};
+const RENAME_EXP={"담임목사 사례비":"목사님 사례비","목회활동비":"목회 활동비","목회자 식대":"목회 활동비","식대":"목회 활동비","목회자 유류비":"목회 활동비","유류비":"목회 활동비","관리비·공과금":"교회 관리·공과금","관리비":"교회 관리·공과금"};
+const OLD_EXTRA_INC=["건축헌금"];
+const OLD_EXTRA_EXP=["부목사·전도사 사례비","상여금","퇴직금","행사비","기타지출"];
+function migrateAccounts(){
+ S.entries=S.entries||[];S.incomeAccounts=S.incomeAccounts||[];S.expenseAccounts=S.expenseAccounts||[];
+ const st=S.settings; if(st.phone===undefined)st.phone="";
+ if(st.accountant===undefined)st.accountant="";
+ if(st.openDate===undefined)st.openDate="";
+ if(st.foundation===undefined)st.foundation="denomination";
+ if(st.pastorStart===undefined)st.pastorStart="";
+ if(!st.lawCode)st.lawCode="405";
+ st.clergy=(st.clergy||[]).map(c=>({name:c.name||"",role:c.role||"",startDate:c.startDate||""})).filter(c=>c.name);
+ if(JSON.stringify(st.approval)===JSON.stringify(["담당","재정부장","담임목사"]))
+  st.approval=["담임목사","재정부장","회계"];
+ [["income",CANON_INC,RENAME_INC,OLD_EXTRA_INC],["expense",CANON_EXP,RENAME_EXP,OLD_EXTRA_EXP]].forEach(cfg=>{
+  const type=cfg[0],canon=cfg[1],rename=cfg[2],oldExtra=cfg[3];
+  let list=type==="income"?S.incomeAccounts:S.expenseAccounts;
+  list.forEach(a=>{if(rename[a.name])a.name=rename[a.name]});
+  // 옛 기본 항목 중 기록도 예산도 없는 것만 정리 (사용자가 추가한 항목은 유지)
+  list=list.filter(a=>{
+   if(oldExtra.indexOf(a.name)<0)return true;
+   const used=S.entries.some(e=>e.type===type&&e.categoryId===a.id);
+   return used||(Number(a.budget)||0)>0;
+  });
+  // 같은 이름 병합: 기록을 첫 항목으로 옮기고 예산 합산
+  const byName={};const merged=[];
+  list.forEach(a=>{
+   if(byName[a.name]){
+    const keep=byName[a.name];
+    keep.budget=(Number(keep.budget)||0)+(Number(a.budget)||0);
+    S.entries.forEach(e=>{if(e.type===type&&e.categoryId===a.id)e.categoryId=keep.id});
+   }else{byName[a.name]=a;merged.push(a)}
+  });
+  list=merged;
+  // 기본 항목 보장 + 성격 고정
+  canon.forEach(c=>{
+   let a=list.find(x=>x.name===c[0]);
+   if(!a){a={id:uid(),name:c[0],budget:0};list.push(a)}
+   if(type==="income")a.receipt=c[1];else a.tax=c[1];
+   if(a.budget===undefined)a.budget=0;
+  });
+  // 기본 항목 먼저, 사용자 추가 항목은 뒤에 원래 순서대로
+  const order=canon.map(c=>c[0]);
+  list.sort((a,b)=>{
+   const ia=order.indexOf(a.name),ib=order.indexOf(b.name);
+   if(ia>=0&&ib>=0)return ia-ib;
+   if(ia>=0)return -1;if(ib>=0)return 1;return 0;
+  });
+  if(type==="income")S.incomeAccounts=list;else S.expenseAccounts=list;
+  S.entries.forEach(e=>{
+   if(e.type!==type)return;
+   const a=list.find(x=>x.id===e.categoryId);
+   if(a)e.categoryName=a.name;
+  });
+ });
+ save();
+}
+migrateAccounts();
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(Number(n)||0).toLocaleString("ko-KR")+"원";
+const num=n=>Math.round(Number(n)||0).toLocaleString("ko-KR");
+function korShort(n){n=Math.round(Number(n)||0);if(!n)return"";const eok=Math.floor(n/100000000),man=Math.floor(n%100000000/10000),won=n%10000;let s="";if(eok)s+=eok+"억 ";if(man)s+=man.toLocaleString()+"만 ";if(won)s+=won.toLocaleString();return s.trim()+"원"}
+function korFull(n){n=Math.round(Number(n)||0);if(!n)return"영";const d=["","일","이","삼","사","오","육","칠","팔","구"],u=["","십","백","천"],big=["","만","억","조"];let s="",bi=0;while(n>0){let part=n%10000,ps="";for(let i=0;i<4;i++){const x=part%10;if(x)ps=d[x]+u[i]+ps;part=Math.floor(part/10)}if(ps)s=ps+big[bi]+s;n=Math.floor(n/10000);bi++}return s}
+let view="home";
+let financeTab="ledger";
+let ledgerType="income",ledgerMonth=todayStr().slice(0,7),editId=null,ledgerMode="single",formCat=null;
+let accountPanelOpen=false;
+let dashYear=new Date().getFullYear(),showMonthTable=false;
+let qYear=new Date().getFullYear(),qQuarter=Math.floor(new Date().getMonth()/3)+1,qMode="summary";
+let taxYear=new Date().getFullYear(),taxTab="clergy",donorSearch="",settleMode="church",clergyPick="",clergyForm="statement",clergyCopy="report";
+let tempDonorRrn={},tempClergyRrn="";
+let donorIssuedOnly=false,openDonor="",donorDetailMode="monthly",donorPrintBack=true;
+let tempDonorAddr={},tempDonorMemo={},tempDonorIssueName={},clergyDonationPrint=false;
+function clearTempTax(){tempDonorRrn={};tempClergyRrn="";tempDonorAddr={};tempDonorMemo={};tempDonorIssueName={}}
+const VIEWS=[["home","처음 화면"],["finance","교회재정"],["members","교적"],["visits","심방"],["attendance","출석 통계"],["settings","기초설정"]];
+const FINANCE_VIEWS=[["ledger","장부 쓰기","헌금 등 수입과 지출 기록, 지출결의서 인쇄"],["dashboard","우리 교회 살림 보기","현재 통장 잔액과 월별 헌금·예산 현황 한눈에 보기"],["quarterly","분기 회계 보고서 인쇄","제직회·감사용 분기별 수입·지출 결산서 A4 출력"],["tax","연말 세금·기부금 서류 인쇄","교역자 세금신고 자료 및 성도 기부금영수증 A4 출력"]];
+function accounts(type){return type==="income"?S.incomeAccounts:S.expenseAccounts}
+function accById(type,id){return accounts(type).find(a=>a.id===id)}
+function sum(list){return list.reduce((a,e)=>a+(Number(e.amount)||0),0)}
+function entriesIn(year,month){return S.entries.filter(e=>{const y=+e.date.slice(0,4),m=+e.date.slice(5,7);return y===year&&(month==null||m===month)})}
+function balanceUntil(dateStr){return (Number(S.settings.opening)||0)+sum(S.entries.filter(e=>e.type==="income"&&e.date<dateStr))-sum(S.entries.filter(e=>e.type==="expense"&&e.date<dateStr))}
+function approvalTable(){return '<table class="approval"><tr>'+S.settings.approval.map(a=>"<th>"+esc(a)+"</th>").join("")+"</tr><tr>"+S.settings.approval.map(()=>"<td></td>").join("")+"</tr></table>"}
+function printHTML(html){document.getElementById("printArea").innerHTML=html;setTimeout(()=>window.print(),50)}
+function renderNav(){document.getElementById("nav").innerHTML=VIEWS.map(v=>'<button class="'+(view===v[0]?"on":"")+'" onclick="go(\''+v[0]+'\')">'+v[1]+"</button>").join("");
+ document.getElementById("churchTitle").textContent="교회수첩 (로컬)"}
+function go(v){clearTempTax();openDonor="";if(FINANCE_VIEWS.some(x=>x[0]===v)){financeTab=v;view="finance"}else view=v;render();window.scrollTo(0,0)}
+function goFinance(tab){clearTempTax();openDonor="";financeTab=tab;view="finance";render();window.scrollTo(0,0)}
+function financeHTML(){
+ let body="";
+ if(financeTab==="ledger")body=ledgerHTML();
+ else if(financeTab==="dashboard")body=dashboardHTML();
+ else if(financeTab==="quarterly")body=quarterlyHTML();
+ else body=taxHTML();
+ return '<h2 class="page">교회재정</h2><p class="desc">장부 쓰기, 우리 교회 살림 보기, 분기 회계 보고서, 연말 세금·기부금 서류를 한곳에서 봅니다.</p>'
+ +'<div class="finance-tabs">'+FINANCE_VIEWS.map(x=>'<button class="'+(financeTab===x[0]?"on":"")+'" onclick="goFinance(\''+x[0]+'\')">'+x[1]+'<small>'+x[2]+'</small></button>').join("")+'</div>'
+ +'<div class="finance-body">'+body+'</div>';
+}
+function render(){renderNav();const el=document.getElementById("app");
+ if(view==="home")el.innerHTML=homeHTML();
+ else if(view==="finance"){el.innerHTML=financeHTML();if(financeTab==="ledger")afterLedger()}
+ else if(view==="members")el.innerHTML=membersHTML();
+ else if(view==="visits")el.innerHTML=visitsHTML();
+ else if(view==="attendance")el.innerHTML=attendanceHTML();
+ else el.innerHTML=settingsHTML();
+}
+
+let pendingAccountImport=[];
+function accountHint(name){
+ const hints={"교회 기타 수입":"이자 등 · 기부금영수증에 안 들어갑니다",
+  "목사님 사례비":"급여 · 세금 신고 대상입니다",
+  "목회 활동비":"심방·연구비·식대·유류비 · 세금 없습니다",
+  "교회 관리·공과금":"운영비입니다",
+  "절기헌금(부활·추수·성탄)":"부활절·추수감사절·성탄절 헌금"};
+ return hints[name]||"";
+}
+function accountPanelInnerHTML(){
+ const incBudget=sum(S.incomeAccounts.map(a=>({amount:Number(a.budget)||0})));
+ const expBudget=sum(S.expenseAccounts.map(a=>({amount:Number(a.budget)||0})));
+ return '<p class="small">항목 이름과 성격, 1년 예산을 정합니다. 수입 항목의 영수증 표시와 지출 항목의 세금 표시가 연말 서류 계산을 자동으로 나눕니다.</p>'
+  +'<h3>수입 항목 '+S.incomeAccounts.length+'개</h3><div id="incAccRows">'
+  +S.incomeAccounts.map(a=>accRow("income",a)).join("")+'</div>'
+  +'<div class="row"><button class="btn" onclick="addAccRow(\'income\')">항목 추가하기</button>'
+  +'<div class="totalbar" style="margin-top:0"><span>수입 예산 합계</span><span id="incBudgetTotal">'+fmt(incBudget)+'</span></div></div>'
+  +'<h3>지출 항목 '+S.expenseAccounts.length+'개</h3><div id="expAccRows">'
+  +S.expenseAccounts.map(a=>accRow("expense",a)).join("")+'</div>'
+  +'<div class="row"><button class="btn" onclick="addAccRow(\'expense\')">항목 추가하기</button>'
+  +'<div class="totalbar" style="margin-top:0"><span>지출 예산 합계</span><span id="expBudgetTotal">'+fmt(expBudget)+'</span></div></div>'
+  +'<button class="primary" onclick="saveAccounts()">변경사항 및 예산 저장하기</button>'
+  +'<h3>엑셀로 한 번에 올리기</h3>'
+  +'<p class="small">양식을 내려받아 엑셀에서 항목과 예산을 적고, CSV 파일로 저장해 올려 주세요. 미리보기에서 확인한 뒤 저장됩니다. 같은 이름 항목은 성격과 예산이 바뀌고, 새 이름은 항목으로 더해집니다. 기존 항목은 지워지지 않습니다.</p>'
+  +'<div class="row"><button class="btn" onclick="downloadAccountTemplate()">엑셀 양식 내려받기 (CSV)</button>'
+  +'<label class="btn" style="text-align:center;margin:0">파일 올리기<input type="file" accept=".csv,.txt" style="display:none" onchange="importAccountsCSV(this)"></label></div>'
+  +'<div id="accountImportPreview"></div>';
+}
+function updateAccountTotals(){
+ [["income","incBudgetTotal"],["expense","expBudgetTotal"]].forEach(pair=>{
+  let total=0;
+  document.querySelectorAll('.accrow[data-type="'+pair[0]+'"] .aBudget').forEach(el=>{total+=Number(el.value)||0});
+  const el=document.getElementById(pair[1]);if(el)el.textContent=fmt(total);
+ });
+}
+function downloadAccountTemplate(){
+ let csv="구분,항목 이름,성격,1년 예산\n";
+ S.incomeAccounts.forEach(a=>{csv+="수입,"+a.name+","+(a.receipt?"영수증 들어감":"영수증 안 들어감")+","+(Number(a.budget)||0)+"\n"});
+ S.expenseAccounts.forEach(a=>{csv+="지출,"+a.name+","+(a.tax==="taxable"?"급여·세금 신고 대상":a.tax==="nontax"?"세금 없음":"운영비")+","+(Number(a.budget)||0)+"\n"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+ a.download="계정과목-예산-양식.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function importAccountsCSV(input){
+ const f=input.files[0];if(!f)return;
+ if(f.size>5*1024*1024){alert("파일이 5MB보다 큽니다.");return}
+ f.text().then(text=>{
+  const lines=text.replace(/^\ufeff/,"").trim().split(/\r?\n/);
+  pendingAccountImport=[];let rowsHtml="";
+  lines.slice(1).forEach((line,i)=>{
+   if(!line.trim())return;
+   const p=parseCSVLine(line).map(x=>x.trim());
+   const type=p[0]==="수입"?"income":p[0]==="지출"?"expense":null;
+   const name=p[1]||"",nature=p[2]||"";
+   const budget=Number(String(p[3]||"").replace(/[^0-9.-]/g,""))||0;
+   let tag=null;
+   if(type==="income")tag=/안 들어감|제외/.test(nature)?false:/들어감|가능/.test(nature)?true:null;
+   if(type==="expense")tag=/세금 신고|과세|급여/.test(nature)?"taxable":/세금 없음|비과세/.test(nature)?"nontax":/운영비/.test(nature)?"operating":null;
+   const ok=!!type&&!!name&&tag!==null;
+   const err=!type?"구분은 수입 또는 지출로 적어 주세요":!name?"항목 이름이 없습니다":"성격 표시를 확인해 주세요";
+   if(ok)pendingAccountImport.push({type,name,tag,budget});
+   rowsHtml+='<tr'+(ok?"":' style="background:#fdecea"')+'><td>'+(i+2)+'</td><td>'+esc(p[0]||"")+'</td><td>'+esc(name)+'</td><td>'+esc(nature)+'</td><td class="num">'+num(budget)+'</td><td>'+(ok?"정상":'<span class="over">'+err+'</span>')+'</td></tr>';
+  });
+  document.getElementById("accountImportPreview").innerHTML='<h4>올리기 전 미리보기</h4>'
+   +'<p class="small">정상 '+pendingAccountImport.length+'줄만 반영됩니다. 오류 줄은 반영되지 않으니 파일을 고쳐 다시 올려 주세요.</p>'
+   +'<div style="overflow-x:auto"><table><tr><th>줄</th><th>구분</th><th>항목 이름</th><th>성격</th><th class="num">1년 예산</th><th>확인</th></tr>'+rowsHtml+'</table></div>'
+   +(pendingAccountImport.length?'<button class="primary" onclick="saveAccountImport()">미리보기 확인하고 저장하기</button>':"");
+ });
+}
+function saveAccountImport(){
+ if(!pendingAccountImport.length)return;
+ const importedSeen={};
+ pendingAccountImport.forEach(r=>{
+  // 식대·유류비 등 옛 이름은 목회 활동비로 합쳐서 반영합니다
+  const name=(r.type==="expense"&&RENAME_EXP[r.name])?RENAME_EXP[r.name]:r.name;
+  const list=accounts(r.type);
+  let a=list.find(x=>x.name===name);
+  if(!a){a={id:uid(),name:name,budget:0};list.push(a)}
+  if(r.type==="income")a.receipt=r.tag;else a.tax=r.tag;
+  const seenKey=r.type+"|"+name;
+  if(importedSeen[seenKey])a.budget=(Number(a.budget)||0)+r.budget;
+  else{a.budget=r.budget;importedSeen[seenKey]=true}
+ });
+ const n=pendingAccountImport.length;pendingAccountImport=[];
+ save();
+ alert(n+"개 항목을 반영했습니다.");render();
+}
+function editCategories(){
+ accountPanelOpen=true;go("home");
+ setTimeout(()=>{const el=document.getElementById("accountPanel");if(el)el.scrollIntoView({behavior:"smooth"})},60);
+}
+function homeHTML(){
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1;
+ const inc=sum(entriesIn(y,m).filter(e=>e.type==="income"));
+ const exp=sum(entriesIn(y,m).filter(e=>e.type==="expense"));
+ const bal=balanceUntil("9999-12-31");
+ const menus=[
+  ["ledger","장부 쓰기","헌금 등 수입과 지출을 기록하고, 지출결의서를 인쇄해요.","#2f6b4f","장"],
+  ["dashboard","우리 교회 살림 보기","현재 통장 잔액과 월별 헌금·예산 현황을 한눈에 봐요.","#2b4c8c","살"],
+  ["quarterly","분기 회계 보고서 인쇄","제직회·감사용 분기별 수입·지출 결산서를 A4로 출력해요.","#a85b12","분"],
+  ["tax","연말 세금·기부금 서류 인쇄","교역자 세금신고 자료와 성도 기부금영수증을 A4로 출력해요.","#7a4a8c","세"]];
+ const below=[
+  ["members","교적","성도 등록·검색·직분과 상태별 보기","#2f6b4f","교"],
+  ["visits","심방","가정·병원·전화·상담 심방 기록","#2b4c8c","심"],
+  ["attendance","출석 통계","주일 출석 체크와 출석 통계","#a85b12","출"],
+  ["settings","기초설정","교회 정보·결재란·교역자 등록","#5a6b4f","기"]];
+ return '<section class="hero"><h2>무엇을 하시겠어요?</h2><p>아래 큰 메뉴 중 하나를 눌러 주세요.</p></section>'
+ +'<div class="grid">'
+ +'<div class="card"><div class="label">이번 달 들어온 헌금·수입</div><div class="big">'+fmt(inc)+'</div></div>'
+ +'<div class="card"><div class="label">이번 달 나간 돈</div><div class="big">'+fmt(exp)+'</div></div>'
+ +'<div class="card"><div class="label">현재 통장 잔액 (이월금 포함)</div><div class="big">'+fmt(bal)+'</div></div></div>'
+ +'<div id="accountPanel" style="margin-top:16px">'
+ +'<button class="panel-head" onclick="accountPanelOpen=!accountPanelOpen;render()"><span>계정과목·예산 설정<small>수입 항목 '+S.incomeAccounts.length+'개 · 지출 항목 '+S.expenseAccounts.length+'개 · 항목 이름·성격·1년 예산을 정해요</small></span><span>'+(accountPanelOpen?"접기 ▲":"펼치기 ▼")+'</span></button>'
+ +(accountPanelOpen?'<section class="card" style="margin-top:10px">'+accountPanelInnerHTML()+'</section>':"")
+ +'</div>'
+ +'<div class="grid2" style="margin-top:16px">'
+ +menus.map(x=>'<button class="card menu" onclick="goFinance(\''+x[0]+'\')"><span class="ic" style="background:'+x[3]+'">'+x[4]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p><span class="go">들어가기 &gt;</span></button>').join("")
+ +'</div>'
+ +'<h3 style="margin-top:30px">교적·심방·출석</h3>'
+ +'<div class="grid2">'
+ +below.map(x=>'<button class="card menu" onclick="go(\''+x[0]+'\')"><span class="ic" style="background:'+x[3]+'">'+x[4]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p><span class="go">들어가기 &gt;</span></button>').join("")
+ +'</div><div class="notice">이 장부는 인터넷에 올라가지 않습니다. 적은 내용은 이 컴퓨터 브라우저 안에만 저장됩니다.</div>';
+}
+function shiftMonth(d){const[y,m]=ledgerMonth.split("-").map(Number);const dt=new Date(y,m-1+d,1);
+ ledgerMonth=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");render()}
+function setLedgerType(t){ledgerType=t;editId=null;formCat=null;render()}
+function setLedgerMonth(v){if(v){ledgerMonth=v;render()}}
+function roleOfMember(name){const m=S.members.find(x=>x.name===name);return m&&m.role?m.role:""}
+function pickCat(id){formCat=id;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.id===id));
+ const sel=document.getElementById("fClergyWrap");if(sel)sel.style.display=isClergyCat(id)?"block":"none"}
+function isClergyCat(id){const a=accById("expense",id);return a&&(a.tax==="taxable"||a.tax==="nontax")}
+function quickAdd(n){const el=document.getElementById("fAmount");el.value=(Number(el.value)||0)+n;amountKor()}
+function amountKor(){const el=document.getElementById("fAmount"),k=document.getElementById("fKor");
+ if(el&&k)k.textContent=korShort(el.value)}
+function catRadios(type){
+ return '<div class="chips">'
+  +accounts(type).map(a=>'<label class="chip '+(formCat===a.id?"on":"")+'" data-id="'+a.id+'">'
+   +'<input type="radio" name="fCat" value="'+a.id+'" '+(formCat===a.id?"checked":"")+' onchange="pickCat(\''+a.id+'\')">'
+   +esc(a.name)+(type==="income"?(a.receipt?' · 영수증 들어감':' · 영수증 안 들어감')
+     :(a.tax==="taxable"?' · 세금 신고 대상':a.tax==="nontax"?' · 세금 없음':' · 운영비'))
+   +'</label>').join("")
+  +'</div><button type="button" class="mini" style="margin-top:10px" onclick="editCategories()">종류 수정하기</button>';
+}
+function ledgerHTML(){
+ const[y,m]=ledgerMonth.split("-").map(Number);
+ const list=entriesIn(y,m).filter(e=>e.type===ledgerType).sort((a,b)=>a.date<b.date?-1:1);
+ const total=sum(list);
+ const edit=editId?S.entries.find(e=>e.id===editId):null;
+ if(!formCat||!accById(ledgerType,formCat))formCat=edit?edit.categoryId:accounts(ledgerType)[0].id;
+ const clergyList=[S.settings.pastor].concat(S.settings.clergy.map(c=>c.name));
+ let h='<h2 class="page">장부 쓰기</h2><p class="desc">헌금과 지출을 적고, 지출결의서를 인쇄해요.</p>';
+ h+='<div class="tabs"><button class="'+(ledgerType==="income"?"on":"")+'" onclick="setLedgerType(\'income\')">수입 (헌금)</button>'
+   +'<button class="'+(ledgerType==="expense"?"on":"")+'" onclick="setLedgerType(\'expense\')">지출</button></div>';
+ h+='<div class="monthbar"><button class="btn" onclick="shiftMonth(-1)">지난달</button><div class="m">'+y+'년 '+m+'월</div><button class="btn" onclick="shiftMonth(1)">다음달</button>'
+   +'<label style="margin:0">달 선택 <input type="month" value="'+ledgerMonth+'" onchange="setLedgerMonth(this.value)" style="width:auto" aria-label="달 선택"></label></div>';
+ h+='<div class="tabs">'
+   +'<button class="'+(ledgerMode==="single"?"on":"")+'" onclick="ledgerMode=\'single\';render()">한 분씩 기록</button>'
+   +'<button class="'+(ledgerMode==="bulk"?"on":"")+'" onclick="ledgerMode=\'bulk\';render()">여러 분 한꺼번에 기록</button>'
+   +'<button class="'+(ledgerMode==="excel"?"on":"")+'" onclick="ledgerMode=\'excel\';render()">엑셀로 한꺼번에 올리기</button></div>';
+ if(ledgerMode==="bulk"){h+=bulkHTML()}
+ else if(ledgerMode==="excel"){h+=excelHTML()}
+ else{
+  h+='<section class="card" style="margin-top:14px"><h3 style="margin-top:0">'
+    +(edit?"기록 고치기":ledgerType==="income"?"헌금 기록하기":"지출 기록하기")+'</h3>';
+  h+='<label>날짜</label><input type="date" id="fDate" value="'+(edit?edit.date:(ledgerMonth===todayStr().slice(0,7)?todayStr():ledgerMonth+"-01"))+'">';
+  if(ledgerType==="income"){
+   h+='<label>헌금하신 분 이름</label>'
+     +'<div class="row"><input id="fName" value="'+esc(edit?edit.name:"")+'" placeholder="이름을 직접 적어 주세요">'
+     +'<select aria-label="교적에서 이름 고르기" onchange="if(this.value)document.getElementById(\'fName\').value=this.value">'
+     +'<option value="">교적에서 고르기</option>'
+     +S.members.map(mm=>'<option value="'+esc(mm.name)+'">'+esc(mm.name)+(mm.role?" ("+esc(mm.role)+")":"")+'</option>').join("")
+     +'</select></div>'
+     +'<p><label style="font-weight:400"><input type="checkbox" id="fAnon" '+(edit&&!edit.name?"checked":"")+'> 이름 없이 (무명헌금)</label></p>'
+     +'<p class="small">기부금영수증을 드리려면 성함이 필요합니다. 무명헌금은 영수증을 드릴 수 없습니다.</p>';
+   h+='<label>헌금 종류</label>'+catRadios("income");
+  }else{
+   h+='<label>지출 항목</label>'+catRadios("expense");
+  }
+  h+='<label>금액 (원)</label><input type="number" id="fAmount" inputmode="numeric" value="'+(edit?edit.amount:"")+'" oninput="amountKor()" placeholder="0">'
+    +'<div class="quick"><button onclick="quickAdd(1000)">+1천</button><button onclick="quickAdd(5000)">+5천</button><button onclick="quickAdd(10000)">+1만</button><button onclick="quickAdd(50000)">+5만</button><button onclick="quickAdd(100000)">+10만</button><button onclick="quickAdd(500000)">+50만</button><button onclick="document.getElementById(\'fAmount\').value=\'\';amountKor()">지우기</button></div>'
+    +'<div class="kor" id="fKor"></div>';
+  if(ledgerType==="expense"){
+   h+='<label>내용</label><input id="fContent" value="'+esc(edit?(edit.content||""):"")+'" placeholder="예: 1월 전기요금, 심방 선물">';
+   h+='<label>받는 분 / 거래처</label><input id="fName" value="'+esc(edit?edit.name:"")+'" placeholder="예: 한국전력, 문구점">';
+   h+='<div id="fClergyWrap" style="display:'+(isClergyCat(formCat)?"block":"none")+'"><label>어느 교역자님 사례인가요?</label><select id="fClergy">'
+     +clergyList.map(n=>'<option '+(edit&&edit.clergyName===n?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select>'
+     +'<p class="small">연말 종교인소득 서류에 자동으로 모입니다.</p></div>';
+  }
+  h+='<label>메모 (선택)</label><input id="fMemo" value="'+esc(edit?edit.memo:"")+'" placeholder="필요하면 적어 주세요">';
+  h+='<button class="primary" onclick="saveEntry()">'+(edit?"고친 내용 저장하기":ledgerType==="income"?"헌금 기록하기":"지출 기록하기")+'</button>';
+  if(edit)h+='<button class="btn" style="width:100%;margin-top:10px" onclick="editId=null;formCat=null;render()">취소</button>';
+  h+='</section>';
+ }
+ // 목록
+ h+='<h3 style="margin-top:30px">'+y+'년 '+m+'월 '+(ledgerType==="income"?"수입 내역":"지출 내역")
+   +' <span class="small">'+list.length+'건 · 합계 '+fmt(total)+'</span></h3>';
+ if(ledgerType==="expense"&&list.length)
+  h+='<button class="btn" onclick="printExpenseStatement()">이 달 지출명세서 인쇄</button>';
+ if(!list.length)h+='<div class="card" style="margin-top:12px">아직 적은 내용이 없습니다. 위에서 적어 주세요.</div>';
+ const byDate={};list.forEach(e=>{(byDate[e.date]=byDate[e.date]||[]).push(e)});
+ Object.keys(byDate).sort().forEach(d=>{
+  h+='<div class="day"><div class="dayhead"><span>'+d+'</span><span>'+fmt(sum(byDate[d]))+'</span></div>';
+  byDate[d].forEach(e=>{
+   h+='<div class="entry"><span class="tag">'+esc(e.categoryName)+'</span>'
+     +(e.content?'<span>'+esc(e.content)+'</span>':"")
+     +'<span>'+esc(e.name||"이름 없이")+(e.type==="income"&&roleOfMember(e.name)?' <span class="small">('+esc(roleOfMember(e.name))+')</span>':"")+'</span>'
+     +(e.memo?'<span class="small">'+esc(e.memo)+'</span>':"")
+     +'<span class="amt">'+fmt(e.amount)+'</span>'
+     +(e.type==="expense"?'<button class="mini" onclick="printVoucher(\''+e.id+'\')">결의서</button>':"")
+     +'<button class="mini" onclick="startEdit(\''+e.id+'\')">고치기</button>'
+     +'<button class="mini" onclick="deleteEntry(\''+e.id+'\')">지우기</button></div>';
+  });
+  h+='</div>';
+ });
+ h+='<div class="totalbar"><span>이 달 합계 ('+list.length+'건)</span><span>'+fmt(total)+'</span></div>';
+ return h;
+}
+function excelHTML(){
+ return '<section class="card" style="margin-top:14px"><h3 style="margin-top:0">엑셀로 한꺼번에 올리기</h3>'
+  +'<p class="small">1. 양식을 내려받아 엑셀에서 적어 주세요. 종류 이름은 장부 항목 이름과 똑같이 적어야 합니다.<br>'
+  +'2. 엑셀에서 <b>CSV 파일</b>로 저장해 올려 주세요. 칸 순서는 '+(ledgerType==="expense"?"날짜, 종류, 성함, 내용, 금액, 메모":"날짜, 종류, 성함, 금액, 메모")+'입니다.<br>'
+  +'3. 미리보기에서 정상 줄과 오류 줄을 확인한 뒤 저장해 주세요.</p>'
+  +'<div class="row"><button class="btn" onclick="downloadTemplate()">양식 내려받기 (CSV)</button>'
+  +'<label class="btn" style="text-align:center;margin:0">파일 올리기<input type="file" accept=".csv,.txt" style="display:none" onchange="importCSV(this)"></label></div>'
+  +(ledgerType==="expense"?'<label>사례비인 경우 어느 교역자님 사례인가요?</label><select id="bulkClergy">'+clergyNames().map(n=>'<option>'+esc(n)+'</option>').join("")+'</select>':"")
+  +'<div id="importPreview"></div></section>';
+}
+function afterLedger(){amountKor();if(ledgerMode==="bulk")bulkTotal()}
+function saveEntry(){
+ const date=document.getElementById("fDate").value;
+ const amount=Number(document.getElementById("fAmount").value)||0;
+ if(!date||amount<=0){alert("날짜와 금액을 확인해 주세요.");return}
+ const acc=accById(ledgerType,formCat);if(!acc){alert("종류를 골라 주세요.");return}
+ let name=document.getElementById("fName").value.trim();
+ const anon=document.getElementById("fAnon");
+ if(anon&&anon.checked)name="";
+ const clergyEl=document.getElementById("fClergy");
+ const contentEl=document.getElementById("fContent");
+ const data={type:ledgerType,date,categoryId:acc.id,categoryName:acc.name,name,amount,
+   content:contentEl?contentEl.value.trim():"",
+   memo:document.getElementById("fMemo").value.trim(),
+   clergyName:(ledgerType==="expense"&&isClergyCat(acc.id)&&clergyEl)?clergyEl.value:""};
+ if(editId){Object.assign(S.entries.find(e=>e.id===editId),data);editId=null}
+ else S.entries.push(Object.assign({id:uid()},data));
+ ledgerMonth=date.slice(0,7);save();render();
+}
+function startEdit(id){const e=S.entries.find(x=>x.id===id);if(!e)return;
+ ledgerType=e.type;ledgerMonth=e.date.slice(0,7);editId=id;formCat=e.categoryId;ledgerMode='single';render();window.scrollTo(0,0)}
+function deleteEntry(id){if(!confirm("이 기록을 지울까요?"))return;
+ S.entries=S.entries.filter(e=>e.id!==id);if(editId===id)editId=null;save();render()}
+function bulkHTML(){
+ const cats=accounts(ledgerType);
+ const commonDate=ledgerMonth===todayStr().slice(0,7)?todayStr():ledgerMonth+"-01";
+ let h='<section class="card" style="margin-top:14px"><h3 style="margin-top:0">여러 분 한꺼번에 기록</h3>'
+  +'<label>날짜 (모두 같은 날짜)</label><input type="date" id="bulkDate" value="'+commonDate+'">'
+  +'<div class="bulk-head'+(ledgerType==="expense"?" expense":"")+'"><span>'+(ledgerType==="income"?"이름":"받는 분 / 거래처")+'</span><span>종류</span>'+(ledgerType==="expense"?"<span>내용</span>":"")+'<span>금액</span><span>메모</span><span></span></div>'
+  +(ledgerType==="income"?'<datalist id="memberNames">'+S.members.map(m=>'<option value="'+esc(m.name)+'">').join("")+'</datalist>':"")
+  +'<div id="bulkRows">';
+ for(let i=0;i<5;i++)h+=bulkRow(cats);
+ h+='</div><button class="btn" onclick="addBulkRow()">줄 더하기</button>'
+  +(ledgerType==="expense"?'<label>사례비인 경우 어느 교역자님 사례인가요?</label><select id="bulkClergy">'+clergyNames().map(n=>'<option>'+esc(n)+'</option>').join("")+'</select><p class="small">사례비 항목으로 적은 줄은 이 교역자님 연말 서류에 자동으로 모입니다.</p>':"")
+  +'<div class="totalbar"><span>입력 합계</span><span id="bulkSum">0원</span></div>'
+  +'<label>'+(ledgerType==="income"?"세어 본 헌금 총액":"세어 본 지출 총액")+' (실제로 센 돈)</label>'
+  +'<input type="number" id="counted" inputmode="numeric" oninput="bulkTotal()" placeholder="0">'
+  +'<div class="kor" id="bulkDiff"></div>'
+  +'<button class="primary" onclick="saveBulk()">한꺼번에 저장하기</button></section>';
+ return h;
+}
+function bulkRow(cats){
+ cats=cats||accounts(ledgerType);
+ return '<div class="bulkrow'+(ledgerType==="expense"?" expense":"")+'">'
+ +'<input class="bName" '+(ledgerType==="income"?'list="memberNames" ':"")+'placeholder="'+(ledgerType==="income"?"이름 고르기/적기":"받는 분 / 거래처")+'">'
+ +'<select class="bCat">'+cats.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join("")+'</select>'
+ +(ledgerType==="expense"?'<input class="bContent" placeholder="내용 (예: 전기요금)">':"")
+ +'<input type="number" class="bAmt" inputmode="numeric" placeholder="금액" oninput="bulkTotal()">'
+ +'<input class="bMemo" placeholder="메모">'
+ +'<button class="mini" onclick="this.parentElement.remove();bulkTotal()">지우기</button></div>';
+}
+function addBulkRow(){document.getElementById("bulkRows").insertAdjacentHTML("beforeend",bulkRow())}
+function bulkTotal(){
+ const amts=[...document.querySelectorAll(".bAmt")].map(el=>Number(el.value)||0);
+ const total=amts.reduce((a,b)=>a+b,0);
+ const s=document.getElementById("bulkSum");if(s)s.textContent=fmt(total);
+ const c=document.getElementById("counted"),d=document.getElementById("bulkDiff");
+ if(c&&d&&c.value!==""){const diff=total-(Number(c.value)||0);
+  d.textContent=diff===0?"세어 본 총액과 일치합니다.":"차이가 "+fmt(Math.abs(diff))+" 있습니다. 다시 확인해 주세요.";
+  d.style.color=diff===0?"var(--green)":"var(--red)";}
+ return total;
+}
+function saveBulk(){
+ const date=document.getElementById("bulkDate").value;
+ if(!date){alert("날짜를 확인해 주세요.");return}
+ const rows=[...document.querySelectorAll(".bulkrow")];let added=0;
+ rows.forEach(r=>{
+  const amount=Number(r.querySelector(".bAmt").value)||0;
+  const acc=accById(ledgerType,r.querySelector(".bCat").value);
+  if(amount<=0||!acc)return;
+  S.entries.push({id:uid(),type:ledgerType,date,categoryId:acc.id,categoryName:acc.name,
+   name:r.querySelector(".bName").value.trim(),amount,content:r.querySelector(".bContent")?r.querySelector(".bContent").value.trim():"",memo:r.querySelector(".bMemo").value.trim(),
+   clergyName:(ledgerType==="expense"&&isClergyCat(acc.id))?(document.getElementById("bulkClergy")?document.getElementById("bulkClergy").value:S.settings.pastor):""});
+  added++;
+ });
+ if(!added){alert("저장할 내용이 없습니다. 금액을 확인해 주세요.");return}
+ ledgerMonth=date.slice(0,7);
+ save();ledgerMode="single";alert(added+"건을 저장했습니다.");render();
+}
+function downloadTemplate(){
+ const csv=ledgerType==="expense"
+  ?"날짜,종류,성함,내용,금액,메모\n"+todayStr()+",교회 관리·공과금,한국전력,전기요금,50000,\n"
+  :"날짜,종류,성함,금액,메모\n"+todayStr()+",주일헌금,홍길동,50000,\n";
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+ a.download="장부-양식.csv";a.click();URL.revokeObjectURL(a.href);
+}
+let pendingImport=[];
+function parseCSVLine(line){
+ const out=[];let cur="",q=false;
+ for(let i=0;i<line.length;i++){
+  const c=line[i];
+  if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c==='"')q=true;
+  else if(c===","){out.push(cur);cur=""}
+  else cur+=c;
+ }
+ out.push(cur);return out;
+}
+function importCSV(input){
+ const f=input.files[0];if(!f)return;
+ if(f.size>5*1024*1024){alert("파일이 5MB보다 큽니다.");return}
+ f.text().then(text=>{
+  const lines=text.replace(/^\ufeff/,"").trim().split(/\r?\n/);
+  const header=parseCSVLine(lines[0]||"").map(x=>x.trim());
+  const hasContent=header.includes("내용");
+  pendingImport=[];let rowsHtml="";
+  lines.slice(1).forEach((line,i)=>{
+   if(!line.trim())return;
+   const p=parseCSVLine(line).map(x=>x.trim());
+   const acc=accounts(ledgerType).find(a=>a.name===p[1]);
+   const content=hasContent?(p[3]||""):"";
+   const amount=Number(String(p[hasContent?4:3]||"").replace(/[^0-9.-]/g,""))||0;
+   const ok=/^\d{4}-\d{2}-\d{2}$/.test(p[0])&&acc&&amount>0;
+   const err=!ok?(!/^\d{4}-\d{2}-\d{2}$/.test(p[0])?"날짜 형식 오류":!acc?"종류 이름이 장부 항목과 다릅니다":"금액 오류"):"";
+   if(ok)pendingImport.push({id:uid(),type:ledgerType,date:p[0],categoryId:acc.id,categoryName:acc.name,
+    name:p[2]||"",amount,content,memo:p[hasContent?5:4]||"",clergyName:(ledgerType==="expense"&&isClergyCat(acc.id))?(document.getElementById("bulkClergy")?document.getElementById("bulkClergy").value:S.settings.pastor):""});
+   rowsHtml+='<tr'+(ok?"":' style="background:#fdecea"')+'><td>'+(i+2)+'</td><td>'+esc(p[0]||"")+'</td><td>'+esc(p[1]||"")+'</td><td>'+esc(p[2]||"")+'</td>'+(hasContent?'<td>'+esc(content)+'</td>':"")+'<td class="num">'+num(amount)+'</td><td>'+(ok?"정상":'<span class="over">'+err+'</span>')+'</td></tr>';
+  });
+  const el=document.getElementById("importPreview");
+  el.innerHTML='<h4>올리기 전 미리보기</h4><p class="small">정상 '+pendingImport.length+'줄만 저장됩니다. 오류 줄은 저장되지 않으니 파일을 고쳐 다시 올려 주세요.</p>'
+   +'<div style="overflow-x:auto"><table><tr><th>줄</th><th>날짜</th><th>종류</th><th>성함</th>'+(hasContent?'<th>내용</th>':"")+'<th class="num">금액</th><th>확인</th></tr>'+rowsHtml+'</table></div>'
+   +(pendingImport.length?'<button class="primary" onclick="saveImport()">미리보기 확인하고 저장하기</button>':"");
+ });
+}
+function saveImport(){
+ if(!pendingImport.length)return;
+ S.entries=S.entries.concat(pendingImport);
+ const n=pendingImport.length;
+ if(pendingImport.length)ledgerMonth=pendingImport[0].date.slice(0,7);
+ pendingImport=[];
+ save();ledgerMode="single";alert(n+"건을 저장했습니다.");render();
+}
+function printVoucher(id){
+ const e=S.entries.find(x=>x.id===id);if(!e)return;
+ const d=new Date(),written=d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일";
+ printHTML('<div class="official"><h2>지출결의서</h2><p class="center" style="text-align:center">'+esc(S.settings.church)+'</p>'+approvalTable()
+ +'<table style="margin-top:14px"><tr class="sec"><th colspan="4">지출 내용</th></tr>'
+ +'<tr><td class="lbl" style="width:24%">지출일</td><td>'+e.date+'</td><td class="lbl" style="width:24%">작성일</td><td>'+written+'</td></tr>'
+ +'<tr><td class="lbl">항목</td><td colspan="3">'+esc(e.categoryName)+'</td></tr>'
+ +'<tr><td class="lbl">금액</td><td colspan="3" class="voucher-amount">금 '+korFull(e.amount)+'원정 &nbsp; ('+fmt(e.amount)+')</td></tr>'
+ +'<tr><td class="lbl">내용</td><td colspan="3">'+esc(e.content||e.memo||"")+'</td></tr>'
+ +'<tr><td class="lbl">받는 분 / 거래처</td><td colspan="3">'+esc(e.name)+(e.clergyName?' ('+esc(e.clergyName)+' 교역자 사례)':"")+'</td></tr>'
+ +(e.content&&e.memo?'<tr><td class="lbl">메모</td><td colspan="3">'+esc(e.memo)+'</td></tr>':"")
+ +'<tr><td class="lbl">회계 담당</td><td colspan="3">'+esc(S.settings.accountant||"")+'</td></tr></table>'
+ +'<p style="margin-top:18px">위와 같이 지출하고자 하오니 결재하여 주시기 바랍니다.</p>'
+ +'<div class="seal" style="height:180px">영수증 첨부 칸 (영수증을 여기에 붙여 주세요)</div>'
+ +'<p style="margin-top:16px;text-align:center">'+esc(S.settings.church)+(S.settings.address?' · '+esc(S.settings.address):"")+(S.settings.phone?' · 전화 '+esc(S.settings.phone):"")+'</p>'
+ +'<div class="sign">'+esc(S.settings.church)+' &nbsp; 회계 담당 '+esc(S.settings.accountant||"__________________")+' (인)</div></div>');
+}
+function printExpenseStatement(){
+ const[y,m]=ledgerMonth.split("-").map(Number);
+ const list=entriesIn(y,m).filter(e=>e.type==="expense").sort((a,b)=>a.date<b.date?-1:1);
+ const d=new Date(),written=d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일";
+ printHTML('<div class="official"><h2>지출명세서</h2>'
+ +'<p class="center" style="text-align:center">'+esc(S.settings.church)+' · '+y+'년 '+m+'월</p>'+approvalTable()
+ +'<table style="margin-top:14px"><tr><th>날짜</th><th>항목</th><th>내용</th><th class="num">금액</th></tr>'
+ +(list.length?list.map(e=>'<tr><td>'+e.date+'</td><td>'+esc(e.categoryName)+'</td><td>'+esc(e.content||e.memo||"")+(e.name?' · '+esc(e.name):"")+'</td><td class="num">'+num(e.amount)+'</td></tr>').join("")
+   :'<tr><td colspan="4">지출 내역이 없습니다.</td></tr>')
+ +'<tr><th colspan="3">합계 ('+list.length+'건)</th><th class="num">'+num(sum(list))+'</th></tr></table>'
+ +'<div class="sign">작성일: '+written+'<br>'+esc(S.settings.church)+' &nbsp; 회계 담당 '+esc(S.settings.accountant||"__________________")+' (인)</div></div>');
+}
+function yearOptions(sel){let h="";const cy=new Date().getFullYear();
+ for(let y=cy+1;y>=cy-10;y--)h+='<option value="'+y+'" '+(y===sel?"selected":"")+'>'+y+'년</option>';return h}
+function categoryTotals(type,year,months){
+ const list=entriesIn(year).filter(e=>e.type===type&&(!months||months.includes(+e.date.slice(5,7))));
+ return accounts(type).map(a=>({acc:a,total:sum(list.filter(e=>e.categoryId===a.id))}));
+}
+function clergyPayHTML(){
+ const now=new Date();
+ const lastMonth=dashYear<now.getFullYear()?12:dashYear===now.getFullYear()?now.getMonth()+1:0;
+ const people=[{name:S.settings.pastor,role:"담임목사",startDate:S.settings.pastorStart||""}]
+  .concat(S.settings.clergy.map(c=>({name:c.name,role:c.role||"",startDate:c.startDate||""})));
+ let h='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">교역자 사례비 지급 현황 ('+dashYear+'년)</h3>'
+  +'<p class="small">사례비(세금 신고 대상) 항목으로 기록한 달은 지급, 기록이 없는 달은 미지급으로 표시합니다. 지급 시작일은 기초설정 교역자 등록에서 정할 수 있습니다.</p>';
+ if(!lastMonth){h+='<p>아직 시작되지 않은 해입니다.</p></section>';return h}
+ people.forEach(person=>{
+  const startMonth=person.startDate&&+person.startDate.slice(0,4)===dashYear?+person.startDate.slice(5,7)
+   :person.startDate&&+person.startDate.slice(0,4)>dashYear?13:1;
+  h+='<h4>'+esc(person.name)+(person.role?' <span class="small">('+esc(person.role)+')</span>':"")
+   +(person.startDate?' <span class="small">지급 시작 '+esc(person.startDate)+'</span>':' <span class="small">지급 시작일 미설정</span>')+'</h4>'
+   +'<div style="overflow-x:auto"><table><tr><th>월</th>';
+  for(let m=1;m<=lastMonth;m++)h+='<th class="num">'+m+'월</th>';
+  h+='</tr><tr><td>사례비</td>';
+  for(let m=1;m<=lastMonth;m++){
+   if(m<startMonth){h+='<td class="num pay-na">—</td>';continue}
+   const amt=sum(entriesIn(dashYear,m).filter(e=>{
+    if(e.type!=="expense"||e.clergyName!==person.name)return false;
+    const a=accById("expense",e.categoryId);return a&&a.tax==="taxable";
+   }));
+   h+='<td class="num '+(amt>0?"pay-ok":"pay-no")+'">'+(amt>0?"지급<br>"+num(amt):"미지급")+'</td>';
+  }
+  h+='</tr></table></div>';
+ });
+ h+='</section>';
+ return h;
+}
+function dashboardHTML(){
+ const inc=sum(entriesIn(dashYear).filter(e=>e.type==="income"));
+ const exp=sum(entriesIn(dashYear).filter(e=>e.type==="expense"));
+ const balNow=balanceUntil("9999-12-31");
+ let h='<h2 class="page">우리 교회 살림 보기</h2><p class="desc">현재 통장 잔액과 월별 헌금·예산 현황을 한눈에 봅니다.</p>';
+ h+='<div class="grid">'
+  +'<div class="card"><div class="label">현재 통장 잔액 (이월금 '+fmt(S.settings.opening)+' 포함)</div><div class="big">'+fmt(balNow)+'</div></div>'
+  +'<div class="card"><div class="label">올해('+dashYear+'년) 들어온 돈</div><div class="big">'+fmt(inc)+'</div></div>'
+  +'<div class="card"><div class="label">올해('+dashYear+'년) 쓴 돈</div><div class="big">'+fmt(exp)+'</div></div></div>';
+ h+='<label>연도</label><select onchange="dashYear=+this.value;render()">'+yearOptions(dashYear)+'</select>';
+ const months=[];let running=balanceUntil(dashYear+"-01-01");
+ for(let m=1;m<=12;m++){
+  const mi=sum(entriesIn(dashYear,m).filter(e=>e.type==="income"));
+  const me=sum(entriesIn(dashYear,m).filter(e=>e.type==="expense"));
+  running+=mi-me;
+  months.push({m,inc:mi,exp:me,bal:running});
+ }
+ const max=Math.max(1,...months.map(x=>Math.max(x.inc,x.exp)));
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">월별 헌금·지출</h3>'
+  +'<p class="small"><span style="color:var(--green)">■</span> 수입(헌금) &nbsp; <span style="color:#c46a2b">■</span> 지출</p>';
+ months.forEach(x=>{
+  h+='<div class="bar-row"><span>'+x.m+'월</span><div>'
+   +'<div class="bar"><i style="width:'+(x.inc/max*100)+'%;background:var(--green)"></i></div>'
+   +'<div class="bar" style="margin-top:3px"><i style="width:'+(x.exp/max*100)+'%;background:#c46a2b"></i></div></div>'
+   +'<span>'+num(x.inc)+'<br>'+num(x.exp)+'</span></div>';
+ });
+ h+='<button class="btn" onclick="showMonthTable=!showMonthTable;render()">숫자표로 보기</button>';
+ if(showMonthTable){
+  h+='<div style="overflow-x:auto"><table style="margin-top:12px"><tr><th>월</th><th class="num">수입</th><th class="num">지출</th><th class="num">잔액</th></tr>'
+   +months.map(x=>'<tr><td>'+x.m+'월</td><td class="num">'+num(x.inc)+'</td><td class="num">'+num(x.exp)+'</td><td class="num">'+num(x.bal)+'</td></tr>').join("")
+   +'<tr><th>합계</th><th class="num">'+num(inc)+'</th><th class="num">'+num(exp)+'</th><th class="num">'+num(months[11].bal)+'</th></tr></table></div>'
+   +'<p class="small">잔액은 그 달 말 기준입니다. 연초 이월금이 포함되어 있습니다.</p>';
+ }
+ h+='</section>';
+ h+=clergyPayHTML();
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">예산 사용 현황 ('+dashYear+'년)</h3>';
+ ["income","expense"].forEach(type=>{
+  h+='<h4>'+(type==="income"?"수입 예산":"지출 예산")+'</h4>';
+  categoryTotals(type,dashYear).forEach(r=>{
+   const b=Number(r.acc.budget)||0,pct=b?Math.round(r.total/b*100):0;
+   h+='<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>'+esc(r.acc.name)+' <input type="number" class="dashBudget" data-type="'+type+'" data-id="'+r.acc.id+'" value="'+b+'" style="width:150px;padding:7px 9px" aria-label="'+esc(r.acc.name)+' 예산"> 원</span>'
+    +'<span>'+fmt(r.total)+' / 예산 '+fmt(b)+(b?' · 사용 비율 <b class="'+(pct>100?"over":"")+'">'+pct+'%</b> · 남은 예산 '+fmt(b-r.total):' · 예산 미설정')+'</span></div>'
+    +'<div class="progress"><i style="width:'+Math.min(100,pct)+'%;'+(pct>100?"background:var(--red)":"")+'"></i></div></div>';
+  });
+ });
+ h+='<button class="btn" onclick="saveDashBudgets()">예산 고치기</button><p class="small">항목마다 올해 예산을 적고 예산 고치기를 누르면 사용 비율이 바로 바뀝니다. 처음 화면 계정과목·예산 설정에서도 고칠 수 있습니다.</p></section>';
+ return h;
+}
+function saveDashBudgets(){
+ document.querySelectorAll(".dashBudget").forEach(el=>{
+  const a=accById(el.dataset.type,el.dataset.id);
+  if(a)a.budget=Number(el.value)||0;
+ });
+ save();alert("예산을 저장했습니다.");render();
+}
+function quarterlyData(){
+ const months=[(qQuarter-1)*3+1,(qQuarter-1)*3+2,(qQuarter-1)*3+3];
+ const start=qYear+"-"+String(months[0]).padStart(2,"0")+"-01";
+ const endMonth=months[2]===12?(qYear+1)+"-01-01":qYear+"-"+String(months[2]+1).padStart(2,"0")+"-01";
+ const opening=balanceUntil(start);
+ const incRows=categoryTotals("income",qYear,months);
+ const expRows=categoryTotals("expense",qYear,months);
+ const cumInc=categoryTotals("income",qYear,Array.from({length:months[2]},(_,i)=>i+1));
+ const cumExp=categoryTotals("expense",qYear,Array.from({length:months[2]},(_,i)=>i+1));
+ const incTotal=sum(incRows.map(r=>({amount:r.total}))),expTotal=sum(expRows.map(r=>({amount:r.total})));
+ const closing=opening+incTotal-expTotal;
+ const detail=S.entries.filter(e=>e.date>=start&&e.date<endMonth).sort((a,b)=>a.date<b.date?-1:1);
+ return{months,start,endMonth,opening,incRows,expRows,cumInc,cumExp,incTotal,expTotal,closing,detail};
+}
+function quarterlyReportHTML(forPrint){
+ const d=quarterlyData();
+ const lastDay=new Date(qYear,d.months[2],0).getDate();
+ let h='<div class="official">'
+  +(forPrint?'<h2>':'<h3 style="text-align:center;font-size:23px;margin:6px 0 12px">')
+  +esc(S.settings.church)+' '+qYear+'년 '+qQuarter+'분기 회계 보고서'+(forPrint?'</h2>':'</h3>')
+  +'<p style="text-align:center">기간: '+qYear+'년 '+d.months[0]+'월 1일 ~ '+qYear+'년 '+d.months[2]+'월 '+lastDay+'일'
+  +' · '+(qMode==="summary"?"요약":"상세")+'</p>'+approvalTable();
+ h+='<h4>제1표. 수입·지출 요약</h4><table>'
+  +'<tr><td class="lbl" style="width:55%">전분기 이월액</td><td class="num">'+num(d.opening)+'</td></tr>'
+  +'<tr><td class="lbl">수입 합계</td><td class="num">'+num(d.incTotal)+'</td></tr>'
+  +'<tr><td class="lbl">지출 합계</td><td class="num">'+num(d.expTotal)+'</td></tr>'
+  +'<tr><th class="lbl">차기 이월액</th><th class="num">'+num(d.closing)+'</th></tr></table>'
+  +'<p class="small">전분기 이월액 '+fmt(d.opening)+' + 수입 합계 '+fmt(d.incTotal)+' − 지출 합계 '+fmt(d.expTotal)+' = 차기 이월액 '+fmt(d.closing)+'</p>';
+ h+='<h4>제2표. 항목별 결산</h4><table><tr><th>항목</th><th class="num">예산</th><th class="num">분기 수입·지출</th><th class="num">누계</th><th class="num">잔액</th></tr>';
+ [["수입",d.incRows,d.cumInc],["지출",d.expRows,d.cumExp]].forEach(pair=>{
+  h+='<tr class="sec"><th colspan="5">'+pair[0]+'</th></tr>';
+  pair[1].forEach((r,i)=>{
+   const b=Number(r.acc.budget)||0,cum=pair[2][i].total;
+   h+='<tr><td>'+esc(r.acc.name)+'</td><td class="num">'+num(b)+'</td><td class="num">'+num(r.total)+'</td><td class="num">'+num(cum)+'</td><td class="num">'+num(b-cum)+'</td></tr>';
+  });
+  const bTot=sum(pair[1].map(r=>({amount:Number(r.acc.budget)||0})));
+  const qTot=sum(pair[1].map(r=>({amount:r.total})));
+  const cTot=sum(pair[2].map(r=>({amount:r.total})));
+  h+='<tr><th>'+pair[0]+' 합계</th><th class="num">'+num(bTot)+'</th><th class="num">'+num(qTot)+'</th><th class="num">'+num(cTot)+'</th><th class="num">'+num(bTot-cTot)+'</th></tr>';
+ });
+ h+='</table><p class="small">예산은 1년 예산, 누계는 올해 1월부터 이 분기 말까지, 잔액은 예산에서 누계를 뺀 금액입니다.</p>';
+ if(qMode==="detail"){
+  h+='<h4>제3표. 거래 내역</h4><table><tr><th>날짜</th><th>구분</th><th>항목</th><th>내용·이름</th><th class="num">금액</th></tr>';
+  d.detail.forEach(e=>{
+   const what=[e.content||"",e.name||"",e.memo||""].filter(Boolean).join(" · ");
+   h+='<tr><td>'+e.date+'</td><td>'+(e.type==="income"?"수입":"지출")+'</td><td>'+esc(e.categoryName)+'</td><td>'+esc(what)+'</td><td class="num">'+num(e.amount)+'</td></tr>';
+  });
+  if(!d.detail.length)h+='<tr><td colspan="5">거래 내역이 없습니다.</td></tr>';
+  h+='</table>';
+ }
+ const nowD=new Date();
+ h+='<div class="sign">작성일: '+nowD.getFullYear()+'년 '+(nowD.getMonth()+1)+'월 '+nowD.getDate()+'일<br>'
+  +esc(S.settings.church)+' &nbsp; 회계 담당 '+esc(S.settings.accountant||"__________________")+' (인)</div></div>';
+ return h;
+}
+function quarterlyHTML(){
+ let h='<h2 class="page">분기 회계 보고서 인쇄</h2><p class="desc">제직회·감사용 분기별 수입·지출 결산서를 A4로 출력합니다.</p>';
+ h+='<label>연도</label><select onchange="qYear=+this.value;render()">'+yearOptions(qYear)+'</select>';
+ h+='<label>분기</label><div class="tabs">'
+  +[1,2,3,4].map(q=>'<button class="'+(q===qQuarter?"on":"")+'" onclick="qQuarter='+q+';render()">'+q+'분기</button>').join("")+'</div>';
+ h+='<label>보고서 종류</label><div class="chips">'
+  +'<label class="chip '+(qMode==="summary"?"on":"")+'"><input type="radio" name="qMode" '+(qMode==="summary"?"checked":"")+' onchange="qMode=\'summary\';render()">요약</label>'
+  +'<label class="chip '+(qMode==="detail"?"on":"")+'"><input type="radio" name="qMode" '+(qMode==="detail"?"checked":"")+' onchange="qMode=\'detail\';render()">상세 (거래 내역 포함)</label></div>';
+ h+='<section class="card" style="margin-top:16px;overflow-x:auto">'+quarterlyReportHTML(false)+'</section>';
+ h+='<button class="primary" onclick="printHTML(quarterlyReportHTML(true))">인쇄하기 (PDF로 저장 가능)</button>'
+  +'<p class="small">인쇄 창에서 프린터를 고르거나 PDF로 저장할 수 있습니다.</p>';
+ return h;
+}
+function donorCatTotals(list){
+ const cats={};list.forEach(e=>{cats[e.categoryName]=(cats[e.categoryName]||0)+(Number(e.amount)||0)});
+ return cats;
+}
+function donorRows(){
+ const map={};
+ entriesIn(taxYear).filter(e=>e.type==="income"&&e.name).forEach(e=>{
+  const acc=accById("income",e.categoryId);
+  if(acc&&!acc.receipt)return;
+  (map[e.name]=map[e.name]||[]).push(e);
+ });
+ return Object.keys(map).sort().map(name=>{
+  const list=map[name].sort((a,b)=>a.date<b.date?-1:1);
+  const cats=donorCatTotals(list);
+  const adj=(S.receiptAdjustments||{})[taxYear+"|"+name]||{};
+  const effCats={};let adjusted=false;
+  Object.keys(cats).forEach(k=>{
+   if(adj[k]!=null&&Number(adj[k])!==cats[k]){effCats[k]=Number(adj[k])||0;adjusted=true}
+   else effCats[k]=cats[k];
+  });
+  const origTotal=sum(list);
+  const total=Object.keys(effCats).reduce((a,k)=>a+effCats[k],0);
+  const member=S.members.find(m=>m.name===name);
+  return{name,names:[name],isGroup:false,list,origTotal,total,cats,effCats,baseEffCats:effCats,adjusted,role:member?member.role:"",member:member||null,
+   adjKey:taxYear+"|"+name,issueKey:taxYear+"|"+name,memoKey:name};
+ });
+}
+function receiptGroupOthers(name){
+ const g=(S.receiptGroups||{})[taxYear+"|"+name];
+ return Array.isArray(g)?g.filter(n=>n&&n!==name):[];
+}
+function groupKeyOf(name,others){return taxYear+"|합산|"+name+"|"+others.join(",")}
+function combinedDonorRow(r){
+ const others=receiptGroupOthers(r.name);
+ if(!others.length)return r;
+ const all=donorRows();
+ const parts=[r].concat(others.map(n=>all.find(x=>x.name===n)).filter(Boolean));
+ if(parts.length<2)return r;
+ const names=parts.map(x=>x.name);
+ const list=[].concat.apply([],parts.map(x=>x.list)).sort((a,b)=>a.date<b.date?-1:1);
+ const cats={},baseEffCats={};
+ parts.forEach(x=>{
+  Object.keys(x.cats).forEach(k=>{cats[k]=(cats[k]||0)+x.cats[k]});
+  Object.keys(x.effCats).forEach(k=>{baseEffCats[k]=(baseEffCats[k]||0)+x.effCats[k]});
+ });
+ const gk=groupKeyOf(r.name,names.slice(1));
+ const adj=(S.receiptAdjustments||{})[gk]||{};
+ const effCats={};let adjusted=parts.some(x=>x.adjusted);
+ Object.keys(baseEffCats).forEach(k=>{
+  if(adj[k]!=null&&Number(adj[k])!==baseEffCats[k]){effCats[k]=Number(adj[k])||0;adjusted=true}
+  else effCats[k]=baseEffCats[k];
+ });
+ const origTotal=parts.reduce((a,x)=>a+x.origTotal,0);
+ const total=Object.keys(effCats).reduce((a,k)=>a+effCats[k],0);
+ return{name:r.name,names:names,isGroup:true,parts:parts,list:list,origTotal:origTotal,total:total,
+  cats:cats,effCats:effCats,baseEffCats:baseEffCats,adjusted:adjusted,role:r.role,member:r.member,
+  adjKey:gk,issueKey:gk,memoKey:"합산|"+r.name+"|"+names.slice(1).join(",")};
+}
+function includedInGroup(name){
+ const groups=S.receiptGroups||{};
+ for(const k of Object.keys(groups)){
+  if(k.indexOf(taxYear+"|")!==0)continue;
+  const primary=k.slice(String(taxYear).length+1);
+  if(primary!==name&&Array.isArray(groups[k])&&groups[k].indexOf(name)>=0)return primary;
+ }
+ return "";
+}
+function isReceiptExcluded(name){
+ return !!((S.receiptExcluded||{})[taxYear+"|"+name]);
+}
+function toggleReceiptExcluded(name){
+ S.receiptExcluded=S.receiptExcluded||{};
+ S.receiptGroups=S.receiptGroups||{};
+ S.receiptIssues=S.receiptIssues||{};
+ const key=taxYear+"|"+name;
+ if(S.receiptExcluded[key]){
+  delete S.receiptExcluded[key];
+  save();render();return;
+ }
+ const host=includedInGroup(name);
+ const allRows=donorRows();
+ const base=allRows.find(r=>r.name===name);
+ const row=base?combinedDonorRow(base):null;
+ const hostBase=host?allRows.find(r=>r.name===host):null;
+ const hostRow=hostBase?combinedDonorRow(hostBase):null;
+ const issuedKeys=[];
+ [row,hostRow].forEach(r=>{
+  if(r&&S.receiptIssues[r.issueKey]&&issuedKeys.indexOf(r.issueKey)<0)issuedKeys.push(r.issueKey);
+ });
+ let msg=name+"님을 "+taxYear+"년 기부금영수증 발급 대상에서 빼고 '발급 안 함'으로 표시할까요?";
+ if(host)msg+="\n"+host+"님과의 가족 합산에서도 빠집니다.";
+ if(row&&row.isGroup)msg+="\n가족 합산은 풀리고, 다른 가족은 각각 발급 대상으로 남습니다.";
+ if(issuedKeys.length)msg+="\n이미 있는 발급 기록도 취소되어 미발급 상태가 됩니다. 취소한 발급번호는 다시 쓰지 않습니다.";
+ if(!confirm(msg))return;
+ if(host){
+  const others=receiptGroupOthers(host).filter(n=>n!==name);
+  if(others.length)S.receiptGroups[taxYear+"|"+host]=others;
+  else delete S.receiptGroups[taxYear+"|"+host];
+ }
+ if(row&&row.isGroup)delete S.receiptGroups[key];
+ issuedKeys.forEach(k=>delete S.receiptIssues[k]);
+ S.receiptExcluded[key]={markedAt:todayStr()};
+ save();render();
+}
+function toggleFamilyMember(primary,other,checked){
+ S.receiptGroups=S.receiptGroups||{};
+ if(checked&&(isReceiptExcluded(primary)||isReceiptExcluded(other))){
+  alert("발급 안 함으로 표시된 분은 가족 합산에 넣을 수 없습니다. 먼저 발급 대상으로 되돌려 주세요.");
+  render();return;
+ }
+ const key=taxYear+"|"+primary;
+ let others=receiptGroupOthers(primary);
+ if(checked){
+  const host=includedInGroup(primary);
+  if(host){alert(primary+"님은 이미 "+host+"님과 합산 발급으로 선택되어 있습니다. 먼저 그 합산을 풀어 주세요.");render();return}
+  const otherHost=includedInGroup(other);
+  if(otherHost&&otherHost!==primary){alert(other+"님은 이미 "+otherHost+"님과 합산 발급으로 선택되어 있습니다. 먼저 그 합산을 풀어 주세요.");render();return}
+  if(receiptGroupOthers(other).length){alert(other+"님은 이미 가족 합산의 대표로 선택되어 있습니다. 먼저 그 합산을 풀어 주세요.");render();return}
+  if(others.indexOf(other)<0)others.push(other);
+ }else{
+  others=others.filter(n=>n!==other);
+ }
+ if(others.length)S.receiptGroups[key]=others;else delete S.receiptGroups[key];
+ save();render();
+}
+function donorIssueName(r){
+ if(tempDonorIssueName[r.name]!=null)return tempDonorIssueName[r.name];
+ return (S.receiptIssueNames||{})[r.issueKey]||r.name;
+}
+function donorMemoValue(r){
+ if(tempDonorMemo[r.name]!=null)return tempDonorMemo[r.name];
+ const saved=(S.donorMemos||{})[r.memoKey];
+ if(saved!=null)return saved;
+ if(r.isGroup){
+  return r.names.map(n=>{const m=(S.donorMemos||{})[n];return m?n+": "+m:""}).filter(Boolean).join("\n");
+ }
+ return "";
+}
+function adjustedMonths(row){
+ const months={};
+ row.list.forEach(e=>{const m=+e.date.slice(5,7);months[m]=(months[m]||0)+(Number(e.amount)||0)});
+ const keys=Object.keys(months).map(Number).sort((a,b)=>a-b);
+ if(row.origTotal===row.total||!row.origTotal)
+  return keys.map(m=>({m,amt:months[m]}));
+ const out=keys.map(m=>({m,amt:Math.round(months[m]*row.total/row.origTotal)}));
+ let diff=row.total-out.reduce((a,x)=>a+x.amt,0);
+ if(diff&&out.length){
+  let big=out[0];out.forEach(x=>{if(x.amt>big.amt)big=x});
+  big.amt+=diff;
+ }
+ return out;
+}
+function fmtRrn(v){
+ const d=String(v||"").replace(/[^0-9]/g,"");
+ return d.length===13?d.slice(0,6)+"-"+d.slice(6):String(v||"").trim();
+}
+function taxHTML(){
+ let h='<h2 class="page">연말 세금·기부금 서류 인쇄</h2>';
+ h+='<div class="year-row"><label>연도 선택</label><select onchange="taxYear=+this.value;openDonor=\'\';clearTempTax();render()">'+yearOptions(taxYear)+'</select></div>';
+ h+='<div class="grid2" style="margin-top:18px">'
+  +'<button class="bigbtn '+(taxTab==="clergy"?"on":"")+'" onclick="taxTab=\'clergy\';clearTempTax();render()">교역자 세금신고 자료<small>(종교인소득)</small></button>'
+  +'<button class="bigbtn '+(taxTab==="donation"?"on":"")+'" onclick="taxTab=\'donation\';clearTempTax();render()">성도 기부금영수증 발급</button></div>';
+ h+=taxTab==="donation"?donationHTML():clergyHTML();
+ return h;
+}
+function donorAddressDefault(r){
+ if(tempDonorAddr[r.name]!=null)return tempDonorAddr[r.name];
+ if(r.member&&r.member.address)return r.member.address;
+ return (S.donorInfo[r.name]||{}).address||"";
+}
+function donationHTML(){
+ const all=donorRows().map(r=>combinedDonorRow(r));
+ let rows=all.filter(r=>!donorSearch||r.names.some(n=>n.includes(donorSearch))||donorIssueName(r).includes(donorSearch));
+ if(donorIssuedOnly)rows=rows.filter(r=>S.receiptIssues[r.issueKey]&&!isReceiptExcluded(r.name));
+ const active=all.filter(r=>!isReceiptExcluded(r.name));
+ const excludedCount=all.length-active.length;
+ const totalAll=active.filter(r=>!includedInGroup(r.name)).reduce((a,r)=>a+r.total,0);
+ let h='<div class="info-box" style="margin-top:16px">ℹ 종이로 발급한 '+taxYear+'년 영수증은 '+(taxYear+1)+'년 6월 30일까지 홈택스에 발급합계표를 내 주세요. 홈택스에서 전자로 발급한 영수증은 내지 않아도 됩니다.</div>';
+ h+='<div class="tax-summary"><span>'+taxYear+'년 기부금영수증 발급 대상 <b>'+active.length+'명</b></span>'
+  +(excludedCount?'<span>발급 안 함 <b>'+excludedCount+'명</b></span>':"")
+  +'<span>헌금 합계 <b>'+fmt(totalAll)+'</b></span></div>';
+ h+='<div class="row"><div style="flex:2"><label>이름 검색</label><input id="donorSearchInput" value="'+esc(donorSearch)+'" oninput="donorSearch=this.value;render();const el=document.getElementById(\'donorSearchInput\');el.focus();el.setSelectionRange(el.value.length,el.value.length)" placeholder="성함을 적어 주세요"></div>'
+  +'<div style="flex:1"><label>&nbsp;</label><label class="radio-line" style="margin:0;padding:13px 0"><input type="checkbox" '+(donorIssuedOnly?"checked":"")+' onchange="donorIssuedOnly=this.checked;render()"> 발급한 분만 보기</label></div></div>';
+ if(rows.length)h+='<div class="card" style="margin-top:14px;padding:10px 16px"><b>이름</b> · 직분 · 연간 헌금 합계 · 발급 상태 · 미리보기</div>';
+ if(!rows.length)h+='<div class="card" style="margin-top:14px">'+taxYear+'년에 '+(donorIssuedOnly?"발급한 분이 없습니다.":"이름이 적힌 헌금 기록이 없습니다.")+'</div>';
+ rows.forEach(r=>{
+  const issued=S.receiptIssues[r.issueKey];
+  const memo=donorMemoValue(r);
+  const host=includedInGroup(r.name);
+  const open=openDonor===r.name;
+  const excluded=isReceiptExcluded(r.name);
+  const addr=donorAddressDefault(r);
+  h+='<section class="card" style="margin-top:14px'+(excluded?';opacity:.78':"")+'"><div class="donor-head">'
+   +'<div class="who"><b>'+esc(r.name)+'</b>'+(r.role?' <span class="role">('+esc(r.role)+')</span>':"")
+   +'<div class="sum">헌금 '+r.list.length+'건 · 1년 합계 <b>'+fmt(r.total)+'</b>'
+   +(r.adjusted?' <span class="small">(장부 합계 '+fmt(r.origTotal)+'에서 고친 합계)</span>':"")+'</div>'
+   +(addr||excluded?"":'<div class="small over">주소 정보 부족 — 미리보기·인쇄를 열어 주소를 적어 주세요.</div>')
+   +(r.isGroup?'<div class="small">가족 합산: '+esc(r.names.join(" + "))+' ('+r.names.length+'명)</div>':"")
+   +(host?'<div class="small">'+esc(host)+'님과 합산 발급으로 선택됨</div>':"")
+   +(donorIssueName(r)!==r.name?'<div class="small">발급 이름: <b>'+esc(donorIssueName(r))+'</b></div>':"")
+   +(issued?'<div class="small">발급번호 '+esc(issued.serial)+' · '+esc(issued.issuedAt)+' 발급</div>':"")
+   +'</div>'
+   +'<span class="badge '+(excluded?"off":issued?"on":"")+'">'+(excluded?"발급 안 함":issued?"발급":"미발급")+'</span>'
+   +'<button class="exclude-btn '+(excluded?"restore":"")+'" data-name="'+esc(r.name)+'" onclick="toggleReceiptExcluded(this.dataset.name)">'+(excluded?"발급 대상으로 되돌리기":"발급 안 함으로 표시")+'</button>'
+   +'<button class="donor-btn '+(open?"open":"")+'" data-name="'+esc(r.name)+'" onclick="toggleDonor(this.dataset.name)">'+(open?"접기":excluded?"기부금영수증 미리보기":"🖨 기부금영수증 미리보기·인쇄")+'</button>'
+   +'</div>';
+  if(memo)h+='<div class="memo-line">📝 메모: '+esc(memo)+'</div>';
+  if(open)h+=donorDetailHTML(r,issued);
+  h+='</section>';
+ });
+ return h;
+}
+function toggleDonor(name){
+ if(openDonor===name){openDonor="";delete tempDonorRrn[name];delete tempDonorAddr[name];delete tempDonorMemo[name];delete tempDonorIssueName[name]}
+ else openDonor=name;
+ render();
+}
+function donorDetailHTML(r,issued){
+ const memoVal=donorMemoValue(r);
+ const others=receiptGroupOthers(r.name);
+ const host=includedInGroup(r.name);
+ const excluded=isReceiptExcluded(r.name);
+ const extraOpen=r.isGroup||donorIssueName(r)!==r.name||!!memoVal;
+ let h='<div class="detail-box">'
+  +(excluded?'<div class="info-box" style="margin:0 0 16px">이분은 <b>발급 안 함</b>으로 표시되어 '+taxYear+'년 발급 대상과 헌금 합계에서 빠져 있습니다. 발급하시려면 먼저 발급 대상으로 되돌려 주세요. '
+    +'<button class="exclude-btn restore" data-name="'+esc(r.name)+'" onclick="toggleReceiptExcluded(this.dataset.name)">발급 대상으로 되돌리기</button></div>':"")
+  +'<div class="grid2"><div><label>성도 주민등록번호 (인쇄용 임시 입력칸)</label>'
+  +'<input id="dRrn" value="'+esc(tempDonorRrn[r.name]||"")+'" placeholder="예) 000000-0000000" autocomplete="off" data-name="'+esc(r.name)+'" oninput="tempDonorRrn[this.dataset.name]=this.value;updateDonationPreview()">'
+  +'<div class="safe-note">🛡 인쇄할 때만 잠시 쓰고 어디에도 저장되지 않습니다. 이 화면을 나가면 자동으로 지워집니다.</div></div>'
+  +'<div><label>성도 주소</label>'
+  +'<input id="dAddr" value="'+esc(donorAddressDefault(r))+'" data-name="'+esc(r.name)+'" oninput="tempDonorAddr[this.dataset.name]=this.value;updateDonationPreview()">'
+  +'<p class="small" style="margin:8px 0 0">주소가 바뀌었으면 고쳐 주세요. 주소는 성도 명부에 저장됩니다.</p></div></div>'
+  +'<div class="grid2"><div><label>기부내용 적는 방식</label>'
+  +'<label class="radio-line"><input type="radio" name="donorMode" value="monthly" '+(donorDetailMode==="monthly"?"checked":"")+' onchange="donorDetailMode=this.value;updateDonationPreview()"> 달마다 한 줄씩 (합계 줄 포함)</label>'
+  +'<label class="radio-line"><input type="radio" name="donorMode" value="yearly" '+(donorDetailMode==="yearly"?"checked":"")+' onchange="donorDetailMode=this.value;updateDonationPreview()"> 1년 합계 한 줄</label></div>'
+  +'<div><label>인쇄할 쪽</label>'
+  +'<label class="radio-line"><input type="checkbox" '+(donorPrintBack?"checked":"")+' onchange="donorPrintBack=this.checked;updateDonationPreview()"> 뒤쪽(작성방법)도 함께 인쇄</label>'
+  +'<p class="small" style="margin:4px 0 0">기부금 단체 근거법령: '+esc(lawText())+' <button class="link-btn" onclick="go(\'settings\')">기초설정에서 바꾸기</button></p></div></div>';
+ h+='<div class="cat-box"><h4>헌금 항목별 합계 (화면에만 보이고 인쇄되지 않습니다)</h4>';
+ Object.keys(r.effCats).sort().forEach(k=>{
+  const changed=r.effCats[k]!==r.baseEffCats[k];
+  h+='<div class="cat-edit-row"><div>'+esc(k)
+   +(changed?'<div class="orig">장부 원래 '+fmt(r.cats[k])+' · 고친 값</div>':"")+'</div>'
+   +'<input type="number" min="0" class="cat-adj-input" data-cat="'+esc(k)+'" value="'+r.effCats[k]+'" aria-label="'+esc(k)+' 합계">'
+   +'<button class="mini" data-name="'+esc(r.name)+'" data-cat="'+esc(k)+'" onclick="saveCatAdj(this)">저장</button>'
+   +'<button class="mini" data-name="'+esc(r.name)+'" data-cat="'+esc(k)+'" onclick="resetCatAdj(this)" '+(changed?"":"disabled")+'>원래대로 되돌리기</button></div>';
+ });
+ h+='<div class="totalbar" style="margin-top:12px"><span>1년 합계</span><span>'+fmt(r.total)+'</span></div>'
+  +'<p class="small" style="margin:8px 0 0">항목 금액을 고쳐 저장하면 위 1년 합계와 영수증 인쇄 금액에 반영됩니다. 장부 원본 기록은 바뀌지 않습니다.</p></div>';
+ h+='<details class="extra-box" '+(extraOpen?"open":"")+'><summary>추가 기능 — 부부·가족 합산 · 다른 이름 발급 · 메모장 (필요할 때만 열어 주세요)</summary>'
+  +'<div class="cat-box"><h4>부부·가족 합산 발급</h4>'
+  +'<p class="small" style="margin:0 0 8px">함께 합산할 가족을 골라 주세요. 고른 가족의 헌금이 모두 합쳐져 영수증 한 장으로 발급됩니다.</p>'
+  +(host?'<p class="small" style="margin:0 0 8px">이분은 이미 <b>'+esc(host)+'님</b>과 합산 발급으로 선택되어 있습니다. 여기서 가족을 고르려면 먼저 '+esc(host)+'님 화면에서 합산을 풀어 주세요.</p>':"")
+  +donorRows().filter(x=>x.name!==r.name).map(x=>{
+     const on=others.indexOf(x.name)>=0;
+     const xHost=includedInGroup(x.name);
+     const xExcluded=isReceiptExcluded(x.name);
+     const disabled=(excluded&&!on)||(!on&&(host||xExcluded||(xHost&&xHost!==r.name)||receiptGroupOthers(x.name).length));
+     return '<label class="radio-line" style="display:flex;justify-content:space-between;gap:10px;align-items:center">'
+      +'<span><input type="checkbox" '+(on?"checked":"")+(disabled?" disabled":"")
+      +' data-primary="'+esc(r.name)+'" data-other="'+esc(x.name)+'" onchange="toggleFamilyMember(this.dataset.primary,this.dataset.other,this.checked)"> '
+      +esc(x.name)+(x.role?' ('+esc(x.role)+')':"")
+      +(xExcluded?' <span class="small">(발급 안 함)</span>':"")
+      +(xHost&&xHost!==r.name?' <span class="small">('+esc(xHost)+'님과 합산 중)</span>':"")
+      +(receiptGroupOthers(x.name).length?' <span class="small">(가족 합산 대표)</span>':"")+'</span>'
+      +'<b>'+fmt(x.total)+'</b></label>';
+    }).join("")
+  +(r.isGroup?'<div class="totalbar" style="margin-top:10px"><span>합산 '+r.names.length+'명 ('+esc(r.names.join(" + "))+')</span><span>'+fmt(r.total)+'</span></div>':"")
+  +'</div>'
+  +'<div class="cat-box"><h4>기부금영수증 발급 이름</h4>'
+  +'<input id="dIssueName" value="'+esc(donorIssueName(r))+'" placeholder="발급할 이름을 직접 적어 주세요" data-name="'+esc(r.name)+'" oninput="tempDonorIssueName[this.dataset.name]=this.value;updateDonationPreview()">'
+  +'<p class="small" style="margin:6px 0 0">교적에 없는 이름(교회 안 다니시는 분 이름 등)으로도 직접 적어 발급할 수 있습니다. 비워 두면 '+esc(r.name)+'님 이름으로 발급됩니다.</p></div>'
+  +'<div class="cat-box"><h4>📝 메모장 (기부금 발급 특이사항)</h4>'
+  +'<textarea id="dMemo" rows="2" placeholder="예: 부부 합산 발급, 가족 합산, 다른 이름으로 발급 등 어떤 방식으로 끊어졌는지 적어 주세요" data-name="'+esc(r.name)+'" oninput="tempDonorMemo[this.dataset.name]=this.value">'+esc(memoVal)+'</textarea>'
+  +'<p class="small" style="margin:6px 0">메모는 저장되어 카드 목록에도 표시되지만, 영수증에는 인쇄되지 않습니다.</p>'
+  +'<button class="btn" data-name="'+esc(r.name)+'" onclick="saveDonorMemo(this)">메모 저장하기</button></div>'
+  +'</details>';
+ h+='<div class="info-box">ℹ '+(excluded
+   ?'발급 안 함으로 표시되어 있어 발급·인쇄할 수 없습니다.'
+   :issued
+   ?'이미 발급한 성도님입니다. 발급번호 <b>'+esc(issued.serial)+'</b> ('+esc(issued.issuedAt)+' 발급, 발급 당시 합계 '+fmt(issued.total)+')로 다시 인쇄됩니다.'
+     +(issued.total!==r.total?' <span class="over">지금 합계 '+fmt(r.total)+'와 다릅니다. 고친 합계가 맞는지 확인해 주세요.</span>':"")
+   :'아래 버튼을 누르면 '+taxYear+'년 발급번호가 정해지고 발급 기록이 남은 뒤 인쇄 창이 열립니다. 이미 발급한 성도님은 같은 번호로 다시 인쇄됩니다.')
+  +'</div>';
+ h+='<h3>인쇄 미리보기</h3><div class="preview" id="donorPreview">'+donationReceiptHTML(donorIssueName(r).trim()||r.name,r,issued?issued.serial:"(발급번호는 인쇄 버튼을 누르면 정해집니다)",tempDonorRrn[r.name]||"",donorAddressDefault(r),donorDetailMode,donorPrintBack)+'</div>'
+  +'<div class="row" style="margin-top:14px"><button class="btn" style="padding:16px;font-size:18px;font-weight:700" onclick="updateDonationPreview();document.getElementById(\'donorPreview\').scrollIntoView({behavior:\'smooth\'})">미리보기</button>'
+  +'<button class="btn" style="padding:16px;font-size:18px;font-weight:700" data-name="'+esc(r.name)+'" onclick="issueDonationOnly(this.dataset.name)" '+(excluded?"disabled":"")+'>발급하기</button>'
+  +'<button class="primary" style="margin-top:0" data-name="'+esc(r.name)+'" onclick="printDonation(this.dataset.name)" '+(excluded?"disabled":"")+'>'+(issued?"같은 발급번호로 다시 인쇄하기":"기부금영수증 발급·인쇄하기")+'</button></div>'
+  +'</div>';
+ return h;
+}
+function saveCatAdj(btn){
+ const name=btn.dataset.name,cat=btn.dataset.cat;
+ const input=document.querySelector('.cat-adj-input[data-cat="'+CSS.escape(cat)+'"]');
+ if(!input)return;
+ const val=Math.max(0,Math.round(Number(input.value)||0));
+ const base=donorRows().find(r=>r.name===name);if(!base)return;
+ const row=combinedDonorRow(base);
+ const key=row.adjKey;
+ S.receiptAdjustments=S.receiptAdjustments||{};
+ if(val===(row.baseEffCats[cat]||0)){
+  if(S.receiptAdjustments[key]){delete S.receiptAdjustments[key][cat];
+   if(!Object.keys(S.receiptAdjustments[key]).length)delete S.receiptAdjustments[key]}
+ }else{
+  S.receiptAdjustments[key]=S.receiptAdjustments[key]||{};
+  S.receiptAdjustments[key][cat]=val;
+ }
+ save();render();
+}
+function resetCatAdj(btn){
+ const base=donorRows().find(r=>r.name===btn.dataset.name);
+ const key=base?combinedDonorRow(base).adjKey:(taxYear+"|"+btn.dataset.name);
+ if(S.receiptAdjustments&&S.receiptAdjustments[key]){
+  delete S.receiptAdjustments[key][btn.dataset.cat];
+  if(!Object.keys(S.receiptAdjustments[key]).length)delete S.receiptAdjustments[key];
+  save();
+ }
+ render();
+}
+function saveDonorMemo(btn){
+ const name=btn.dataset.name;
+ const el=document.getElementById("dMemo");
+ const val=el?el.value.trim():"";
+ S.donorMemos=S.donorMemos||{};
+ const base=donorRows().find(r=>r.name===name);
+ const memoKey=base?combinedDonorRow(base).memoKey:name;
+ if(val)S.donorMemos[memoKey]=val;else delete S.donorMemos[memoKey];
+ delete tempDonorMemo[name];
+ save();render();
+}
+function updateDonationPreview(){
+ const el=document.getElementById("donorPreview");
+ if(!el||!openDonor)return;
+ const base=donorRows().find(r=>r.name===openDonor);if(!base)return;
+ const row=combinedDonorRow(base);
+ const issued=S.receiptIssues[row.issueKey];
+ const rrnEl=document.getElementById("dRrn"),addrEl=document.getElementById("dAddr"),issueEl=document.getElementById("dIssueName");
+ const issueName=(issueEl?issueEl.value:donorIssueName(row)).trim()||row.name;
+ el.innerHTML=donationReceiptHTML(issueName,row,issued?issued.serial:"(발급번호는 인쇄 버튼을 누르면 정해집니다)",
+  rrnEl?rrnEl.value:(tempDonorRrn[openDonor]||""),
+  addrEl?addrEl.value:donorAddressDefault(row),donorDetailMode,donorPrintBack);
+}
+function nextReceiptSerial(name,issueKey){
+ const key=issueKey||(taxYear+"|"+name);
+ if(S.receiptIssues[key])return S.receiptIssues[key].serial;
+ let max=Number(S.receiptSeq[taxYear])||0;
+ Object.keys(S.receiptIssues).forEach(k=>{
+  if(k.indexOf(taxYear+"|")!==0)return;
+  const n=parseInt(String(S.receiptIssues[k].serial).split("-").pop(),10);
+  if(n>max)max=n;
+ });
+ const serial=taxYear+"-"+String(max+1).padStart(4,"0");
+ S.receiptSeq[taxYear]=max+1;
+ return serial;
+}
+function lawText(){
+ return S.settings.lawCode==="405"
+  ?"「법인세법 시행령」 제39조제1항제1호마목 (코드 405)"
+  :"코드 "+S.settings.lawCode;
+}
+function lawReceiptText(){
+ return S.settings.lawCode==="405"
+  ?"「법인세법 시행령」 제39조제1항제1호마목"
+  :"코드 "+S.settings.lawCode;
+}
+function donationReceiptHTML(name,row,serial,rrn,address,mode,printBack){
+ mode=mode||"monthly";printBack=printBack!==false;
+ const d=new Date();
+ const issue=d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일";
+ let lines;
+ if(mode==="yearly")lines=[{when:String(taxYear),amt:row.total}];
+ else lines=adjustedMonths(row).map(x=>({when:taxYear+"."+String(x.m).padStart(2,"0"),amt:x.amt}));
+ let h='<div class="receipt">'
+  +'<p class="form-no">■ 소득세법 시행규칙 [별지 제45호의2서식]</p>'
+  +'<table class="serial-box"><tr><td class="lbl2">일련번호</td><td style="min-width:110px">'+esc(serial)+'</td></tr></table>'
+  +'<h2 class="receipt-title">기 부 금 영 수 증</h2>'
+  +'<p style="font-size:12px;margin:0 0 8px">※ 뒤쪽의 작성방법을 읽고 작성하여 주시기 바랍니다. <span style="float:right">(앞쪽)</span></p>'
+  +'<table><tr class="sec"><th colspan="4">❶ 기부자</th></tr>'
+  +'<tr><td class="lbl" style="width:18%">성명(법인명)</td><td style="width:32%">'+esc(name)+'</td><td class="lbl" style="width:18%">주민등록번호<br><span class="sub">(사업자등록번호)</span></td><td>'+esc(fmtRrn(rrn))+'</td></tr>'
+  +'<tr><td class="lbl">주소(소재지)</td><td colspan="3">'+esc(address)+'</td></tr></table>'
+  +'<table><tr class="sec"><th colspan="4">❷ 기부금 단체</th></tr>'
+  +'<tr><td class="lbl" style="width:18%">단체명</td><td style="width:32%">'+esc(S.settings.church)+'</td><td class="lbl" style="width:18%">사업자등록번호(고유번호)</td><td>'+esc(S.settings.regNo)+'</td></tr>'
+  +'<tr><td class="lbl">(지점명*)</td><td></td><td class="lbl">(지점 사업자등록번호 등)</td><td></td></tr>'
+  +'<tr><td class="lbl">소재지<br><span class="sub">(지점 소재지)</span></td><td>'+esc(S.settings.address)+'</td><td class="lbl">기부금공제대상 공익법인등 근거법령</td><td>'+esc(lawReceiptText())+'</td></tr></table>'
+  +'<p style="font-size:11px;margin:4px 0 8px">* 기부금 단체의 지점(분사무소)이 기부받은 경우, 지점명 등을 추가로 기재할 수 있습니다.</p>'
+  +'<table><tr class="sec"><th colspan="4">❸ 기부금 모집처(언론기관 등)</th></tr>'
+  +'<tr><td class="lbl" style="width:18%">단체명</td><td style="width:32%"></td><td class="lbl" style="width:18%">사업자등록번호</td><td></td></tr>'
+  +'<tr><td class="lbl">소재지</td><td colspan="3"></td></tr></table>'
+  +'<table class="items"><thead><tr class="sec"><th colspan="7" style="text-align:left">❹ 기부내용</th></tr>'
+  +'<tr><th rowspan="2" style="width:10%">코드</th><th rowspan="2" style="width:14%">구분<br>(금전 또는 현물)</th><th rowspan="2" style="width:20%">연월일</th><th colspan="3">내용</th><th rowspan="2" style="width:22%">금액</th></tr>'
+  +'<tr><th>품명</th><th style="width:10%">수량</th><th style="width:14%">단가</th></tr></thead><tbody>';
+ lines.forEach(x=>{
+  h+='<tr><td>41</td><td>금전</td><td>'+esc(x.when)+'</td><td></td><td></td><td></td><td class="num">'+num(x.amt)+'</td></tr>';
+ });
+ for(let i=lines.length;i<6;i++)h+='<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+ h+='</tbody><tfoot><tr><th colspan="6">합계</th><td class="num">'+num(row.total)+'</td></tr></tfoot></table>'
+  +'<div class="total-kor" style="border:1px solid #000;border-top:none;padding:9px;font-size:14px">합계금액: 금 '+korFull(row.total)+'원정 (￦'+num(row.total)+')</div>'
+  +'<p class="certify">「소득세법」 제34조, 「조세특례제한법」 제58조·제76조·제88조의4 및 「법인세법」 제24조에 따른<br>기부금을 위와 같이 기부하였음을 증명하여 주시기 바랍니다.</p>'
+  +'<p class="issue-date">'+issue+'</p>'
+  +'<div class="sign">신청인 &nbsp; '+esc(name)+' <span class="seal-mark">(서명<br>또는 인)</span></div>'
+  +'<p class="certify">위와 같이 기부금을 기부받았음을 증명합니다.</p>'
+  +'<p class="issue-date">'+issue+'</p>'
+  +'<div class="sign">기부금 수령인<br>단체명 &nbsp; '+esc(S.settings.church)+'<br>대표자 &nbsp; '+esc(S.settings.pastor)+' <span class="seal-mark">(서명<br>또는 인)</span></div>'
+  +'<p class="note">210mm×297mm[백상지 80g/㎡ 또는 중질지 80g/㎡] · 발급한 영수증 사본(기부금영수증 발급명세서)은 교회에 보관해 주세요.</p>';
+ if(printBack){
+  h+='<div class="back page-break"><p class="form-no"><span style="float:right">(뒤쪽)</span></p><h2>작성방법</h2>'
+  +'<p>1. ❷ 기부금 단체는 해당 단체를 기부금공제대상 기부금단체로 규정하고 있는 「소득세법」 또는 「법인세법」 등 관련 법령을 적어 기부금영수증을 발행해야 합니다. 종교단체는 「법인세법 시행령」 제39조제1항제1호마목(종교의 보급, 그 밖에 교화를 목적으로 「민법」 제32조에 따라 문화체육관광부장관 또는 지방자치단체의 장의 허가를 받아 설립한 비영리법인, 그 소속단체 포함), 코드 <b>405</b>입니다.</p>'
+  +'<p>2. ❸ 기부금 모집처(언론기관 등)는 방송사, 신문사, 통신회사 등 기부금을 대신 접수하여 기부금 단체에 전달하는 기관을 말하며, 기부금단체에 직접 기부한 경우에는 적지 않습니다.</p>'
+  +'<p>3. ❹ 기부내용의 코드는 다음 구분에 따라 적습니다.</p>'
+  +'<table><tr><th>기부금 구분</th><th style="width:14%">코드</th></tr>'
+  +'<tr><td>「소득세법」 제34조제2항제1호, 「법인세법」 제24조제2항제1호에 따른 특례기부금</td><td style="text-align:center">10</td></tr>'
+  +'<tr><td>「조세특례제한법」 제76조에 따른 기부금</td><td style="text-align:center">20</td></tr>'
+  +'<tr><td>「소득세법」 제34조제3항제1호(종교단체 기부금 제외), 「법인세법」 제24조제3항제1호에 따른 일반기부금</td><td style="text-align:center">40</td></tr>'
+  +'<tr><td><b>「소득세법」 제34조제3항제1호에 따른 일반기부금 중 종교단체 기부금</b></td><td style="text-align:center"><b>41</b></td></tr>'
+  +'<tr><td>「조세특례제한법」 제88조의4에 따른 기부금</td><td style="text-align:center">42</td></tr>'
+  +'<tr><td>「조세특례제한법」 제58조에 따른 고향사랑 기부금</td><td style="text-align:center">43·44</td></tr>'
+  +'<tr><td>필요경비(손금) 및 세액공제 대상에 해당하지 않는 기부금</td><td style="text-align:center">50</td></tr></table>'
+  +'<p>4. ❹ 기부내용의 구분란에는 금전기부의 경우 “금전”, 현물기부의 경우 “현물”로 적습니다. 내용란(품명·수량·단가)은 현물기부의 경우에만 적습니다. 현물기부 시 단가는 기부자와의 특수관계 여부 등에 따라 장부가액 또는 시가를 적습니다.</p>'
+  +'<p class="note">210mm×297mm[백상지 80g/㎡ 또는 중질지 80g/㎡]</p></div>';
+ }
+ h+='</div>';
+ return h;
+}
+function issueDonationOnly(name){
+ const base=donorRows().find(r=>r.name===name);if(!base)return;
+ const row=combinedDonorRow(base);
+ if(row.names.some(n=>isReceiptExcluded(n))){alert("발급 안 함으로 표시된 분이 있어 발급할 수 없습니다. 먼저 발급 대상으로 되돌려 주세요.");return}
+ const issueEl=document.getElementById("dIssueName");
+ const issueName=((issueEl?issueEl.value:donorIssueName(row))||"").trim()||name;
+ const addrEl=document.getElementById("dAddr");
+ const address=addrEl?addrEl.value.trim():donorAddressDefault(row);
+ S.receiptIssueNames=S.receiptIssueNames||{};
+ if(issueName!==name)S.receiptIssueNames[row.issueKey]=issueName;else delete S.receiptIssueNames[row.issueKey];
+ S.donorInfo[name]={address:address};
+ if(row.member)row.member.address=address;
+ const serial=nextReceiptSerial(name,row.issueKey);
+ if(!S.receiptIssues[row.issueKey])S.receiptIssues[row.issueKey]={serial:serial,issuedAt:todayStr(),total:row.total,names:row.names.slice(),issueName:issueName};
+ else{S.receiptIssues[row.issueKey].total=row.total;S.receiptIssues[row.issueKey].names=row.names.slice();S.receiptIssues[row.issueKey].issueName=issueName}
+ save();render();alert("발급번호 "+serial+"로 발급 기록을 남겼습니다. 인쇄는 인쇄하기 버튼을 눌러 주세요.");
+}
+function printDonation(name){
+ const base=donorRows().find(r=>r.name===name);if(!base)return;
+ const row=combinedDonorRow(base);
+ if(row.names.some(n=>isReceiptExcluded(n))){alert("발급 안 함으로 표시된 분이 있어 발급·인쇄할 수 없습니다. 먼저 발급 대상으로 되돌려 주세요.");return}
+ const rrnEl=document.getElementById("dRrn"),addrEl=document.getElementById("dAddr");
+ const rrn=rrnEl?rrnEl.value.trim():(tempDonorRrn[name]||"");
+ const address=addrEl?addrEl.value.trim():donorAddressDefault(row);
+ const issueEl=document.getElementById("dIssueName");
+ const issueName=((issueEl?issueEl.value:donorIssueName(row))||"").trim()||name;
+ S.receiptIssueNames=S.receiptIssueNames||{};
+ if(issueName!==name)S.receiptIssueNames[row.issueKey]=issueName;
+ else delete S.receiptIssueNames[row.issueKey];
+ S.donorInfo[name]={address:address};
+ if(row.member)row.member.address=address;
+ const key=row.issueKey;
+ const serial=nextReceiptSerial(name,key);
+ if(!S.receiptIssues[key]){
+  S.receiptIssues[key]={serial:serial,issuedAt:todayStr(),total:row.total,names:row.names.slice(),issueName:issueName};
+ }else{
+  S.receiptIssues[key].total=row.total;
+  S.receiptIssues[key].names=row.names.slice();
+  S.receiptIssues[key].issueName=issueName;
+  S.receiptIssues[key].reprintedAt=todayStr();
+ }
+ save();
+ printHTML(donationReceiptHTML(issueName,row,serial,rrn,address,donorDetailMode,donorPrintBack));
+ render();
+}
+
+function clergyNames(){return [S.settings.pastor].concat(S.settings.clergy.map(c=>c.name))}
+function clergyTotals(name){
+ const list=entriesIn(taxYear).filter(e=>e.type==="expense"&&e.clergyName===name);
+ let taxable=0,nontax=0;
+ list.forEach(e=>{const a=accById("expense",e.categoryId);
+  if(a&&a.tax==="nontax")nontax+=e.amount;else if(a&&a.tax==="taxable")taxable+=e.amount});
+ return{list,taxable,nontax,total:taxable+nontax};
+}
+function necessaryExpense(amount){
+ if(amount<=20000000)return amount*0.8;
+ if(amount<=40000000)return 16000000+(amount-20000000)*0.5;
+ if(amount<=60000000)return 26000000+(amount-40000000)*0.3;
+ return 32000000+(amount-60000000)*0.2;
+}
+function incomeTax(base){
+ const brackets=[[14000000,0.06,0],[50000000,0.15,1260000],[88000000,0.24,5760000],
+  [150000000,0.35,15440000],[300000000,0.38,19940000],[500000000,0.40,25940000],
+  [1000000000,0.42,35940000],[Infinity,0.45,65940000]];
+ for(const b of brackets)if(base<=b[0])return Math.max(0,base*b[1]-b[2]);
+ return 0;
+}
+function clergyCalc(name){
+ const t=clergyTotals(name);
+ const info=S.clergyInfo[name]||{};
+ const dependents=Number(info.dependents)||0;
+ const otherDeduction=Number(info.otherDeduction)||0;
+ const spouse=!!info.spouse,spouseDeduction=spouse?1500000:0;
+ const seniorCount=Number(info.seniorCount)||0,seniorDeduction=seniorCount*1000000;
+ const disabledCount=Number(info.disabledCount)||0,disabledDeduction=disabledCount*2000000;
+ const singleParent=!!info.singleParent,singleParentDeduction=singleParent?1000000:0;
+ const woman=!!info.woman&&!singleParent,womanDeduction=woman?500000:0;
+ const pensionInsurance=Number(info.pensionInsurance)||0;
+ const pensionAccountCredit=Number(info.pensionAccountCredit)||0;
+ const donationCredit=Number(info.donationCredit)||0;
+ const withheldIncome=info.withheldIncome!=null?Number(info.withheldIncome)||0:(Number(info.withheld)||0);
+ const withheldLocal=Number(info.withheldLocal)||0;
+ const withheld=withheldIncome+withheldLocal;
+ const expense=necessaryExpense(t.taxable);
+ const incomeAmount=Math.max(0,t.taxable-expense);
+ const basicDeduction=1500000*(1+dependents)+spouseDeduction;
+ const additionalDeduction=seniorDeduction+disabledDeduction+womanDeduction+singleParentDeduction;
+ const personalDeduction=basicDeduction+additionalDeduction;
+ const totalDeduction=personalDeduction+pensionInsurance+otherDeduction;
+ const base=Math.max(0,incomeAmount-totalDeduction);
+ const calculatedTax=Math.floor(incomeTax(base)/10)*10;
+ const taxCredits=pensionAccountCredit+donationCredit;
+ const finalTax=Math.floor(Math.max(0,calculatedTax-taxCredits)/10)*10;
+ const localTax=Math.floor(finalTax*0.1/10)*10;
+ return Object.assign(t,{info,dependents,otherDeduction,spouse,spouseDeduction,seniorCount,seniorDeduction,disabledCount,disabledDeduction,woman,womanDeduction,singleParent,singleParentDeduction,pensionInsurance,pensionAccountCredit,donationCredit,taxCredits,calculatedTax,withheldIncome,withheldLocal,withheld,expense,incomeAmount,basicDeduction,additionalDeduction,personalDeduction,totalDeduction,base,tax:finalTax,localTax,totalTax:finalTax+localTax,due:finalTax+localTax-withheld});
+}
+function clergyCopyMarkHTML(){
+ const opts=[["recipient","소득자 보관용"],["issuer","발행자 보관용"],["report","발행자 보고용"]];
+ return '<div style="border:2px solid #000;background:#fff;padding:8px 6px;margin:6px 0;text-align:center;font-size:16px;font-weight:700;letter-spacing:0">'
+  +opts.map(o=>'<span style="display:inline-block;margin:2px 10px;white-space:nowrap">[ '+(clergyCopy===o[0]?'√':'&nbsp;')+' ] '+o[1]+'</span>').join("")
+  +'</div>';
+}
+function setClergyForm(form){
+ clergyForm=form;
+ clergyCopy=form==="withholding"?"recipient":"report";
+ render();
+}
+function clergyHTML(){
+ if(!clergyPick||!clergyNames().includes(clergyPick))clergyPick=S.settings.pastor;
+ const c=clergyCalc(clergyPick);
+ const info=c.info;
+ let h='<div class="info-box">지급명세서는 다음 해 <b>3월 10일</b>까지 홈택스에 제출해야 합니다.</div>';
+ h+='<label style="font-size:20px">연말정산을 어떻게 하시나요?</label>'
+  +'<label class="radio-line" style="font-size:19px"><input type="radio" name="settleMode" value="church" '+(settleMode==="church"?"checked":"")+' onchange="settleMode=this.value;render()"> 교회가 연말정산으로 마무리합니다</label>'
+  +'<p class="small" style="margin:2px 0 10px 28px">교회가 1년 세금을 계산해 더 내거나 돌려드립니다. 받으시는 분은 다른 소득이 없으면 5월에 따로 신고하지 않으셔도 됩니다.</p>'
+  +'<label class="radio-line" style="font-size:19px"><input type="radio" name="settleMode" value="self" '+(settleMode==="self"?"checked":"")+' onchange="settleMode=this.value;render()"> 본인이 5월에 직접 신고합니다</label>'
+  +'<p class="small" style="margin:2px 0 10px 28px">교회는 드린 금액만 세무서에 알리고, 받으시는 분이 5월에 종합소득세를 신고합니다.</p>';
+ h+='<label>교역자 선택</label><select onchange="clergyPick=this.value;tempClergyRrn=\'\';render()">'
+  +clergyNames().map(n=>'<option '+(n===clergyPick?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select>';
+ h+='<div class="tax-summary"><span>'+esc(clergyPick)+'님 연간 사례비 합계</span><b>'+fmt(c.total)+'</b></div>'
+  +'<p class="small" style="margin:6px 0 0">과세 사례비 '+fmt(c.taxable)+' · 비과세(목회 활동비) '+fmt(c.nontax)+' — 장부 지출에서 사례비로 연결된 기록만 모입니다.</p>';
+ const yearClergy=entriesIn(taxYear).filter(e=>e.type==="expense"&&isClergyCat(e.categoryId));
+ const unlinked=yearClergy.filter(e=>!e.clergyName);
+ const linked=yearClergy.filter(e=>e.clergyName===clergyPick).sort((a,b)=>a.date<b.date?-1:1);
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">사례비 연결 고치기</h3>'
+  +'<p class="small">사례 지출이 어느 교역자님 것인지 연결되어 있어야 연말 서류에 모입니다. 표시한 내역을 사례비로 연결하거나 잘못된 연결을 끊을 수 있습니다. 날짜와 금액은 바뀌지 않고 연결만 바뀝니다.</p>'
+  +'<table><tr><th>항목</th><th class="num">'+esc(clergyPick)+'님 연결</th><th class="num">연결 안 됨</th></tr>';
+ accounts("expense").filter(a=>a.tax==="taxable"||a.tax==="nontax").forEach(a=>{
+  const mine=yearClergy.filter(e=>e.categoryId===a.id&&e.clergyName===clergyPick);
+  const none=yearClergy.filter(e=>e.categoryId===a.id&&!e.clergyName);
+  h+='<tr><td>'+esc(a.name)+'</td><td class="num">'+mine.length+'건 · '+fmt(sum(mine))+'</td>'
+   +'<td class="num'+(none.length?" over":"")+'">'+none.length+'건 · '+fmt(sum(none))+'</td></tr>';
+ });
+ h+='</table>';
+ h+='<details class="link-fix" '+(unlinked.length?"open":"")+'><summary>연결 안 된 사례 연결하기 ('+unlinked.length+'건)</summary>';
+ if(!unlinked.length)h+='<p class="small">연결 안 된 사례 지출이 없습니다.</p>';
+ if(unlinked.length)h+='<label class="radio-line"><input type="checkbox" onchange="document.querySelectorAll(\'.link-check\').forEach(x=>x.checked=this.checked)"> 모두 표시</label>';
+ unlinked.forEach(e=>{
+  h+='<div class="entry"><input type="checkbox" class="link-check" value="'+e.id+'" aria-label="연결할 내역 표시"><span>'+e.date+'</span><span class="tag">'+esc(e.categoryName)+'</span><span>'+esc(e.name)+'</span><span class="amt">'+fmt(e.amount)+'</span>'
+   +'<select id="link-'+e.id+'" style="width:auto">'
+   +clergyNames().map(n=>'<option '+(n===clergyPick?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select>'
+   +'<button class="mini" onclick="linkClergy(\''+e.id+'\')">연결하기</button></div>';
+ });
+ if(unlinked.length)h+='<div class="row" style="margin-top:10px"><button class="btn" onclick="linkCheckedClergy()">표시한 내역을 사례비로 연결하기</button><button class="btn" onclick="render()">취소</button></div>';
+ h+='</details>';
+ h+='<details class="link-fix"><summary>'+esc(clergyPick)+'님께 연결된 사례 확인·잘못된 연결 끊기 ('+linked.length+'건)</summary>'
+  +'<p class="small">잘못 연결된 줄은 끊기를 누른 뒤, 위 연결하기에서 맞는 교역자님으로 다시 연결해 주세요.</p>';
+ if(!linked.length)h+='<p class="small">연결된 사례 지출이 없습니다.</p>';
+ if(linked.length)h+='<label class="radio-line"><input type="checkbox" onchange="document.querySelectorAll(\'.unlink-check\').forEach(x=>x.checked=this.checked)"> 모두 표시</label>';
+ linked.forEach(e=>{
+  h+='<div class="entry"><input type="checkbox" class="unlink-check" value="'+e.id+'" aria-label="연결 끊을 내역 표시"><span>'+e.date+'</span><span class="tag">'+esc(e.categoryName)+'</span><span>'+esc(e.name)+'</span><span class="amt">'+fmt(e.amount)+'</span>'
+   +'<button class="mini" style="color:var(--red)" onclick="unlinkClergy(\''+e.id+'\')">잘못된 연결 끊기</button></div>';
+ });
+ if(linked.length)h+='<div class="row" style="margin-top:10px"><button class="btn" onclick="unlinkCheckedClergy()">표시한 내역 연결 끊기</button><button class="btn" onclick="render()">취소</button></div>';
+ h+='</details></section>';
+ h+='<section class="card" style="margin-top:16px">'
+  +'<div class="tabs"><button class="'+(clergyForm==="statement"?"on":"")+'" onclick="setClergyForm(\'statement\')">'+(settleMode==="church"?"연말정산 지급명세서":"지급명세서")+'</button>'
+  +'<button class="'+(clergyForm==="withholding"?"on":"")+'" onclick="setClergyForm(\'withholding\')">원천징수영수증</button></div>'
+  +'<div style="border:2px solid var(--green);border-radius:12px;padding:12px 14px;margin:12px 0;background:#fff">'
+  +'<label style="font-size:19px;margin:0 0 8px">보관용 선택</label>'
+  +'<label class="radio-line" style="font-size:18px"><input type="radio" name="clergyCopy" value="recipient" '+(clergyCopy==="recipient"?"checked":"")+' onchange="clergyCopy=this.value;updateClergyPreview()"> 소득자 보관용</label>'
+  +'<label class="radio-line" style="font-size:18px"><input type="radio" name="clergyCopy" value="issuer" '+(clergyCopy==="issuer"?"checked":"")+' onchange="clergyCopy=this.value;updateClergyPreview()"> 발행자 보관용</label>'
+  +'<label class="radio-line" style="font-size:18px"><input type="radio" name="clergyCopy" value="report" '+(clergyCopy==="report"?"checked":"")+' onchange="clergyCopy=this.value;updateClergyPreview()"> 발행자 보고용</label>'
+  +'<p class="small" style="margin:6px 0 0">고른 보관용에 √ 표시되어 아래 인쇄 미리보기와 인쇄 양식 맨 위에 나옵니다.</p></div>'
+  +'<div class="grid2"><div><label>주민등록번호 (인쇄용 임시 입력칸)</label>'
+  +'<input id="cRrn" value="'+esc(tempClergyRrn)+'" placeholder="예) 000000-0000000" autocomplete="off" oninput="tempClergyRrn=this.value;updateClergyPreview()">'
+  +'<div class="safe-note">🛡 인쇄할 때만 잠시 쓰고 어디에도 저장되지 않습니다. 이 화면을 나가면 자동으로 지워집니다.</div></div>'
+  +'<div><label>주소</label><input id="cAddr" value="'+esc(info.address||"")+'" onchange="saveClergyInfoSilent();render()"></div></div>'
+  +'<div class="row"><div><label>부양가족 수 (본인·배우자 제외)</label><input type="number" min="0" id="cDep" value="'+c.dependents+'" onchange="saveClergyInfoSilent();render()"></div>'
+  +'<div><label>그 밖의 소득공제 (원)</label><input type="number" min="0" id="cDed" value="'+c.otherDeduction+'" onchange="saveClergyInfoSilent();render()"></div></div>'
+  +'<div class="row">'
+  +'<label class="radio-line"><input type="checkbox" id="cSpouse" '+(c.spouse?"checked":"")+' onchange="saveClergyInfoSilent();render()"> 배우자 기본공제 (150만 원)</label>'
+  +'<label class="radio-line"><input type="checkbox" id="cWoman" '+(c.info.woman?"checked":"")+' onchange="saveClergyInfoSilent();render()"> 부녀자공제 (50만 원)</label>'
+  +'<label class="radio-line"><input type="checkbox" id="cSingleParent" '+(c.singleParent?"checked":"")+' onchange="saveClergyInfoSilent();render()"> 한부모가족공제 (100만 원)</label></div>'
+  +'<div class="row"><div><label>경로우대 인원 (70세 이상, 명)</label><input type="number" min="0" id="cSenior" value="'+c.seniorCount+'" onchange="saveClergyInfoSilent();render()"></div>'
+  +'<div><label>장애인 인원 (명)</label><input type="number" min="0" id="cDisabled" value="'+c.disabledCount+'" onchange="saveClergyInfoSilent();render()"></div>'
+  +'<div><label>연금보험료공제 (원)</label><input type="number" min="0" id="cPensionIns" value="'+c.pensionInsurance+'" onchange="saveClergyInfoSilent();render()"></div></div>'
+  +'<div class="row"><div><label>연금계좌 세액공제액 (원)</label><input type="number" min="0" id="cPensionCredit" value="'+c.pensionAccountCredit+'" onchange="saveClergyInfoSilent();render()"></div>'
+  +'<div><label>기부금 세액공제액 (원)</label><input type="number" min="0" id="cDonationCredit" value="'+c.donationCredit+'" onchange="saveClergyInfoSilent();render()"></div></div>'
+  +'<p class="small">경로우대·장애인 인원은 본인·배우자·부양가족 중 해당되는 분 수입니다. 부녀자공제와 한부모가족공제는 함께 받을 수 없어, 둘 다 표시하면 한부모가족공제만 적용합니다. 연금계좌·기부금은 넣은 돈이 아니라 계산된 세액공제액을 적어 주세요.</p>'
+  +'<div class="row"><div><label>떼어 낸 소득세 (원)</label><input type="number" min="0" id="cWithIncome" value="'+c.withheldIncome+'" onchange="saveClergyInfoSilent();render()"></div>'
+  +'<div><label>떼어 낸 지방소득세 (원)</label><input type="number" min="0" id="cWithLocal" value="'+c.withheldLocal+'" onchange="saveClergyInfoSilent();render()"></div></div>'
+  +'<p class="small">사례비를 드릴 때 미리 떼어 낸 세금이 있으면 적어 주세요. 없으면 0으로 두시면 됩니다. 주소·공제·떼어 낸 세금은 저장되고, 주민등록번호만 저장되지 않습니다.</p>';
+ if(settleMode==="church"){
+  const dRow=donorRows().find(r=>r.name===clergyPick);
+  h+='<label class="radio-line" style="font-size:18px"><input type="checkbox" '+(clergyDonationPrint?"checked":"")+' onchange="clergyDonationPrint=this.checked;updateClergyPreview()"> 기부금명세서 페이지도 함께 인쇄'
+   +' <span class="small">'+(dRow?esc(clergyPick)+'님 '+taxYear+'년 헌금 합계 '+fmt(dRow.total):taxYear+'년 헌금 기록이 없습니다')+'</span></label>';
+ }
+ h+='<button class="btn" style="margin-top:10px" onclick="saveClergyInfo()">저장하고 다시 계산하기</button>';
+ if(settleMode==="self")h+='<div class="info-box" style="margin-top:16px">금액은 장부에서 자동으로 채웁니다. 비과세소득 칸에는 목회 활동비 전체를 적습니다. 식대와 유류비도 목회 활동비에 포함됩니다. 지급건수는 사례를 드린 날짜 수입니다. 아래 국세청 서식(별지 제23호서식(4)) 그대로 A4 한 장에 인쇄됩니다.</div>';
+ h+='<h3>인쇄 미리보기</h3><div class="preview" id="clergyPreview">'+clergyPreviewHTML()+'</div>'
+  +'<button class="primary" onclick="printClergy()">'+(clergyForm==="statement"?(settleMode==="church"?"연말정산 지급명세서 인쇄하기":"지급명세서 인쇄하기"):"원천징수영수증 인쇄하기")+'</button></section>';
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">'+taxYear+'년 사례 합계와 세금 계산</h3>'
+  +'<table><tr><th>구분</th><th class="num">금액</th></tr>'
+  +'<tr><td>과세 사례비 합계</td><td class="num">'+num(c.taxable)+'</td></tr>'
+  +'<tr><td>비과세 (목회 활동비)</td><td class="num">'+num(c.nontax)+'</td></tr>'
+  +'<tr><th>전체 지급액</th><th class="num">'+num(c.total)+'</th></tr>'
+  +'<tr><td>필요경비 (구간별 80·50·30·20%)</td><td class="num">'+num(c.expense)+'</td></tr>'
+  +'<tr><td>소득금액</td><td class="num">'+num(c.incomeAmount)+'</td></tr>'
+  +'<tr><td>기본공제 (본인'+(c.spouse?'+배우자':"")+'+부양가족 '+c.dependents+'명)</td><td class="num">'+num(c.basicDeduction)+'</td></tr>'
+  +'<tr><td>추가공제 (경로우대 '+c.seniorCount+'명·장애인 '+c.disabledCount+'명'+(c.woman?'·부녀자':"")+(c.singleParent?'·한부모가족':"")+')</td><td class="num">'+num(c.additionalDeduction)+'</td></tr>'
+  +'<tr><td>연금보험료공제</td><td class="num">'+num(c.pensionInsurance)+'</td></tr>'
+  +'<tr><td>그 밖의 소득공제</td><td class="num">'+num(c.otherDeduction)+'</td></tr>'
+  +'<tr><td>과세표준</td><td class="num">'+num(c.base)+'</td></tr>'
+  +'<tr><td>산출세액 (소득세)</td><td class="num">'+num(c.calculatedTax)+'</td></tr>'
+  +'<tr><td>세액공제 (연금계좌 '+num(c.pensionAccountCredit)+' + 기부금 '+num(c.donationCredit)+')</td><td class="num">'+num(c.taxCredits)+'</td></tr>'
+  +'<tr><td>결정세액 (소득세)</td><td class="num">'+num(c.tax)+'</td></tr>'
+  +'<tr><td>지방소득세 (10%)</td><td class="num">'+num(c.localTax)+'</td></tr>'
+  +'<tr><th>세금 합계</th><th class="num">'+num(c.totalTax)+'</th></tr>'
+  +'<tr><td>이미 떼어 낸 세금 (소득세 '+num(c.withheldIncome)+' + 지방소득세 '+num(c.withheldLocal)+')</td><td class="num">'+num(c.withheld)+'</td></tr>'
+  +'<tr><th>'+(c.due>=0?"더 낼 세금":"돌려받을 세금")+'</th><th class="num">'+num(Math.abs(c.due))+'</th></tr></table>'
+  +'<p class="small">참고용 계산입니다. 실제 세액은 공제 증빙과 다른 소득에 따라 달라질 수 있습니다.</p></section>';
+ h+='<div class="notice"><b>홈택스 신고 안내</b><br>'
+  +(settleMode==="church"
+   ?'1. 교회에서 연말정산을 마친 뒤, 다음 해 <b>3월 10일</b>까지 홈택스에서 종교인소득 지급명세서를 제출합니다.<br>2. 홈택스 로그인 → 지급명세서·자료제출 → 종교인소득 지급명세서 제출 순서로 들어갑니다.<br>3. 이 화면의 과세·비과세 합계와 세금을 그대로 옮겨 적습니다.'
+   :'1. 교회는 다음 해 <b>3월 10일</b>까지 홈택스에 종교인소득 지급명세서를 제출합니다.<br>2. 본인은 다음 해 <b>5월</b> 종합소득세 신고 기간에 홈택스에서 직접 신고합니다.<br>3. 이 화면의 지급액·필요경비·소득금액을 신고 화면에 옮겨 적습니다.')
+  +'<br>기한을 넘기면 가산세가 붙을 수 있으니 3월 10일을 꼭 지켜 주세요.</div>';
+ return h;
+}
+function saveClergyInfoSilent(){
+ const addr=document.getElementById("cAddr");if(!addr)return;
+ const numVal=id=>{const el=document.getElementById(id);return el?Number(el.value)||0:0};
+ const chkVal=id=>{const el=document.getElementById(id);return !!(el&&el.checked)};
+ S.clergyInfo[clergyPick]=Object.assign({},S.clergyInfo[clergyPick],{address:addr.value.trim(),
+  dependents:numVal("cDep"),
+  otherDeduction:numVal("cDed"),
+  spouse:chkVal("cSpouse"),woman:chkVal("cWoman"),singleParent:chkVal("cSingleParent"),
+  seniorCount:numVal("cSenior"),disabledCount:numVal("cDisabled"),
+  pensionInsurance:numVal("cPensionIns"),
+  pensionAccountCredit:numVal("cPensionCredit"),
+  donationCredit:numVal("cDonationCredit"),
+  withheldIncome:numVal("cWithIncome"),
+  withheldLocal:numVal("cWithLocal")});
+ save();
+}
+function saveClergyInfo(){saveClergyInfoSilent();render()}
+function linkClergy(id){
+ const e=S.entries.find(x=>x.id===id);if(!e)return;
+ e.clergyName=document.getElementById("link-"+id).value;save();render();
+}
+function linkCheckedClergy(){
+ const ids=[...document.querySelectorAll('.link-check:checked')].map(x=>x.value);
+ if(!ids.length){alert("연결할 내역을 표시해 주세요.");return}
+ ids.forEach(id=>{const e=S.entries.find(x=>x.id===id);if(e)e.clergyName=clergyPick});
+ save();render();
+}
+function unlinkCheckedClergy(){
+ const ids=[...document.querySelectorAll('.unlink-check:checked')].map(x=>x.value);
+ if(!ids.length){alert("연결을 끊을 내역을 표시해 주세요.");return}
+ if(!confirm("표시한 "+ids.length+"건의 교역자 연결을 끊을까요? 날짜와 금액은 바뀌지 않고 연결만 바뀝니다."))return;
+ ids.forEach(id=>{const e=S.entries.find(x=>x.id===id);if(e)e.clergyName=""});
+ save();render();
+}
+function unlinkClergy(id){
+ const e=S.entries.find(x=>x.id===id);if(!e)return;
+ if(!confirm(e.date+" "+e.categoryName+" "+fmt(e.amount)+"의 교역자 연결을 끊을까요? 장부 기록은 그대로 남습니다."))return;
+ e.clergyName="";save();render();
+}
+function clergyDonationHTML(){
+ const row=donorRows().find(r=>r.name===clergyPick);
+ const d=new Date(),written=d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일";
+ let h='<div class="official">'
+  +'<p class="form-no">종교인소득 지급명세서(연말정산용) 제2쪽 · 기부금명세서</p>'
+  +'<h2>기부금명세서</h2>'
+  +'<p style="text-align:center;margin:0 0 10px">귀속연도 &nbsp; '+taxYear+'년</p>'
+  +'<table><tr class="sec"><th colspan="4">기부자</th></tr>'
+  +'<tr><td class="lbl" style="width:24%">성명</td><td>'+esc(clergyPick)+'</td><td class="lbl" style="width:24%">주민등록번호</td><td>'+esc(fmtRrn(tempClergyRrn))+'</td></tr>'
+  +'<tr class="sec"><th colspan="4">기부금 단체</th></tr>'
+  +'<tr><td class="lbl">단체명</td><td>'+esc(S.settings.church)+'</td><td class="lbl">사업자등록번호<br>(고유번호)</td><td>'+esc(S.settings.regNo)+'</td></tr>'
+  +'<tr><td class="lbl">소재지</td><td>'+esc(S.settings.address)+'</td><td class="lbl">근거법령</td><td>'+esc(lawText())+'</td></tr>'
+  +'<tr><td class="lbl">모집 기간</td><td colspan="3">'+taxYear+'년 1월 1일 ~ '+taxYear+'년 12월 31일</td></tr></table>';
+ if(!row){
+  h+='<p style="margin:18px 0">해당 연도 기부(헌금) 기록이 없습니다.</p>';
+ }else{
+  h+='<table class="items" style="margin-top:12px"><thead><tr class="sec"><th colspan="4" style="text-align:left">기부내용 (달마다)</th></tr>'
+   +'<tr><th>코드</th><th>구분</th><th>연월</th><th class="num">금액</th></tr></thead><tbody>';
+  adjustedMonths(row).forEach(x=>{
+   h+='<tr><td>41</td><td>금전</td><td>'+taxYear+'년 '+x.m+'월</td><td class="num">'+num(x.amt)+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><th colspan="3">합계</th><td class="num">'+num(row.total)+'</td></tr></tfoot></table>'
+   +'<div style="border:1px solid #000;border-top:none;padding:9px;font-size:14px">합계금액: 금 '+korFull(row.total)+'원정 (￦'+num(row.total)+')</div>'
+   +'<table style="margin-top:12px"><tr class="sec"><th colspan="2">헌금 항목별 합계</th></tr>'
+   +Object.keys(row.effCats).sort().map(k=>'<tr><td>'+esc(k)+'</td><td class="num">'+num(row.effCats[k])+'</td></tr>').join("")
+   +'</table>';
+ }
+ h+='<p style="margin:18px 0 4px">위와 같이 기부금을 기부받았음을 증명합니다.</p>'
+  +'<div class="sign">'+written+'<br>기부금 수령인 &nbsp; '+esc(S.settings.church)+' &nbsp; 대표자 '+esc(S.settings.pastor)+' <span class="seal-mark">(서명<br>또는 인)</span></div>'
+  +'</div>';
+ return h;
+}
+function clergyFormHTML(){
+ return settleMode==="church"?clergyForm6HTML():clergyForm4HTML();
+}
+function clergyPreviewHTML(){
+ let h=clergyFormHTML();
+ if(settleMode==="church"&&clergyDonationPrint)
+  h+='<div class="page-break" style="margin-top:28px">'+clergyDonationHTML()+'</div>';
+ return h;
+}
+function clergyForm6HTML(){
+ const c=clergyCalc(clergyPick);
+ const isWith=clergyForm==="withholding";
+ const d=new Date(),wy=d.getFullYear(),wm=d.getMonth()+1,wd=d.getDate();
+ const period=taxYear+".01.01 ~ "+taxYear+".12.31";
+ const basicSelf=1500000, basicDep=1500000*c.dependents;
+ const pension=c.pensionInsurance;
+ const totalDed=c.totalDeduction;
+ const dueIncome=c.due>=0?Math.floor((c.tax-c.withheldIncome)/10)*10:(c.tax-c.withheldIncome);
+ const dueLocal=c.localTax-c.withheldLocal;
+ const dueTotal=(c.due<1000&&c.due>0)?0:c.due;
+ const cell='style="border:1px solid #000;padding:4px 6px;font-size:11px;vertical-align:middle;background:#fff"';
+ const lbl='style="border:1px solid #000;padding:4px 6px;font-size:11px;vertical-align:middle;background:#fff;text-align:left;white-space:normal"';
+ const numc='style="border:1px solid #000;padding:4px 6px;font-size:11px;vertical-align:middle;background:#fff;text-align:right"';
+ const ctr='style="border:1px solid #000;padding:4px 6px;font-size:11px;vertical-align:middle;background:#fff;text-align:center"';
+ const grey='style="border:1px solid #000;padding:4px 6px;font-size:11px;vertical-align:middle;background:#bbb"';
+ let h='<div class="official" style="font-family:serif;color:#000">'
+  +'<div style="display:flex;justify-content:space-between;font-size:11px"><span>■ 소득세법 시행규칙 [별지 제23호서식(6)] &lt;개정 2026. 3. 20.&gt;</span><span>(3쪽 중 제1쪽)</span></div>'
+  +clergyCopyMarkHTML()
+  +'<table style="width:100%;border-collapse:collapse;margin-top:4px"><tr>'
+  +'<td '+ctr+' rowspan="2" style="width:11%">관리번호<br><br>① 귀속<br>연도</td>'
+  +'<td '+ctr+' rowspan="2" style="width:11%"><br><br>'+taxYear+' 년</td>'
+  +'<td '+ctr+' style="width:48%;font-size:15px;font-weight:700;line-height:1.7">'
+  +(isWith?'[ √ ] 종교인소득원천징수영수증(연말정산용)<br>[ &nbsp; ] 종교인소득 지 급 명 세 서(연말정산용)'
+           :'[ &nbsp; ] 종교인소득원천징수영수증(연말정산용)<br>[ √ ] 종교인소득 지 급 명 세 서(연말정산용)')
+  +'</td>'
+  +'<td '+cell+' style="width:30%;padding:0"><table style="width:100%;border-collapse:collapse">'
+  +'<tr><td '+ctr+' colspan="2">소득자 구분</td></tr>'
+  +'<tr><td '+ctr+'>거주구분</td><td '+ctr+'><u>거주자1</u> / 비거주자2</td></tr>'
+  +'<tr><td '+ctr+'>내ㆍ외국인</td><td '+ctr+'><u>내국인1</u> / 외국인9</td></tr>'
+  +'<tr><td '+ctr+'>거주지국</td><td '+ctr+'>거주지국코드</td></tr></table></td></tr></table>'
+  +'<table style="width:100%;border-collapse:collapse">'
+  +'<tr><td '+ctr+' rowspan="2" style="width:8%">징 수<br>의무자</td>'
+  +'<td '+lbl+' style="width:34%">② 종교단체명 &nbsp; '+esc(S.settings.church)+'</td>'
+  +'<td '+lbl+' style="width:28%">③ 대표자(성명) &nbsp; '+esc(S.settings.pastor)+'</td>'
+  +'<td '+lbl+' style="width:30%">④ 사업자등록(고유)번호 &nbsp; '+esc(S.settings.regNo)+'</td></tr>'
+  +'<tr><td '+lbl+'>⑤ 주민(법인)등록번호</td>'
+  +'<td '+lbl+' colspan="2">⑥ 소재지(주소) &nbsp; '+esc(S.settings.address)+'</td></tr>'
+  +'<tr><td '+ctr+' rowspan="2">소득자</td>'
+  +'<td '+lbl+'>⑦ 성 &nbsp;&nbsp;&nbsp;&nbsp; 명 &nbsp; '+esc(clergyPick)+'</td>'
+  +'<td '+lbl+' colspan="2">⑧ 주민등록번호 &nbsp; '+esc(fmtRrn(tempClergyRrn))+'</td></tr>'
+  +'<tr><td '+lbl+' colspan="3">⑨ 주 &nbsp;&nbsp;&nbsp;&nbsp; 소 &nbsp; '+esc(c.info.address||"")+'</td></tr></table>'
+  +'<table style="width:100%;border-collapse:collapse">'
+  +'<tr><td '+ctr+' rowspan="3" style="width:8%">종교인<br>소득</td>'
+  +'<td '+ctr+' style="width:10%">⑩ 발생처<br>구분</td>'
+  +'<td '+ctr+' style="width:14%">⑪ 종교<br>단체명</td>'
+  +'<td '+ctr+' style="width:24%">⑫ 사업자등록(고유)번호</td>'
+  +'<td '+ctr+' style="width:20%">⑬ 발생기간<br>(연ㆍ월ㆍ일)</td>'
+  +'<td '+ctr+' style="width:13%">⑭ 지급액<br>(비과세소득<br>제외)</td>'
+  +'<td '+ctr+' style="width:11%">⑮ 비과세소득</td></tr>'
+  +'<tr><td '+ctr+'>주(현)</td><td '+grey+'></td><td '+grey+' style="text-align:center">- &nbsp;&nbsp; -</td>'
+  +'<td '+ctr+'>'+period+'</td><td '+numc+'>'+num(c.taxable)+'</td><td '+numc+'>'+num(c.nontax)+'</td></tr>'
+  +'<tr><td '+ctr+'>종(전)</td><td '+cell+'></td><td '+ctr+'>- &nbsp;&nbsp; -</td>'
+  +'<td '+ctr+'>. &nbsp; ~ &nbsp; .</td><td '+numc+'></td><td '+numc+'></td></tr></table>'
+  +'<table style="width:100%;border-collapse:collapse">'
+  +'<tr><td '+ctr+' rowspan="2" style="width:8%">소득<br>금액</td>'
+  +'<td '+ctr+'>⑯ 종교인소득(⑭)</td><td '+ctr+'>⑰ 필요경비</td><td '+ctr+'>⑱ 소득금액(⑯-⑰)</td></tr>'
+  +'<tr><td '+numc+'>'+num(c.taxable)+'</td><td '+numc+'>'+num(c.expense)+'</td><td '+numc+'>'+num(c.incomeAmount)+'</td></tr></table>'
+  +'<table style="width:100%;border-collapse:collapse"><tr>'
+  +'<td '+cell+' style="width:58%;padding:0;vertical-align:top"><table style="width:100%;border-collapse:collapse">'
+  +'<tr><td '+lbl+' colspan="3">⑲ 종교인소득<br>소득금액 (⑱)</td><td '+numc+' colspan="2">'+num(c.incomeAmount)+'</td></tr>'
+  +'<tr><td '+ctr+' rowspan="7" style="width:9%">인<br>적<br>공<br>제</td>'
+  +'<td '+ctr+' rowspan="3" style="width:11%">기본<br>공제</td>'
+  +'<td '+lbl+' style="width:26%">⑳ 본인</td><td '+numc+' style="width:22%">'+num(basicSelf)+'</td>'
+  +'<td '+lbl+' style="width:32%">㉜ 소득공제 등 종합한도<br>초과액</td></tr>'
+  +'<tr><td '+lbl+'>㉑ 배우자</td><td '+numc+'>'+(c.spouseDeduction?num(c.spouseDeduction):"")+'</td><td '+lbl+'>㉝ 종합소득과세표준 &nbsp; '+num(c.base)+'</td></tr>'
+  +'<tr><td '+lbl+'>㉒ 부양가족<br>( '+c.dependents+' 명)</td><td '+numc+'>'+(c.dependents?num(basicDep):"")+'</td><td '+lbl+'>㉞ 산출세액 &nbsp; '+num(c.calculatedTax)+'</td></tr>'
+  +'<tr><td '+ctr+' rowspan="4">추가<br>공제</td>'
+  +'<td '+lbl+'>㉓ 경로우대<br>( '+c.seniorCount+' 명)</td><td '+numc+'>'+(c.seniorDeduction?num(c.seniorDeduction):"")+'</td><td '+lbl+'>㉟ 혼인세액공제</td></tr>'
+  +'<tr><td '+lbl+'>㉔ 장애인<br>( '+c.disabledCount+' 명)</td><td '+numc+'>'+(c.disabledDeduction?num(c.disabledDeduction):"")+'</td>'
+  +'<td '+lbl+' rowspan="2">㊱ 자녀<br>세액공제 &nbsp; 공제대상자녀( &nbsp; 명)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 출산ㆍ입양자( &nbsp; 명)</td></tr>'
+  +'<tr><td '+lbl+'>㉕ 부녀자</td><td '+numc+'>'+(c.womanDeduction?num(c.womanDeduction):"")+'</td></tr>'
+  +'<tr><td '+lbl+'>㉖ 한부모가족</td><td '+numc+'>'+(c.singleParentDeduction?num(c.singleParentDeduction):"")+'</td><td '+lbl+'>㊲ 연금계좌 세액공제'+(c.pensionAccountCredit?' &nbsp; '+num(c.pensionAccountCredit):"")+'</td></tr>'
+  +'<tr><td '+lbl+' colspan="3">㉗ 연금보험료공제</td><td '+numc+'>'+(pension?num(pension):"")+'</td>'
+  +'<td '+lbl+' rowspan="5">㊳ 기부<br>금<br>세액<br>공제 &nbsp; 정치자금기부금<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 고향사랑기부금<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 특례기부금<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 우리사주조합<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 일반기부금'+(c.donationCredit?' &nbsp; '+num(c.donationCredit):"")+'</td></tr>'
+  +'<tr><td '+lbl+' colspan="3">㉘ 종합소득공제 계</td><td '+numc+'>'+num(totalDed)+'</td></tr>'
+  +'<tr><td '+lbl+' colspan="3">㉙ 개인연금저축소득공제</td><td '+numc+'></td></tr>'
+  +'<tr><td '+lbl+' colspan="3">㉚ 투자조합 출자등<br>소득공제</td><td '+numc+'></td></tr>'
+  +'<tr><td '+lbl+' colspan="3">㉛ 청년형<br>장기집합투자증권저축</td><td '+numc+'></td></tr>'
+  +'<tr><td '+lbl+' colspan="4"></td><td '+lbl+'>㊴ 표준세액공제</td></tr>'
+  +'<tr><td '+lbl+' colspan="4"></td><td '+lbl+'>㊵ 외국납부세액공제</td></tr>'
+  +'</table></td>'
+  +'<td '+cell+' style="width:42%;padding:0;vertical-align:top"><table style="width:100%;border-collapse:collapse">'
+  +'<tr><td '+ctr+'>구분</td><td '+ctr+'>소득세</td><td '+ctr+'>지방<br>소득세</td><td '+ctr+'>농어촌<br>특별세</td><td '+ctr+'>계</td></tr>'
+  +'<tr><td '+lbl+'>㊶ 결정세액</td><td '+numc+'>'+num(c.tax)+'</td><td '+numc+'>'+num(c.localTax)+'</td><td '+numc+'></td><td '+numc+'>'+num(c.totalTax)+'</td></tr>'
+  +'<tr><td '+ctr+' rowspan="2">기납<br>부<br>세액</td><td '+lbl+' colspan="4">㊷ 종(전)근무지</td></tr>'
+  +'<tr><td '+lbl+'>㊸ 주(현)근무지</td><td '+numc+'>'+(c.withheldIncome?num(c.withheldIncome):"")+'</td><td '+numc+'>'+(c.withheldLocal?num(c.withheldLocal):"")+'</td><td '+numc+'></td></tr>'
+  +'<tr><td '+lbl+'>㊹ 차감 납부할<br>세액</td><td '+numc+'>'+num(dueIncome)+'</td><td '+numc+'>'+num(dueLocal)+'</td><td '+numc+'></td><td '+numc+'><b>'+num(dueTotal)+'</b></td></tr>'
+  +'</table>'
+  +'<div style="padding:26px 10px 10px;font-size:12px;line-height:2">'
+  +'위 원천징수세액(수입금액)을 영수(지급)합니다.<br>'
+  +'<div style="text-align:center">'+wy+' 년 &nbsp; '+wm+' 월 &nbsp; '+wd+' 일</div>'
+  +'징수(보고)의무자 &nbsp; '+esc(S.settings.church)+' &nbsp; (서명 또는 인)<br>'
+  +'<div style="text-align:center">대표 &nbsp; '+esc(S.settings.pastor)+'</div><br>'
+  +'<div style="text-align:center;font-size:13px">세무서장 귀하</div></div></td></tr></table>'
+  +'<table style="width:100%;border-collapse:collapse">'
+  +'<tr><td '+lbl+' colspan="9">㊺ 인적공제자 명세(해당 소득자의 기본공제와 추가공제 및 부양 등으로 공제금액 계산명세가 있는 자만 적습니다. 다만, 본인은 표기하지 않습니다)</td></tr>'
+  +'<tr>'+('<td '+ctr+'>관계</td><td '+ctr+'>성 명</td><td '+ctr+'>주민등록번호</td>').repeat(3)+'</tr>'
+  +('<tr>'+('<td '+cell+' style="height:18px"></td><td '+cell+'></td><td '+ctr+'>- &nbsp;&nbsp; -</td>').repeat(3)+'</tr>').repeat(3)
+  +'</table>'
+  +'<p style="font-size:10px;margin:4px 0">※ 관계코드: 소득자의 직계존속=1, 배우자의 직계존속=2, 배우자=3, 직계비속(자녀･손자녀, 입양자)=4, 직계비속(직계비속과 그 배우자가 장애인인 경우 그 배우자)=5, 형제자매=6, 수급자=7(코드1~6제외), 위탁아동=8 * 4~6은 소득자와 배우자의 각각의 관계를 포함합니다.</p>'
+  +'<div style="background:#ddd;border:1px solid #000;text-align:center;font-size:12px;padding:4px;letter-spacing:8px">작 성 방 법</div>'
+  +'<ol style="font-size:10px;line-height:1.55;margin:6px 0 0 16px;padding:0">'
+  +'<li>원천징수의무자는 지급일이 속하는 과세기간의 다음 연도 3월 10일(휴업ㆍ폐업한 경우에는 휴업일ㆍ폐업일이 속하는 달의 다음다음 달 말일)까지 지급명세서를 제출해야 합니다.</li>'
+  +'<li>이 서식에 적는 금액 중 소수점 이하 값은 버립니다.</li>'
+  +'<li>거주지국란 및 거주지국코드란: 비거주자에 해당하는 경우에만 적으며, 국제표준화기구(ISO)가 정한 ISO코드 중 국명약어 및 국가코드를 적습니다(※ ISO국가코드: 국세청홈페이지→국세정보→국제조세정보→국세조세자료실에서 조회할 수 있습니다).</li>'
+  +'<li>징수의무자란의 ⑤주민(법인)등록번호란: 소득자 보관용에는 적지 않습니다.</li>'
+  +'<li>⑭ 지급액란: 「소득세법」 제12조제5호아목에 따른 비과세 종교인소득을 제외하고 적습니다.</li>'
+  +'<li>⑮ 비과세소득란: 「소득세법 시행령」 제19조제3항제3호의 금액(종교관련종사자가 소속 종교단체의 규약 또는 소속 종교단체의 의결기구의 의결ㆍ승인 등을 통하여 결정된 지급 기준에 따라 종교 활동을 위하여 통상적으로 사용할 목적으로 지급받은 금액 및 물품)을 적습니다.</li>'
+  +'<li>㉜ 소득공제 등 종합한도 초과액란: 종교인소득 소득ㆍ세액공제신고서(별지 제37호서식(2)) 제2쪽의 투자조합 출자 등 소득공제 항목의 &quot;조합 등&quot;란의 공제액이 2천5백만원을 초과하는 경우에 그 초과하는 금액을 적습니다.</li>'
+  +'<li>㊳ 기부금세액공제를 받는 소득자(종교 관련 종사자)에 대해서는 이 서식 제2쪽의 기부금명세서를 작성해야 하며, 종교인소득 지급명세서를 원천징수 관할 세무서장에게 제출 시 기부금명세서를 함께 제출해야 합니다.</li>'
+  +'<li>㊹ 차감 납부할 세액란: 납부할 세액이 1천원 미만인 경우(소액 부징수)에는 &quot;0&quot;으로 적습니다.</li></ol>'
+  +'<p style="text-align:right;font-size:10px;margin:6px 0 0">210mm×297mm(백상지 80g/㎡)</p>'
+  +'</div>';
+ return h;
+}
+function clergyForm4HTML(){
+ const c=clergyCalc(clergyPick);
+ const isWith=clergyForm==="withholding";
+ const d=new Date(),wy=d.getFullYear(),wm=d.getMonth()+1,wd=d.getDate();
+ const payDates=new Set(c.list.filter(e=>{const a=accById("expense",e.categoryId);return a&&a.tax==="taxable"}).map(e=>e.date));
+ const payCount=payDates.size;
+ const cell='style="border:1px solid #000;padding:4px 5px;font-size:10.5px;vertical-align:middle;background:#fff"';
+ const ctr='style="border:1px solid #000;padding:4px 5px;font-size:10.5px;vertical-align:middle;background:#fff;text-align:center"';
+ const numc='style="border:1px solid #000;padding:4px 5px;font-size:10.5px;vertical-align:middle;background:#fff;text-align:right"';
+ let h='<div class="official" style="font-family:serif;color:#000">'
+  +'<div style="display:flex;justify-content:space-between;font-size:11px"><span>■ 소득세법 시행규칙 [별지 제23호서식(4)] &lt;개정 2026. 3. 20.&gt;</span><span>(5쪽 중 제1쪽)</span></div>'
+  +clergyCopyMarkHTML()
+  +'<table style="width:100%;border-collapse:collapse;margin-top:6px"><tr>'
+  +'<td '+ctr+' style="width:7%">귀속<br>연도</td><td '+ctr+' style="width:9%">'+taxYear+' 년</td>'
+  +'<td '+ctr+' style="width:64%;font-size:16px;font-weight:700;line-height:1.6">'
+  +(clergyCopy==="recipient"?'거주자의 기타소득 원천징수영수증(소득자 보관용)<br><span style="font-size:12px">(거주자의 기타소득 지급명세서 발행자 보고용 소득자별 연간집계표)</span>'
+    :clergyCopy==="issuer"?'거주자의 기타소득 원천징수영수증(발행자 보관용)<br><span style="font-size:12px">(거주자의 기타소득 지급명세서 발행자 보고용 소득자별 연간집계표)</span>'
+           :'거주자의 기타소득 지급명세서(발행자 보고용)<br><span style="font-size:12px">(거주자의 기타소득 원천징수영수증 &nbsp; 발행자 보관용 소득자별 연간집계표)</span>')
+  +'</td><td '+ctr+' style="width:9%">관리<br>번호</td><td '+cell+' style="width:11%"></td></tr></table>'
+  +'<p style="text-align:center;margin:8px 0 4px;font-size:13px;font-weight:700">'
+  +(clergyCopy==="recipient"?'[ &nbsp; ] 지급명세서(발행자 보고용) &nbsp;&nbsp; [ √ ] 원천징수영수증(소득자 보관용) &nbsp;&nbsp; [ &nbsp; ] 원천징수영수증(발행자 보관용)'
+    :clergyCopy==="issuer"?'[ &nbsp; ] 지급명세서(발행자 보고용) &nbsp;&nbsp; [ &nbsp; ] 원천징수영수증(소득자 보관용) &nbsp;&nbsp; [ √ ] 원천징수영수증(발행자 보관용)'
+           :'[ √ ] 지급명세서(발행자 보고용) &nbsp;&nbsp; [ &nbsp; ] 원천징수영수증(소득자 보관용) &nbsp;&nbsp; [ &nbsp; ] 원천징수영수증(발행자 보관용)')+'</p>'
+  +'<div style="font-weight:700;margin:10px 0 4px">❶ 원천징수의무자 인적사항 및 지급내용 합계 사항</div>'
+  +'<table style="width:100%;border-collapse:collapse"><tr>'
+  +'<td '+ctr+' rowspan="2">①<br>법인명<br>(상호·성명)</td><td '+ctr+' rowspan="2">②<br>사업자(주민)<br>등록번호</td>'
+  +'<td '+ctr+' rowspan="2">③<br>소재지<br>(주소)</td><td '+ctr+' rowspan="2">④<br>연간<br>소득<br>인원</td>'
+  +'<td '+ctr+' rowspan="2">⑤<br>연간<br>총지급<br>건수</td><td '+ctr+' rowspan="2">⑥<br>연간<br>총지급액<br>계</td>'
+  +'<td '+ctr+' rowspan="2">⑦<br>비과세<br>소득</td><td '+ctr+' rowspan="2">⑧<br>연간<br>소득금액<br>계</td>'
+  +'<td '+ctr+' colspan="4">⑨ 세액 집계현황</td></tr>'
+  +'<tr><td '+ctr+'>⑩<br>소득세</td><td '+ctr+'>⑪<br>지방<br>소득세</td><td '+ctr+'>⑫<br>농어촌<br>특별세</td><td '+ctr+'>⑬<br>계</td></tr>'
+  +'<tr><td '+ctr+'>'+esc(S.settings.church)+'</td><td '+ctr+'>'+esc(S.settings.regNo)+'</td>'
+  +'<td '+ctr+'>'+esc(S.settings.address)+'</td><td '+ctr+'>1</td><td '+ctr+'>'+payCount+'</td>'
+  +'<td '+numc+'>'+num(c.taxable)+'</td><td '+numc+'>'+num(c.nontax)+'</td><td '+numc+'>'+num(c.incomeAmount)+'</td>'
+  +'<td '+numc+'>'+(c.withheldIncome?num(c.withheldIncome):"")+'</td><td '+numc+'>'+(c.withheldLocal?num(c.withheldLocal):"")+'</td>'
+  +'<td '+numc+'></td><td '+numc+'>'+(c.withheld?num(c.withheld):"")+'</td></tr></table>'
+  +'<div style="font-weight:700;margin:14px 0 4px">❷ 소득자 인적사항 및 연간 소득내용</div>'
+  +'<table style="width:100%;border-collapse:collapse"><tr>'
+  +'<td '+ctr+'>일련<br>번호</td><td '+ctr+'>⑭<br>소득<br>구분<br>코드</td><td '+ctr+'>⑮<br>소득자<br>성명<br>(상호)</td>'
+  +'<td '+ctr+'>⑯<br>주민(사업자)<br>등록번호</td><td '+ctr+'>⑰<br>내·<br>외국인</td><td '+ctr+'>⑱<br>지급<br>연도</td>'
+  +'<td '+ctr+'>⑲<br>지급<br>건수</td><td '+ctr+'>⑳<br>(연간)<br>지급총액</td><td '+ctr+'>㉑<br>비과세<br>소득</td>'
+  +'<td '+ctr+'>㉒<br>필요경비</td><td '+ctr+'>㉓<br>소득금액</td><td '+ctr+'>㉔<br>세율</td>'
+  +'<td '+ctr+'>㉕<br>소득세</td><td '+ctr+'>㉖<br>지방<br>소득세</td><td '+ctr+'>㉗<br>농어촌<br>특별세</td><td '+ctr+'>㉘<br>계</td></tr>'
+  +'<tr><td '+ctr+'>1</td><td '+ctr+'>77</td><td '+ctr+'>'+esc(clergyPick)+'</td>'
+  +'<td '+ctr+'>'+esc(fmtRrn(tempClergyRrn))+'</td><td '+ctr+'>1</td><td '+ctr+'>'+taxYear+'</td>'
+  +'<td '+ctr+'>'+payCount+'</td><td '+numc+'>'+num(c.taxable)+'</td><td '+numc+'>'+num(c.nontax)+'</td>'
+  +'<td '+numc+'>'+num(c.expense)+'</td><td '+numc+'>'+num(c.incomeAmount)+'</td><td '+ctr+'></td>'
+  +'<td '+numc+'>'+(c.withheldIncome?num(c.withheldIncome):"")+'</td><td '+numc+'>'+(c.withheldLocal?num(c.withheldLocal):"")+'</td>'
+  +'<td '+numc+'></td><td '+numc+'>'+(c.withheld?num(c.withheld):"")+'</td></tr>'
+  +('<tr>'+('<td '+cell+' style="height:20px"></td>').repeat(16)+'</tr>').repeat(2)
+  +'</table>'
+  +'<p style="font-size:10.5px;margin:6px 0">※ ⑭ 소득구분코드 77은 종교인소득입니다. ⑳ 지급총액은 비과세 종교인소득을 제외하고 적고, ㉑ 비과세소득은 종교활동을 위하여 통상적으로 사용할 목적으로 지급받은 금액을 적습니다.</p>'
+  +'<div style="padding:18px 10px 4px;font-size:12px;line-height:2">'
+  +'위 원천징수세액(수입금액)을 영수(지급)합니다.<br>'
+  +'<div style="text-align:center">'+wy+' 년 &nbsp; '+wm+' 월 &nbsp; '+wd+' 일</div>'
+  +'징수(보고)의무자 &nbsp; '+esc(S.settings.church)+' &nbsp; (서명 또는 인)<br>'
+  +'<div style="text-align:center">대표 &nbsp; '+esc(S.settings.pastor)+'</div>'
+  +'<div style="text-align:center;font-size:13px;margin-top:8px">세무서장 귀하</div></div>'
+  +'<div style="background:#ddd;border:1px solid #000;text-align:center;font-size:12px;padding:4px;letter-spacing:8px;margin-top:12px">작 성 방 법</div>'
+  +'<ol style="font-size:10px;line-height:1.55;margin:6px 0 0 16px;padding:0">'
+  +'<li>원천징수의무자는 지급일이 속하는 과세기간의 다음 연도 3월 10일까지 지급명세서를 제출해야 합니다.</li>'
+  +'<li>⑭ 소득구분코드는 종교인소득 77로 적습니다.</li>'
+  +'<li>⑳ 지급총액은 비과세 종교인소득을 제외하고 적고, ㉑ 비과세소득은 종교활동을 위하여 통상적으로 사용할 목적으로 지급받은 금액을 적습니다.</li>'
+  +'<li>㉒ 필요경비와 ㉓ 소득금액은 종교인소득 필요경비 계산에 따라 적습니다.</li>'
+  +'<li>⑲ 지급건수는 사례비를 드린 날짜 수입니다.</li>'
+  +'<li>㉕ 소득세·㉖ 지방소득세는 미리 떼어 낸 원천징수세액을 적습니다.</li></ol>'
+  +'<p class="note" style="font-size:11px">※ 제출 기한: 지급일이 속하는 과세기간의 다음 연도 3월 10일까지 홈택스에 제출합니다. 본인은 다음 해 5월 종합소득세 신고 기간에 직접 신고합니다.</p>'
+  +'<p style="text-align:right;font-size:10px;margin:6px 0 0">210mm×297mm(백상지 80g/㎡)</p>'
+  +'</div>';
+ return h;
+}
+function updateClergyPreview(){
+ const el=document.getElementById("clergyPreview");
+ if(el)el.innerHTML=clergyPreviewHTML();
+}
+function printClergy(){
+ saveClergyInfoSilent();
+ const r=document.getElementById("cRrn");
+ if(r)tempClergyRrn=r.value.trim();
+ printHTML(clergyPreviewHTML());
+}
+
+let memberSearch="",memberRole="",memberStatus="",editMemberId=null,showAllMembers=false;
+let visitFilter="",editVisitId=null;
+let attDate=todayStr(),attYear=new Date().getFullYear();
+const ROLES=["담임목사","목사","사모","장로","권사","안수집사","집사","성도","새가족","청소년","어린이","다음세대"];
+const STATUSES=["재적","새가족","장기결석","전출","별세"];
+function membersHTML(){
+ let list=S.members.filter(m=>(!memberSearch||m.name.includes(memberSearch))
+  &&(!memberRole||m.role===memberRole)&&(!memberStatus||m.status===memberStatus))
+  .sort((a,b)=>a.name<b.name?-1:1);
+ const shown=showAllMembers?list:list.slice(0,30);
+ const edit=editMemberId?S.members.find(m=>m.id===editMemberId):null;
+ let h='<h2 class="page">교적</h2><p class="desc">성도를 등록하고 이름·직분·상태로 찾아봅니다. 전체 인원 <b>'+S.members.length+'명</b></p>';
+ h+='<section class="card"><h3 style="margin-top:0">'+(edit?"성도 정보 고치기":"성도 등록")+'</h3>'
+  +'<div class="row"><div><label>이름 *</label><input id="mName" value="'+esc(edit?edit.name:"")+'"></div>'
+  +'<div><label>직분</label><select id="mRole">'+ROLES.map(r=>'<option '+(edit&&edit.role===r?"selected":"")+'>'+r+'</option>').join("")+'</select></div>'
+  +'<div><label>상태</label><select id="mStatus">'+STATUSES.map(r=>'<option '+(edit&&edit.status===r?"selected":"")+'>'+r+'</option>').join("")+'</select></div></div>'
+  +'<div class="row"><div><label>전화번호</label><input id="mPhone" value="'+esc(edit?edit.phone:"")+'" placeholder="010-0000-0000"></div>'
+  +'<div><label>생년월일</label><input type="date" id="mBirth" value="'+esc(edit?edit.birth:"")+'"></div>'
+  +'<div><label>양력/음력</label><select id="mBirthType"><option '+(edit&&edit.birthType==="양력"?"selected":"")+'>양력</option><option '+(edit&&edit.birthType==="음력"?"selected":"")+'>음력</option></select></div></div>'
+  +'<div class="row"><div><label>주소</label><input id="mAddress" value="'+esc(edit?edit.address:"")+'"></div>'
+  +'<div><label>소그룹</label><input id="mGroup" value="'+esc(edit?edit.group:"")+'" placeholder="예: 1소그룹"></div>'
+  +'<div><label>등록일</label><input type="date" id="mRegDate" value="'+esc(edit?edit.regDate:todayStr())+'"></div></div>'
+  +'<label>메모</label><input id="mMemo" value="'+esc(edit?edit.memo:"")+'">'
+  +'<button class="primary" onclick="saveMember()">'+(edit?"고친 내용 저장하기":"등록하기")+'</button>';
+ if(edit)h+='<button class="btn" style="width:100%;margin-top:10px" onclick="editMemberId=null;render()">취소</button>';
+ h+='</section>';
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">성도 찾기</h3>'
+  +'<div class="row"><div><label>이름 검색</label><input id="memberSearchInput" value="'+esc(memberSearch)+'" oninput="memberSearch=this.value;render();const el=document.getElementById(\'memberSearchInput\');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}" placeholder="이름을 적어 주세요"></div>'
+  +'<div><label>직분</label><select onchange="memberRole=this.value;render()"><option value="">전체 직분</option>'+ROLES.map(r=>'<option '+(memberRole===r?"selected":"")+'>'+r+'</option>').join("")+'</select></div>'
+  +'<div><label>상태</label><select onchange="memberStatus=this.value;render()"><option value="">전체 상태</option>'+STATUSES.map(r=>'<option '+(memberStatus===r?"selected":"")+'>'+r+'</option>').join("")+'</select></div></div>'
+  +'<p class="small">찾은 인원 '+list.length+'명 / 전체 '+S.members.length+'명</p>';
+ if(!shown.length)h+='<p>해당하는 성도가 없습니다.</p>';
+ shown.forEach(m=>{
+  h+='<div class="entry"><b>'+esc(m.name)+'</b><span class="tag">'+esc(m.role)+'</span><span class="tag">'+esc(m.status)+'</span>'
+   +(m.group?'<span class="small">'+esc(m.group)+'</span>':"")
+   +(m.phone?'<span class="small">'+esc(m.phone)+'</span>':"")
+   +(m.birth?'<span class="small">'+esc(m.birthType||"양력")+' '+esc(m.birth)+'</span>':"")
+   +'<span style="margin-left:auto"></span>'
+   +'<button class="mini" onclick="editMemberId=\''+m.id+'\';render();window.scrollTo(0,0)">수정</button>'
+   +'<button class="mini" onclick="deleteMember(\''+m.id+'\')">삭제</button></div>';
+ });
+ if(list.length>30&&!showAllMembers)h+='<button class="btn" style="margin-top:12px" onclick="showAllMembers=true;render()">더 보기 (전체 '+list.length+'명)</button>';
+ h+='</section>';
+ return h;
+}
+function saveMember(){
+ const name=document.getElementById("mName").value.trim();
+ if(!name){alert("이름을 적어 주세요.");return}
+ const data={name,role:document.getElementById("mRole").value,status:document.getElementById("mStatus").value,
+  phone:document.getElementById("mPhone").value.trim(),birth:document.getElementById("mBirth").value,
+  birthType:document.getElementById("mBirthType").value,address:document.getElementById("mAddress").value.trim(),
+  group:document.getElementById("mGroup").value.trim(),regDate:document.getElementById("mRegDate").value,
+  memo:document.getElementById("mMemo").value.trim()};
+ if(editMemberId){Object.assign(S.members.find(m=>m.id===editMemberId),data);editMemberId=null}
+ else S.members.push(Object.assign({id:uid()},data));
+ save();render();
+}
+function deleteMember(id){
+ const m=S.members.find(x=>x.id===id);
+ if(!confirm((m?m.name:"")+" 성도를 교적에서 지울까요?"))return;
+ S.members=S.members.filter(x=>x.id!==id);save();render();
+}
+const VISIT_TYPES=["가정","병원","전화","상담","대심방","기타"];
+function visitsHTML(){
+ const list=S.visits.filter(v=>!visitFilter||v.type===visitFilter)
+  .sort((a,b)=>a.date<b.date?1:-1);
+ const edit=editVisitId?S.visits.find(v=>v.id===editVisitId):null;
+ let h='<h2 class="page">심방</h2><p class="desc">가정·병원·전화·상담·대심방 심방을 기록합니다.</p>';
+ h+='<section class="card"><h3 style="margin-top:0">'+(edit?"심방 기록 고치기":"심방 기록하기")+'</h3>'
+  +'<div class="row"><div><label>날짜</label><input type="date" id="vDate" value="'+esc(edit?edit.date:todayStr())+'"></div>'
+  +'<div><label>종류</label><select id="vType">'+VISIT_TYPES.map(t=>'<option '+(edit&&edit.type===t?"selected":"")+'>'+t+'</option>').join("")+'</select></div>'
+  +'<div><label>성도 이름</label><input id="vName" list="memberNames" value="'+esc(edit?edit.name:"")+'" placeholder="성함을 적어 주세요">'
+  +'<datalist id="memberNames">'+S.members.map(m=>'<option value="'+esc(m.name)+'">').join("")+'</datalist></div></div>'
+  +'<label>심방 내용</label><textarea id="vContent" rows="3" placeholder="나눈 말씀과 기도 제목을 적어 주세요">'+esc(edit?edit.content:"")+'</textarea>'
+  +'<label>다음 심방 예정일 (선택)</label><input type="date" id="vNext" value="'+esc(edit?edit.next:"")+'">'
+  +'<button class="primary" onclick="saveVisit()">'+(edit?"고친 내용 저장하기":"저장하기")+'</button>';
+ if(edit)h+='<button class="btn" style="width:100%;margin-top:10px" onclick="editVisitId=null;render()">취소</button>';
+ h+='</section>';
+ h+='<label>종류별로 보기</label><div class="chips">'
+  +'<button class="chip '+(!visitFilter?"on":"")+'" onclick="visitFilter=\'\';render()">전체</button>'
+  +VISIT_TYPES.map(t=>'<button class="chip '+(visitFilter===t?"on":"")+'" onclick="visitFilter=\''+t+'\';render()">'+t+'</button>').join("")+'</div>';
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">심방 기록 ('+list.length+'건)</h3>';
+ if(!list.length)h+='<p>아직 심방 기록이 없습니다.</p>';
+ list.forEach(v=>{
+  h+='<div class="entry"><span>'+v.date+'</span><span class="tag">'+esc(v.type)+'</span><b>'+esc(v.name)+'</b>'
+   +'<span class="small">'+esc(v.content)+'</span>'
+   +(v.next?'<span class="small">다음 예정 '+esc(v.next)+'</span>':"")
+   +'<span style="margin-left:auto"></span>'
+   +'<button class="mini" onclick="editVisitId=\''+v.id+'\';render();window.scrollTo(0,0)">수정</button>'
+   +'<button class="mini" onclick="deleteVisit(\''+v.id+'\')">삭제</button></div>';
+ });
+ h+='</section>';
+ return h;
+}
+function saveVisit(){
+ const name=document.getElementById("vName").value.trim();
+ const date=document.getElementById("vDate").value;
+ if(!name||!date){alert("날짜와 성도 이름을 확인해 주세요.");return}
+ const data={date,type:document.getElementById("vType").value,name,
+  content:document.getElementById("vContent").value.trim(),next:document.getElementById("vNext").value};
+ if(editVisitId){Object.assign(S.visits.find(v=>v.id===editVisitId),data);editVisitId=null}
+ else S.visits.push(Object.assign({id:uid()},data));
+ save();render();
+}
+function deleteVisit(id){if(!confirm("이 심방 기록을 지울까요?"))return;
+ S.visits=S.visits.filter(v=>v.id!==id);save();render()}
+function attendanceHTML(){
+ const members=S.members.filter(m=>m.status!=="전출"&&m.status!=="별세")
+  .sort((a,b)=>a.name<b.name?-1:1);
+ const day=S.attendance[attDate]||{};
+ const present=members.filter(m=>day[m.id]).length;
+ let h='<h2 class="page">출석 통계</h2><p class="desc">예배 날짜를 고르고 출석한 성도를 체크해 주세요.</p>';
+ h+='<section class="card"><label>예배 날짜</label><input type="date" value="'+attDate+'" onchange="attDate=this.value;render()">'
+  +'<div class="totalbar"><span>'+attDate+' 출석</span><span>'+present+'명 / '+members.length+'명</span></div>';
+ if(!members.length)h+='<p>먼저 교적에 성도를 등록해 주세요. <button class="mini" onclick="go(\'members\')">교적으로 가기</button></p>';
+ members.forEach(m=>{
+  h+='<div class="entry"><label style="margin:0;font-weight:400"><input type="checkbox" '+(day[m.id]?"checked":"")+' onchange="toggleAttendance(\''+m.id+'\',this.checked)"> <b>'+esc(m.name)+'</b></label>'
+   +'<span class="tag">'+esc(m.role)+'</span>'+(m.group?'<span class="small">'+esc(m.group)+'</span>':"")+'</div>';
+ });
+ h+='<button class="primary" onclick="saveAttendanceDay()">이 날짜 출석 저장하기</button></section>';
+ // 통계
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">출석 통계</h3>'
+  +'<label>연도</label><select onchange="attYear=+this.value;render()">'+yearOptions(attYear)+'</select>';
+ const dates=S.attendanceDates.filter(d=>+d.slice(0,4)===attYear).sort();
+ if(!dates.length)h+='<p class="small">'+attYear+'년에 저장된 출석 날짜가 없습니다.</p>';
+ else{
+  const counts=dates.map(d=>({d,n:members.filter(m=>(S.attendance[d]||{})[m.id]).length}));
+  const avg=Math.round(counts.reduce((a,c)=>a+c.n,0)/counts.length*10)/10;
+  h+='<p>예배 <b>'+dates.length+'회</b> · 평균 출석 <b>'+avg+'명</b></p>'
+   +'<table><tr><th>날짜</th><th class="num">출석 인원</th></tr>'
+   +counts.map(c=>'<tr><td>'+c.d+'</td><td class="num">'+c.n+'명</td></tr>').join("")+'</table>'
+   +'<h4>성도별 출석 횟수</h4><table><tr><th>이름</th><th>직분</th><th class="num">출석</th><th class="num">출석률</th></tr>';
+  members.map(m=>({m,n:dates.filter(d=>(S.attendance[d]||{})[m.id]).length}))
+   .sort((a,b)=>b.n-a.n)
+   .forEach(r=>{h+='<tr><td>'+esc(r.m.name)+'</td><td>'+esc(r.m.role)+'</td><td class="num">'+r.n+'회</td><td class="num">'+Math.round(r.n/dates.length*100)+'%</td></tr>'});
+  h+='</table>';
+ }
+ h+='</section>';
+ return h;
+}
+function toggleAttendance(memberId,checked){
+ if(!S.attendance[attDate])S.attendance[attDate]={};
+ if(checked)S.attendance[attDate][memberId]=true;else delete S.attendance[attDate][memberId];
+ save();render();
+}
+function saveAttendanceDay(){
+ if(!S.attendanceDates.includes(attDate))S.attendanceDates.push(attDate);
+ save();alert(attDate+" 출석을 저장했습니다.");render();
+}
+
+const FOUNDATIONS=[
+ ["corp","민법 제32조에 따라 설립한 비영리법인 (종교단체)"],
+ ["denomination","교단·총회 소속 교회 (상위 단체 소속)"],
+ ["unincorporated","고유번호증만 있는 비법인 교회"]];
+function settingsHTML(){
+ const s=S.settings;
+ let h='<h2 class="page">기초설정</h2><p class="desc">교회 기초 정보를 한 번 적어 두면 모든 서류에 자동으로 들어갑니다.</p>';
+ h+='<section class="card"><h3 style="margin-top:0">1. 교회 정보</h3>'
+  +'<div class="row"><div><label>교회 이름 *</label><input id="sChurch" value="'+esc(s.church)+'"></div>'
+  +'<div><label>담임목사님 성함 *</label><input id="sPastor" value="'+esc(s.pastor)+'"></div></div>'
+  +'<div class="row"><div><label>고유번호증 번호</label><input id="sRegNo" value="'+esc(s.regNo)+'" placeholder="예: 000-00-00000"></div>'
+  +'<div><label>교회 전화번호</label><input id="sPhone" value="'+esc(s.phone||"")+'" placeholder="예: 010-0000-0000"></div></div>'
+  +'<label>교회 주소</label><input id="sAddress" value="'+esc(s.address)+'">'
+  +'<div class="row"><div><label>회계 담당자 이름</label><input id="sAccountant" value="'+esc(s.accountant||"")+'" placeholder="결의서·보고서에 들어갑니다"></div>'
+  +'<div><label>개업일</label><input type="date" id="sOpenDate" value="'+esc(s.openDate||"")+'"></div>'
+  +'<div><label>이월금 (처음 통장 잔액, 원)</label><input type="number" id="sOpening" value="'+(Number(s.opening)||0)+'"></div></div>'
+  +'<label>설립 근거</label>'
+  +FOUNDATIONS.map(f=>'<label class="radio-line"><input type="radio" name="sFoundation" value="'+f[0]+'" '+(s.foundation===f[0]?"checked":"")+'>'+f[1]+'</label>').join("")
+  +'<label>기부금영수증 근거법령 코드</label><input id="sLawCode" value="'+esc(s.lawCode||"405")+'" placeholder="종교단체는 405">'
+  +'<p class="small">종교단체는 「법인세법 시행령」 제39조제1항제1호마목, 코드 405입니다. 연말 서류 기부금영수증에 그대로 들어갑니다.</p>'
+  +'<button class="primary" onclick="saveSettings()">교회 정보 저장하기</button></section>';
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">2. 결재란 설정</h3>'
+  +'<p class="small">지출결의서와 분기 보고서 위에 찍히는 결재 칸입니다. 기본은 담임목사 · 재정부장 · 회계입니다.</p>'
+  +'<div id="approvalRows">'
+  +s.approval.map(a=>'<div class="row" style="margin-bottom:8px"><input class="appr" value="'+esc(a)+'"><button class="mini" style="flex:0 0 80px" onclick="this.parentElement.remove()">빼기</button></div>').join("")
+  +'</div><button class="btn" onclick="addApproval()">칸 더하기</button>'
+  +'<button class="primary" onclick="saveSettings()">결재란 저장하기</button></section>';
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">3. 교역자 등록</h3>'
+  +'<p class="small">사례비 지급 시작일을 적어 두면 살림 보기에서 월별 지급·미지급을 보여 줍니다.</p>'
+  +'<div class="row" style="margin-bottom:8px"><input value="'+esc(s.pastor)+'" disabled aria-label="담임목사님 성함">'
+  +'<input value="담임목사" disabled aria-label="직분">'
+  +'<input type="date" id="sPastorStart" value="'+esc(s.pastorStart||"")+'" aria-label="담임목사님 사례비 지급 시작일"></div>'
+  +'<div id="clergyRows">'
+  +s.clergy.map(c=>clergyRowHTML(c)).join("")
+  +'</div><button class="btn" onclick="addClergyRow()">교역자 더하기</button>'
+  +'<button class="primary" onclick="saveSettings()">교역자 저장하기</button></section>';
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">4. 자료 전체 지우기</h3>'
+  +'<p class="small">장부·교적·심방·출석 자료 전체를 파일 하나로 내려받을 수 있습니다. 컴퓨터를 바꾸거나 브라우저 자료를 지우기 전에 꼭 받아 두세요.</p>'
+  +'<div class="row"><button class="btn" onclick="downloadBackup()">백업 내려받기</button>'
+  +'<label class="btn" style="text-align:center;margin:0">백업 불러오기<input type="file" accept=".json" style="display:none" onchange="importBackup(this)"></label></div>'
+  +'<h4 style="color:var(--red)">자료 전체 지우기</h4>'
+  +'<p class="small">모든 기록이 영구히 지워집니다. 먼저 백업을 내려받아 두세요.</p>'
+  +'<button class="btn" style="color:var(--red)" onclick="resetAll()">자료 전체 지우기</button></section>';
+ h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">계정과목·예산 설정</h3>'
+  +accountPanelInnerHTML()+'</section>';
+ return h;
+}
+function clergyRowHTML(c){
+ return '<div class="row clergy-row" style="margin-bottom:8px">'
+  +'<input class="clName" value="'+esc(c.name)+'" placeholder="이름">'
+  +'<input class="clRole" value="'+esc(c.role)+'" placeholder="직분 (부목사·전도사 등)">'
+  +'<input type="date" class="clStart" value="'+esc(c.startDate||"")+'" aria-label="사례비 지급 시작일">'
+  +'<button class="mini" style="flex:0 0 80px" onclick="this.parentElement.remove()">빼기</button></div>';
+}
+function accRow(type,a){
+ const tag=type==="income"
+  ?'<select class="aTag" aria-label="성격"><option value="receipt" '+(a.receipt?"selected":"")+'>영수증 들어감</option><option value="noreceipt" '+(!a.receipt?"selected":"")+'>영수증 안 들어감</option></select>'
+  :'<select class="aTag" aria-label="성격"><option value="operating" '+(a.tax==="operating"?"selected":"")+'>운영비</option><option value="taxable" '+(a.tax==="taxable"?"selected":"")+'>급여 · 세금 신고 대상</option><option value="nontax" '+(a.tax==="nontax"?"selected":"")+'>세금 없음</option></select>';
+ const hint=accountHint(a.name);
+ return '<div class="accrow" data-type="'+type+'" data-id="'+a.id+'">'
+  +'<div><input class="aName" value="'+esc(a.name)+'" placeholder="항목 이름" aria-label="항목 이름">'
+  +(hint?'<div class="hint">'+esc(hint)+'</div>':"")+'</div>'
+  +tag
+  +'<input class="aBudget" type="number" value="'+(Number(a.budget)||0)+'" placeholder="1년 예산 (원)" aria-label="1년 예산" oninput="updateAccountTotals()">'
+  +'<button class="mini" onclick="this.parentElement.remove();updateAccountTotals()">삭제</button></div>';
+}
+function addApproval(){
+ document.getElementById("approvalRows").insertAdjacentHTML("beforeend",
+  '<div class="row" style="margin-bottom:8px"><input class="appr" placeholder="예: 감사"><button class="mini" style="flex:0 0 80px" onclick="this.parentElement.remove()">빼기</button></div>');
+}
+function addClergyRow(){
+ document.getElementById("clergyRows").insertAdjacentHTML("beforeend",
+  clergyRowHTML({name:"",role:"",startDate:""}));
+}
+function addAccRow(type){
+ const a={id:uid(),name:"",receipt:true,tax:"operating",budget:0};
+ document.getElementById(type==="income"?"incAccRows":"expAccRows")
+  .insertAdjacentHTML("beforeend",accRow(type,a));
+}
+function saveSettings(){
+ const church=document.getElementById("sChurch").value.trim();
+ const pastor=document.getElementById("sPastor").value.trim();
+ if(!church||!pastor){alert("교회 이름과 담임목사님 성함을 적어 주세요.");return}
+ const foundationEl=document.querySelector('input[name="sFoundation"]:checked');
+ S.settings=Object.assign({},S.settings,{church,pastor,
+  regNo:document.getElementById("sRegNo").value.trim(),
+  address:document.getElementById("sAddress").value.trim(),
+  phone:document.getElementById("sPhone").value.trim(),
+  accountant:document.getElementById("sAccountant").value.trim(),
+  openDate:document.getElementById("sOpenDate").value,
+  foundation:foundationEl?foundationEl.value:(S.settings.foundation||"denomination"),
+  lawCode:(document.getElementById("sLawCode")?document.getElementById("sLawCode").value.trim():"")||"405",
+  pastorStart:document.getElementById("sPastorStart").value,
+  opening:Number(document.getElementById("sOpening").value)||0,
+  approval:[...document.querySelectorAll(".appr")].map(el=>el.value.trim()).filter(Boolean),
+  clergy:[...document.querySelectorAll("#clergyRows .clergy-row")].map(r=>({
+    name:r.querySelector(".clName").value.trim(),
+    role:r.querySelector(".clRole").value.trim(),
+    startDate:r.querySelector(".clStart").value
+  })).filter(c=>c.name)});
+ if(!S.settings.approval.length)S.settings.approval=["담임목사","재정부장","회계"];
+ save();alert("저장했습니다.");render();
+}
+function saveAccounts(){
+ const next={};
+ for(const type of ["income","expense"]){
+  const rows=[...document.querySelectorAll('.accrow[data-type="'+type+'"]')];
+  const list=rows.map(r=>{
+   const name=r.querySelector(".aName").value.trim();if(!name)return null;
+   const tag=r.querySelector(".aTag").value;
+   const base={id:r.dataset.id,name,budget:Number(r.querySelector(".aBudget").value)||0};
+   if(type==="income")base.receipt=tag==="receipt";else base.tax=tag;
+   return base;
+  }).filter(Boolean);
+  const names=list.map(a=>a.name);
+  if(new Set(names).size!==names.length){
+   alert("같은 이름의 항목이 두 개 있습니다. 이름을 다르게 적어 주세요.");return;
+  }
+  if(!list.length){alert((type==="income"?"수입":"지출")+" 항목이 하나도 없습니다. 최소 한 개는 남겨 주세요.");return}
+  const removed=accounts(type).filter(a=>!list.some(x=>x.id===a.id));
+  const usedRemoved=removed.filter(a=>S.entries.some(e=>e.type===type&&e.categoryId===a.id));
+  if(usedRemoved.length){
+   alert("기록이 있는 항목은 지울 수 없습니다: "+usedRemoved.map(a=>a.name).join(", ")
+    +"\n기록을 먼저 다른 항목으로 옮기거나 지워 주세요.");
+   render();return;
+  }
+  next[type]=list;
+ }
+ S.incomeAccounts=next.income;S.expenseAccounts=next.expense;
+ // 이름이 바뀐 항목은 지난 기록의 항목 이름도 함께 바꿉니다
+ S.entries.forEach(e=>{
+  const a=accById(e.type,e.categoryId);
+  if(a)e.categoryName=a.name;
+ });
+ save();alert("변경사항과 예산을 저장했습니다.");render();
+}
+function downloadBackup(){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
+ a.download="교회수첩 (로컬)-백업-"+todayStr()+".json";a.click();URL.revokeObjectURL(a.href);
+}
+function importBackup(input){
+ const f=input.files[0];if(!f)return;
+ f.text().then(text=>{
+  try{
+   const data=JSON.parse(text);
+   if(!data.settings||!Array.isArray(data.entries))throw new Error("bad");
+   if(!confirm("지금 자료를 백업 파일 내용으로 바꿀까요?"))return;
+   S=data;S.members=S.members||[];S.seededMembers=true;S.visits=S.visits||[];S.attendance=S.attendance||{};S.attendanceDates=S.attendanceDates||[];
+   ensurePastorMember();ensureTaxData();migrateAccounts();
+   save();alert("백업을 불러왔습니다.");go("home");
+  }catch(e){alert("백업 파일을 읽을 수 없습니다. 이 장부에서 내려받은 파일인지 확인해 주세요.")}
+ });
+}
+function resetAll(){
+ if(!confirm("장부·교적·심방·출석 자료를 모두 지울까요? 되돌릴 수 없습니다."))return;
+ if(!confirm("정말 지울까요? 백업을 내려받으셨습니까?"))return;
+ S=defaults();S.members=[];S.seededMembers=true;save();go("home");
+}
+render();
+</script>
+</body>
+</html>
