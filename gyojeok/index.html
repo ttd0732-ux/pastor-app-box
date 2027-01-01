@@ -163,6 +163,13 @@ details.link-fix summary{cursor:pointer;font-weight:800;font-size:17px}
 .bulkrow.expense,.bulk-head.expense{grid-template-columns:1fr 150px 1fr 130px 1fr 76px}
 @media(max-width:760px){.accrow{grid-template-columns:1fr 1fr}.bulk-head{display:none}}
 footer{max-width:1080px;margin:auto;padding:0 18px 40px;color:var(--muted);font-size:14px}
+.download-section{max-width:1080px;margin:0 auto;padding:0 18px 28px}
+.download-card{background:var(--green2);border:2px solid var(--green);border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 6px 20px rgba(47,107,79,.14)}
+.download-card h2{font-family:"Nanum Myeongjo",Georgia,serif;font-size:32px;line-height:1.25;margin:0 0 12px;color:var(--green)}
+.download-card p{max-width:760px;margin:0 auto 22px;font-size:17px;color:var(--ink)}
+.download-button{display:inline-block;background:var(--green);color:#fff!important;font-size:24px;font-weight:800;line-height:1.25;padding:20px 38px;border-radius:999px;text-decoration:none;box-shadow:0 5px 16px rgba(47,107,79,.32)}
+.download-button:hover,.download-button:focus{background:#24573f}
+@media(max-width:640px){.download-card{padding:26px 18px}.download-card h2{font-size:28px}.download-button{width:100%;font-size:22px;padding:19px 16px}}
 @media(max-width:760px){
  .grid,.grid2{grid-template-columns:1fr}
  .hero h2{font-size:31px}.card .big{font-size:26px}
@@ -174,7 +181,7 @@ footer{max-width:1080px;margin:auto;padding:0 18px 40px;color:var(--muted);font-
  .monthbar .m{min-width:140px;font-size:21px}
 }
 @media print{
- body{background:#fff}header,main,footer{display:none!important}
+ body{background:#fff}header,main,.download-section,footer{display:none!important}
  #printArea{display:block;color:#000;font-size:14px}
  #printArea h2{text-align:center;font-size:24px;margin:0 0 6px}
  #printArea .center{text-align:center}
@@ -228,7 +235,14 @@ footer{max-width:1080px;margin:auto;padding:0 18px 40px;color:var(--muted);font-
 <nav id="nav"></nav>
 </div></header>
 <main id="app"></main>
-<footer>자료는 이 컴퓨터의 브라우저 안에만 저장됩니다. 컴퓨터를 바꾸기 전에 기초설정에서 백업을 내려받아 두세요. 세금 계산은 참고용이며, 최종 신고 전 국세청 안내를 확인하세요.<br><br><br><a href="#" onclick="downloadNotebookFile();return false" style="display:inline-block;background:#2f6b4f;color:#fff;font-size:22px;font-weight:800;padding:18px 34px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(47,107,79,.3)">⬇ 앱 교회수첩 다운받기</a><br><br><a href="https://pastor-app-box.vercel.app/">Pastor 앱 box 돌아가기</a> · 앱 문의) shs목사 · ttd0732@hanmail.net</footer>
+<section class="download-section" aria-labelledby="downloadTitle">
+<div class="download-card">
+<h2 id="downloadTitle">교회 앱 수첩 다운받기</h2>
+<p>아래 큰 버튼을 눌러 파일을 내려받은 뒤, 내 컴퓨터에 두고 두 번 눌러 열어 사용하세요. 기록은 자기 컴퓨터 브라우저에만 저장되고 외부로 반출되지 않습니다.</p>
+<a class="download-button" href="#" onclick="downloadNotebookFile();return false">⬇ 교회 앱 수첩 다운받기</a>
+</div>
+</section>
+<footer>자료는 이 컴퓨터의 브라우저 안에만 저장됩니다. 컴퓨터를 바꾸기 전에 기초설정에서 백업을 내려받아 두세요. 세금 계산은 참고용이며, 최종 신고 전 국세청 안내를 확인하세요.<br><a href="https://pastor-app-box.vercel.app/">Pastor 앱 box 돌아가기</a> · 앱 문의) shs목사 · ttd0732@hanmail.net</footer>
 <div id="printArea"></div>
 <script>
 "use strict";
