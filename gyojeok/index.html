@@ -484,7 +484,7 @@ function homeHTML(){
  const below=[
   ["members","교적","성도 등록·검색·직분과 상태별 보기","#2f6b4f","교"],
   ["visits","심방","가정·병원·전화·상담 심방 기록","#2b4c8c","심"],
-  ["attendance","출석 통계","주일 출석 체크와 출석 통계","#a85b12","출"],
+  ["attendance","출석 통계","결석한 성도만 체크하는 출석 통계","#a85b12","출"],
   ["settings","기초설정","교회 정보·결재란·교역자 등록","#5a6b4f","기"]];
  return '<section class="hero"><h2>무엇을 하시겠어요?</h2><p>아래 큰 메뉴 중 하나를 눌러 주세요.</p></section>'
  +'<div class="grid">'
@@ -2254,20 +2254,32 @@ function saveVisit(){
 }
 function deleteVisit(id){if(!confirm("이 심방 기록을 지울까요?"))return;
  S.visits=S.visits.filter(v=>v.id!==id);save();render()}
-function attendanceHTML(){
- const members=S.members.filter(m=>m.status!=="전출"&&m.status!=="별세")
+function attMembers(){
+ return S.members.filter(m=>m.status!=="전출"&&m.status!=="별세")
   .sort((a,b)=>a.name<b.name?-1:1);
- const day=S.attendance[attDate]||{};
+}
+function attDayPresent(members){
+ // 저장한 적 없는 날짜는 전원 출석이 기본입니다. 결석한 분만 체크합니다.
+ if(S.attendanceDates.includes(attDate)||S.attendance[attDate])return S.attendance[attDate]||{};
+ const d={};members.forEach(m=>d[m.id]=true);return d;
+}
+function attendanceHTML(){
+ const members=attMembers();
+ const day=attDayPresent(members);
  const present=members.filter(m=>day[m.id]).length;
- let h='<h2 class="page">출석 통계</h2><p class="desc">예배 날짜를 고르고 출석한 성도를 체크해 주세요.</p>';
+ const absent=members.length-present;
+ let h='<h2 class="page">출석 통계</h2><p class="desc">예배 날짜를 고르고 <b>결석한 성도만</b> 체크해 주세요. 체크하지 않은 분은 모두 출석으로 계산됩니다.</p>';
  h+='<section class="card"><label>예배 날짜</label><input type="date" value="'+attDate+'" onchange="attDate=this.value;render()">'
-  +'<div class="totalbar"><span>'+attDate+' 출석</span><span>'+present+'명 / '+members.length+'명</span></div>';
+  +'<div class="totalbar"><span>'+attDate+' 출석</span><span>'+present+'명 / '+members.length+'명 · 결석 '+absent+'명</span></div>';
  if(!members.length)h+='<p>먼저 교적에 성도를 등록해 주세요. <button class="mini" onclick="go(\'members\')">교적으로 가기</button></p>';
  members.forEach(m=>{
-  h+='<div class="entry"><label style="margin:0;font-weight:400"><input type="checkbox" '+(day[m.id]?"checked":"")+' onchange="toggleAttendance(\''+m.id+'\',this.checked)"> <b>'+esc(m.name)+'</b></label>'
-   +'<span class="tag">'+esc(m.role)+'</span>'+(m.group?'<span class="small">'+esc(m.group)+'</span>':"")+'</div>';
+  const isAbsent=!day[m.id];
+  h+='<div class="entry"><label style="margin:0;font-weight:400"><input type="checkbox" '+(isAbsent?"checked":"")+' onchange="toggleAttendance(\''+m.id+'\',this.checked)"> <b>'+esc(m.name)+'</b></label>'
+   +'<span class="tag">'+esc(m.role)+'</span>'+(m.group?'<span class="small">'+esc(m.group)+'</span>':"")
+   +(isAbsent?'<span class="tag">결석</span>':"")+'</div>';
  });
- h+='<button class="primary" onclick="saveAttendanceDay()">이 날짜 출석 저장하기</button></section>';
+ h+='<button class="primary" onclick="saveAttendanceDay()">이 날짜 출석 저장하기</button> '
+  +'<button class="mini" onclick="resetAttendanceDay()">전원 출석으로 되돌리기</button></section>';
  // 통계
  h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">출석 통계</h3>'
   +'<label>연도</label><select onchange="attYear=+this.value;render()">'+yearOptions(attYear)+'</select>';
@@ -2288,14 +2300,30 @@ function attendanceHTML(){
  h+='</section>';
  return h;
 }
-function toggleAttendance(memberId,checked){
- if(!S.attendance[attDate])S.attendance[attDate]={};
- if(checked)S.attendance[attDate][memberId]=true;else delete S.attendance[attDate][memberId];
+function toggleAttendance(memberId,absentChecked){
+ // 체크 = 결석. 처음 체크할 때는 전원 출석에서 시작합니다.
+ if(!S.attendance[attDate]){
+  S.attendance[attDate]={};
+  attMembers().forEach(m=>S.attendance[attDate][m.id]=true);
+ }
+ if(absentChecked)delete S.attendance[attDate][memberId];
+ else S.attendance[attDate][memberId]=true;
+ save();render();
+}
+function resetAttendanceDay(){
+ S.attendance[attDate]={};
+ attMembers().forEach(m=>S.attendance[attDate][m.id]=true);
  save();render();
 }
 function saveAttendanceDay(){
+ const members=attMembers();
+ if(!S.attendance[attDate]){
+  S.attendance[attDate]={};
+  members.forEach(m=>S.attendance[attDate][m.id]=true);
+ }
  if(!S.attendanceDates.includes(attDate))S.attendanceDates.push(attDate);
- save();alert(attDate+" 출석을 저장했습니다.");render();
+ const present=members.filter(m=>S.attendance[attDate][m.id]).length;
+ save();alert(attDate+" 출석 "+present+"명 / "+members.length+"명으로 저장했습니다.");render();
 }
 
 const FOUNDATIONS=[
