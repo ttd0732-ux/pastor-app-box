@@ -53,11 +53,6 @@
   .lock{background:var(--lock-bg);color:var(--lock-ink);border:1.5px solid var(--lock-line)}
   .free{background:var(--free-bg);color:var(--free-ink);border:1.5px solid var(--free-line)}
 
-  .big-download{margin-top:22px;background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(168,85,247,.22));border:2px solid rgba(94,234,212,.65);border-radius:26px;padding:26px 24px;text-align:center;box-shadow:0 18px 44px rgba(34,211,238,.22)}
-  .big-download h2{font-size:clamp(26px,5vw,38px);font-weight:900;line-height:1.3;margin-bottom:10px}
-  .big-download p{font-size:17.5px;color:var(--body);line-height:1.75;max-width:700px;margin:0 auto 18px}
-  .big-download .dl-big{display:block;background:linear-gradient(90deg,#5EEAD4,#22D3EE);color:#05060B;text-decoration:none;text-align:center;padding:22px 24px;border-radius:999px;font-weight:900;font-size:clamp(21px,4vw,29px);box-shadow:0 12px 30px rgba(34,211,238,.4)}
-  .big-download small{display:block;margin-top:14px;font-size:15.5px;color:var(--body);line-height:1.7}
   .hero-visual{position:relative;margin-top:38px}
   .hero-visual::before{content:'';position:absolute;inset:-30px -10px;background:radial-gradient(60% 80% at 50% 40%,var(--accent) 0%,transparent 70%);opacity:.16;filter:blur(34px);pointer-events:none}
   #appShot{position:relative;width:100%;display:block;border-radius:28px;border:1px solid rgba(255,255,255,.14);box-shadow:0 26px 60px rgba(0,0,0,.55)}
@@ -204,12 +199,6 @@
       <div class="hero-actions">
         <a class="open" id="appOpenTop" href="index.html" target="_blank" rel="noopener">앱 열기 →</a>
         <span id="appBadge" class="free">✓ 무료</span>
-      </div>
-      <div class="big-download" id="bigDownload" style="display:none">
-        <h2>내려받아 내 컴퓨터에서 사용하세요</h2>
-        <p>이 교회관리수첩은 인터넷에서 쓰는 앱이 아닙니다. 아래 큰 버튼을 눌러 파일을 내 컴퓨터에 내려받은 뒤, 내려받은 파일을 두 번 눌러 여세요.</p>
-        <a class="dl-big" id="bigDownloadBtn" href="https://pastor-app-box.vercel.app/gyojeok/index.html" download="교회관리수첩-로컬.html">⬇ 교회관리수첩 파일 내려받기</a>
-        <small>기록은 자기 컴퓨터 브라우저에만 저장되고 외부로 반출되지 않습니다. 내려받은 뒤에는 앱박스와 상관없이 자기 교회 컴퓨터에서 사용하실 수 있습니다.</small>
       </div>
       <div class="hero-visual" id="heroShotWrap">
         <img id="appShot" src="" alt="" onerror="document.getElementById('heroShotWrap').style.display='none'">
@@ -435,10 +424,9 @@ var APPS = {
     steps: ['비번을 입력하면 큰 내려받기 버튼이 나옵니다. 그 버튼을 눌러 교회관리수첩 파일을 내 컴퓨터에 저장합니다.', '내려받은 파일을 두 번 눌러 열고 기초설정에 교회 이름·주소·전화·담임목사님 성함을 적습니다.', '교적에 성도를 등록하고 장부 쓰기에서 헌금과 지출을 기록합니다.'],
     shot: 'shot-gyojeok.svg', shotCaption: '교회관리수첩 소개 그림입니다. 내려받아 자기 컴퓨터에서 교적과 재정을 함께 관리합니다.',
     who: '교적·헌금·지출·심방·출석을 한 파일로 관리하고 싶은 교회, 자료를 인터넷에 올리지 않고 자기 컴퓨터에만 두고 싶은 교회에 쓰세요.',
-    tips: ['로컬로 내려받아 자기 교회에서 사용하세요. 기록은 자기 브라우저에만 저장되고 외부로 반출되지 않습니다.','처음에는 빈 양식입니다. 기초설정에서 우리 교회 정보를 먼저 적어 주세요.', '자료는 파일을 연 컴퓨터의 브라우저 안에만 저장됩니다. 다른 컴퓨터와 자동으로 이어지지 않습니다.', '컴퓨터를 바꾸기 전에는 기초설정에서 백업을 내려받아 새 컴퓨터에서 불러오세요.', '브라우저 기록을 지우면 자료가 사라질 수 있어 백업이 중요합니다.', '앱박스에서 열 때는 비번이 필요합니다. 내려받은 파일은 자기 교회 컴퓨터에서 비번 없이 여실 수 있습니다.'],
+    tips: ['처음에는 빈 양식입니다. 기초설정에서 우리 교회 정보를 먼저 적어 주세요.', '기록은 자기 컴퓨터 브라우저에만 저장되고 외부로 반출되지 않습니다. 다른 컴퓨터와 자동으로 이어지지 않습니다.', '컴퓨터를 바꾸기 전에는 기초설정에서 백업을 내려받아 새 컴퓨터에서 불러오세요.', '브라우저 기록을 지우면 자료가 사라질 수 있어 백업이 중요합니다.'],
     downloads: [
-      { label: '⬇ 내려받아 내 컴퓨터에서 사용하세요 — 교회관리수첩 파일 내려받기', url: 'https://pastor-app-box.vercel.app/gyojeok/index.html', file: '교회관리수첩-로컬.html' },
-      { label: '교회관리수첩 먼저 열어 보기', url: 'https://pastor-app-box.vercel.app/gyojeok/' }
+      { label: '⬇ 교회관리수첩 파일 내려받기', url: 'https://pastor-app-box.vercel.app/gyojeok/index.html', file: '교회관리수첩-로컬.html' }
     ]  },
   atlas: {
     icon: '🗺️', title: '성경지도 3D 아틀라스', url: 'https://bible-atlas-3d-two.vercel.app', access: 'free',
@@ -525,11 +513,12 @@ if (app.files && filesSection) {
 var dlSection = document.getElementById('downloadSection');
 if (app.downloads && dlSection) {
   if (app.gate) {
-    var dlTitle = document.getElementById('dlTitle'); if (dlTitle) dlTitle.textContent = '비번 입력하고 열기';
+    var dlTitle = document.getElementById('dlTitle'); if (dlTitle) dlTitle.textContent = slug === 'gyojeok' ? '비번 입력하고 내려받기' : '비번 입력하고 열기';
     if (lockNote) lockNote.textContent = '🔑 이 앱은 비번이 필요합니다. 아래에서 운영자 키 또는 이 앱의 비번을 입력하세요.';
-    var dlLead = document.getElementById('dlLead'); if (dlLead) dlLead.textContent = '운영자 키 또는 이 앱의 비번을 입력하면 앱 열기 링크가 보입니다. 비번이 맞지 않으면 링크가 보이지 않습니다.';
+    var dlLead = document.getElementById('dlLead'); if (dlLead) dlLead.textContent = slug === 'gyojeok' ? '운영자 키 또는 이 앱의 비번을 입력하면 내려받기 버튼이 보입니다. 비번이 맞지 않으면 버튼이 보이지 않습니다.' : '운영자 키 또는 이 앱의 비번을 입력하면 앱 열기 링크가 보입니다. 비번이 맞지 않으면 링크가 보이지 않습니다.';
   }
   dlSection.style.display = 'block';
+  var dlNo = dlSection.querySelector('.no'); if (dlNo && !app.files) dlNo.textContent = '06';
   if (bottomBtn) bottomBtn.style.display = 'none';
   var pwInput = document.getElementById('dlPw');
   var pwBtn = document.getElementById('dlPwBtn');
@@ -559,7 +548,6 @@ if (app.downloads && dlSection) {
           var dl = d.file ? ' download="' + d.file + '"' : ' target="_blank" rel="noopener"';
           return '<a class="dllink" href="' + d.url + '"' + dl + '>' + d.label + ' →</a>';
         }).join('');
-        if (slug === 'gyojeok') { var bd = document.getElementById('bigDownload'); if (bd) { bd.style.display = 'block'; bd.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
         dlLinks.style.display = 'block';
       } else {
         dlLinks.style.display = 'none';
