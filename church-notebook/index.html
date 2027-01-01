@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>교회수첩 (로컬)</title>
+<title>교회관리수첩</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#fbf6ec;--card:#fffdf8;--ink:#2b2620;--muted:#7a6f60;--line:#e7dcc8;--green:#2f6b4f;--green2:#e8f2ec;--red:#b3402e;--blue:#2b4c8c}
@@ -222,11 +222,11 @@ footer{max-width:1080px;margin:auto;padding:0 18px 40px;color:var(--muted);font-
 
 <header><div class="head">
 <div class="logo">살</div>
-<div><h1 id="churchTitle">교회수첩 (로컬)</h1><div class="sub">내 컴퓨터에만 저장되는 우리 교회 장부</div></div>
+<div><h1 id="churchTitle">교회관리수첩</h1><div class="sub">내 컴퓨터에만 저장되는 우리 교회 장부</div></div>
 <nav id="nav"></nav>
 </div></header>
 <main id="app"></main>
-<footer>자료는 이 컴퓨터의 브라우저 안에만 저장됩니다. 컴퓨터를 바꾸기 전에 기초설정에서 백업을 내려받아 두세요. 세금 계산은 참고용이며, 최종 신고 전 국세청 안내를 확인하세요.<br><a href="index.html" download="교회수첩-로컬.html">교회수첩 파일로 내려받기</a> · <a href="https://pastor-app-box.vercel.app/">Pastor 앱 box 돌아가기</a> · 앱 문의) shs목사 · ttd0732@hanmail.net</footer>
+<footer>자료는 이 컴퓨터의 브라우저 안에만 저장됩니다. 컴퓨터를 바꾸기 전에 기초설정에서 백업을 내려받아 두세요. 세금 계산은 참고용이며, 최종 신고 전 국세청 안내를 확인하세요.<br><a href="index.html" download="교회관리수첩-로컬.html">교회관리수첩 파일로 내려받기</a> · <a href="https://pastor-app-box.vercel.app/">Pastor 앱 box 돌아가기</a> · 앱 문의) shs목사 · ttd0732@hanmail.net</footer>
 <div id="printArea"></div>
 <script>
 "use strict";
@@ -355,7 +355,7 @@ function balanceUntil(dateStr){return (Number(S.settings.opening)||0)+sum(S.entr
 function approvalTable(){return '<table class="approval"><tr>'+S.settings.approval.map(a=>"<th>"+esc(a)+"</th>").join("")+"</tr><tr>"+S.settings.approval.map(()=>"<td></td>").join("")+"</tr></table>"}
 function printHTML(html){document.getElementById("printArea").innerHTML=html;setTimeout(()=>window.print(),50)}
 function renderNav(){document.getElementById("nav").innerHTML=VIEWS.map(v=>'<button class="'+(view===v[0]?"on":"")+'" onclick="go(\''+v[0]+'\')">'+v[1]+"</button>").join("");
- document.getElementById("churchTitle").textContent="교회수첩 (로컬)"}
+ document.getElementById("churchTitle").textContent="교회관리수첩"}
 function go(v){clearTempTax();openDonor="";if(FINANCE_VIEWS.some(x=>x[0]===v)){financeTab=v;view="finance"}else view=v;render();window.scrollTo(0,0)}
 function goFinance(tab){clearTempTax();openDonor="";financeTab=tab;view="finance";render();window.scrollTo(0,0)}
 function financeHTML(){
@@ -2133,7 +2133,7 @@ function saveAccounts(){
 function downloadBackup(){
  const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
- a.download="교회수첩 (로컬)-백업-"+todayStr()+".json";a.click();URL.revokeObjectURL(a.href);
+ a.download="교회관리수첩-백업-"+todayStr()+".json";a.click();URL.revokeObjectURL(a.href);
 }
 function importBackup(input){
  const f=input.files[0];if(!f)return;

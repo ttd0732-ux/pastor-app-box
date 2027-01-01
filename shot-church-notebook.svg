@@ -13,7 +13,7 @@
     <rect x="92" y="198" width="84" height="10" rx="5" fill="#2F6B4F"/>
     <rect x="92" y="218" width="46" height="10" rx="5" fill="#DDE5D8"/>
   </g>
-  <text x="438" y="118" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo',serif" font-size="54" font-weight="700" fill="#244233">교회수첩</text>
+  <text x="438" y="118" text-anchor="middle" font-family="'Noto Serif KR','Nanum Myeongjo',serif" font-size="46" font-weight="700" fill="#244233">교회관리수첩</text>
   <text x="438" y="162" text-anchor="middle" font-family="Pretendard,'Noto Sans KR',sans-serif" font-size="25" font-weight="700" fill="#5B6B5B">교적 · 재정 · 심방 · 출석</text>
   <rect x="348" y="188" width="180" height="42" rx="21" fill="#2F6B4F"/>
   <text x="438" y="216" text-anchor="middle" font-family="Pretendard,'Noto Sans KR',sans-serif" font-size="19" font-weight="800" fill="#FFFDF8">내려받아 로컬로</text>
