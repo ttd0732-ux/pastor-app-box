@@ -1873,6 +1873,7 @@ function membersHTML(){
   +'<button class="primary" onclick="saveMember()">'+(edit?"고친 내용 저장하기":"등록하기")+'</button>';
  if(edit)h+='<button class="btn" style="width:100%;margin-top:10px" onclick="editMemberId=null;render()">취소</button>';
  h+='</section>';
+ h+=memberBulkHTML();
  h+='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">성도 찾기</h3>'
   +'<div class="row"><div><label>이름 검색</label><input id="memberSearchInput" value="'+esc(memberSearch)+'" oninput="memberSearch=this.value;render();const el=document.getElementById(\'memberSearchInput\');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}" placeholder="이름을 적어 주세요"></div>'
   +'<div><label>직분</label><select onchange="memberRole=this.value;render()"><option value="">전체 직분</option>'+ROLES.map(r=>'<option '+(memberRole===r?"selected":"")+'>'+r+'</option>').join("")+'</select></div>'
@@ -1891,6 +1892,306 @@ function membersHTML(){
  if(list.length>30&&!showAllMembers)h+='<button class="btn" style="margin-top:12px" onclick="showAllMembers=true;render()">더 보기 (전체 '+list.length+'명)</button>';
  h+='</section>';
  return h;
+}
+let memberImportPreview=null;
+const MEMBER_HEADERS=["이름","직분","상태","전화번호","생년월일","양력/음력","주소","소그룹","등록일","메모"];
+function memberBulkHTML(){
+ let h='<section class="card" style="margin-top:16px"><h3 style="margin-top:0">성도 한꺼번에 등록하기</h3>'
+  +'<p class="small">성도가 50명, 100명인 교회도 교적부에 성도들을 한 번에 다 넣을 수 있습니다. 엑셀(.xlsx)·CSV·한글(.hwp, .hwpx)·DOC·DOCX 파일로 한꺼번에 등록할 수 있습니다.</p>'
+  +'<p class="small">이 교회관리수첩은 로컬로 내려받아 자기 교회에서 사용하세요. 기록은 자기 브라우저에만 저장되고 외부로 반출되지 않습니다. 다른 교회 자료와 섞이지 않습니다.</p>'
+  +'<p class="small">한 줄에 한 분씩, 첫 줄은 이름·직분·상태·전화번호·생년월일·양력/음력·주소·소그룹·등록일·메모 순서로 적어 주세요. 한글·DOC 파일은 표로 만들거나 한 줄에 한 분씩 적으면 됩니다. 올리면 먼저 미리보기가 나오고, 확인한 뒤에만 등록됩니다.</p>'
+  +'<div class="row"><button class="btn" onclick="downloadMemberTemplateXlsx()">엑셀 양식 내려받기</button>'
+  +'<button class="btn" onclick="downloadMemberTemplateCsv()">CSV 양식 내려받기</button>'
+  +'<label class="btn" style="text-align:center;margin:0">파일 올리기<input type="file" accept=".xlsx,.csv,.txt,.hwp,.hwpx,.doc,.docx" style="display:none" onchange="importMembersFile(this)"></label></div>'
+  +'<div id="memberImportPreview">';
+ if(memberImportPreview){
+  const rows=memberImportPreview.rows;
+  const ok=rows.filter(r=>!r.error&&!r.dup).length, dup=rows.filter(r=>r.dup).length, err=rows.filter(r=>r.error).length;
+  h+='<h4>올리기 전 미리보기</h4><p class="small">모두 '+rows.length+'명 · 등록할 분 '+ok+'명'
+   +(dup?' · 이미 있는 분 '+dup+'명(건너뜀)':"")+(err?' · 이름이 없어 건너뛰는 줄 '+err+'줄':"")
+   +'. 확인한 뒤 등록하기를 눌러 주세요.</p>'
+   +'<div style="overflow-x:auto"><table><tr><th>줄</th><th>이름</th><th>직분</th><th>상태</th><th>전화번호</th><th>생년월일</th><th>소그룹</th><th>확인</th></tr>'
+   +rows.slice(0,200).map((r,i)=>'<tr'+(r.error||r.dup?' style="background:#fdecea"':"")+'><td>'+(i+1)+'</td><td>'+esc(r.data.name)+'</td><td>'+esc(r.data.role)+'</td><td>'+esc(r.data.status)+'</td><td>'+esc(r.data.phone)+'</td><td>'+esc(r.data.birth)+'</td><td>'+esc(r.data.group)+'</td><td>'+(r.error?'<span class="over">'+esc(r.error)+'</span>':r.dup?"이미 있음":"등록")+'</td></tr>').join("")
+   +'</table></div>'
+   +(rows.length>200?'<p class="small">미리보기는 처음 200명까지만 보여 줍니다. 등록은 모두 됩니다.</p>':"")
+   +(ok?'<button class="primary" onclick="saveMemberImport()">미리보기 확인하고 '+ok+'명 등록하기</button>':"")
+   +'<button class="btn" style="width:100%;margin-top:10px" onclick="memberImportPreview=null;render()">취소하기</button>';
+ }
+ h+='</div></section>';
+ return h;
+}
+function downloadMemberTemplateCsv(){
+ const csv=MEMBER_HEADERS.join(",")+"\n홍길동,집사,재적,010-0000-0000,1980-01-01,양력,예시 주소,1소그룹,"+todayStr()+",\n";
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+ a.download="교적-성도등록-양식.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function crc32(bytes){
+ let table=crc32.table;
+ if(!table){table=crc32.table=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}}
+ let crc=0xFFFFFFFF;
+ for(let i=0;i<bytes.length;i++)crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+ return (crc^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+ const enc=new TextEncoder();let offset=0;const chunks=[],central=[];
+ files.forEach(f=>{
+  const name=enc.encode(f.name),data=typeof f.data==="string"?enc.encode(f.data):f.data,crc=crc32(data);
+  const head=new DataView(new ArrayBuffer(30));
+  head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
+  head.setUint32(14,crc,true);head.setUint32(18,data.length,true);head.setUint32(22,data.length,true);
+  head.setUint16(26,name.length,true);
+  chunks.push(new Uint8Array(head.buffer),name,data);
+  const cen=new DataView(new ArrayBuffer(46));
+  cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);cen.setUint16(8,0x0800,true);
+  cen.setUint32(16,crc,true);cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+  cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+  central.push(new Uint8Array(cen.buffer),name);
+  offset+=30+name.length+data.length;
+ });
+ const cenSize=central.reduce((a,c)=>a+c.length,0);
+ const end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+ end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+ return new Blob(chunks.concat(central,[new Uint8Array(end.buffer)]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xmlEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function downloadMemberTemplateXlsx(){
+ const rows=[MEMBER_HEADERS,["홍길동","집사","재적","010-0000-0000","1980-01-01","양력","예시 주소","1소그룹",todayStr(),""]];
+ const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+  +rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((c,j)=>'<c r="'+String.fromCharCode(65+j)+(i+1)+'" t="inlineStr"><is><t>'+xmlEsc(c)+'</t></is></c>').join("")+'</row>').join("")
+  +'</sheetData></worksheet>';
+ const blob=zipStore([
+  {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},
+  {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {name:"xl/workbook.xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="교적" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+  {name:"xl/_rels/workbook.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
+  {name:"xl/worksheets/sheet1.xml",data:sheet}
+ ]);
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="교적-성도등록-양식.xlsx";a.click();URL.revokeObjectURL(a.href);
+}
+async function unzipEntries(buf){
+ const bytes=new Uint8Array(buf),view=new DataView(buf),entries={};
+ let eocd=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-66000);i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error("zip 아님");
+ const count=view.getUint16(eocd+10,true);let pos=view.getUint32(eocd+16,true);
+ for(let n=0;n<count;n++){
+  if(view.getUint32(pos,true)!==0x02014b50)break;
+  const method=view.getUint16(pos+10,true),size=view.getUint32(pos+20,true),usize=view.getUint32(pos+24,true);
+  const nameLen=view.getUint16(pos+28,true),extraLen=view.getUint16(pos+30,true),commentLen=view.getUint16(pos+32,true);
+  const local=view.getUint32(pos+42,true);
+  const name=new TextDecoder().decode(bytes.slice(pos+46,pos+46+nameLen));
+  const lNameLen=view.getUint16(local+26,true),lExtraLen=view.getUint16(local+28,true);
+  const start=local+30+lNameLen+lExtraLen;
+  entries[name]={method,data:bytes.slice(start,start+size),usize};
+  pos+=46+nameLen+extraLen+commentLen;
+ }
+ return entries;
+}
+async function inflateRaw(data){
+ if(typeof DecompressionStream==="undefined")throw new Error("이 브라우저에서는 압축 파일을 열 수 없습니다");
+ const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+ return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function entryText(entry){
+ if(!entry)return "";
+ const data=entry.method===8?await inflateRaw(entry.data):entry.data;
+ return new TextDecoder().decode(data);
+}
+function xmlTextAll(xml,tag){
+ const out=[];const re=new RegExp("<(?:[A-Za-z0-9]+:)?"+tag+"(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[A-Za-z0-9]+:)?"+tag+">","g");
+ let m;while((m=re.exec(xml)))out.push(m[1].replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&"));
+ return out;
+}
+async function parseXlsxRows(buf){
+ const entries=await unzipEntries(buf);
+ let shared=[];
+ if(entries["xl/sharedStrings.xml"]){
+  const xml=await entryText(entries["xl/sharedStrings.xml"]);
+  shared=xml.split(/<si>/).slice(1).map(si=>xmlTextAll(si,"t").join(""));
+ }
+ const sheetName=Object.keys(entries).find(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k));
+ if(!sheetName)throw new Error("엑셀 시트를 찾지 못했습니다");
+ const xml=await entryText(entries[sheetName]);
+ const rows=[];
+ xml.split(/<row[\s>]/).slice(1).forEach(rowXml=>{
+  const cells=[];
+  const re=/<c\s([^>]*)>([\s\S]*?)<\/c>|<c\s([^>]*)\/>/g;let m;
+  while((m=re.exec(rowXml))){
+   const attrs=m[1]||m[3]||"",inner=m[2]||"";
+   const ref=(attrs.match(/r="([A-Z]+)\d+"/)||[])[1]||"";
+   let col=0;for(const ch of ref)col=col*26+(ch.charCodeAt(0)-64);col=Math.max(0,col-1);
+   let val="";
+   if(/t="s"/.test(attrs)){const v=(inner.match(/<v>([\s\S]*?)<\/v>/)||[])[1];val=shared[Number(v)]||""}
+   else if(/t="inlineStr"/.test(attrs))val=xmlTextAll(inner,"t").join("");
+   else{const v=(inner.match(/<v>([\s\S]*?)<\/v>/)||[])[1];val=v===undefined?"":v}
+   cells[col]=String(val).trim();
+  }
+  if(cells.some(c=>c))rows.push(cells.map(c=>c||""));
+ });
+ return rows;
+}
+async function parseZipDocText(buf,kind){
+ const entries=await unzipEntries(buf);const lines=[];
+ const names=Object.keys(entries).filter(k=>kind==="docx"?k==="word/document.xml":/Contents\/section\d+\.xml$/i.test(k)).sort();
+ for(const name of names){
+  let xml=await entryText(entries[name]);
+  const trRe=/<(?:[A-Za-z0-9]+:)?tr(?:\s[^>]*)?>([\s\S]*?)<\/(?:[A-Za-z0-9]+:)?tr>/g;let trm;
+  while((trm=trRe.exec(xml))){
+   const cells=trm[1].split(/<\/(?:[A-Za-z0-9]+:)?tc>/).map(cell=>xmlTextAll(cell,"t").join("").trim()).filter(Boolean);
+   if(cells.length)lines.push(cells.join("\t"));
+  }
+  xml=xml.replace(trRe,"");
+  xml.split(/<\/(?:[A-Za-z0-9]+:)?p>/).forEach(para=>{
+   const t=xmlTextAll(para,"t").join("").trim();if(t)lines.push(t);
+  });
+ }
+ return lines;
+}
+function oleStreams(buf){
+ const bytes=new Uint8Array(buf),view=new DataView(buf);
+ if(view.getUint32(0,true)!==0xE011CFD0)throw new Error("OLE 아님");
+ const sectorSize=1<<view.getUint16(30,true),miniSize=1<<view.getUint16(32,true);
+ const fatSectors=[],miniFatStart=view.getInt32(60,true),miniFatCount=view.getUint32(64,true);
+ const dirStart=view.getInt32(48,true),miniCutoff=view.getUint32(56,true);
+ for(let i=0;i<109;i++){const s=view.getInt32(76+i*4,true);if(s>=0)fatSectors.push(s)}
+ const sector=s=>bytes.slice(512+s*sectorSize,512+(s+1)*sectorSize);
+ const fat=[];
+ fatSectors.forEach(s=>{const b=sector(s),v=new DataView(b.buffer,b.byteOffset,b.byteLength);for(let i=0;i<b.length/4;i++)fat.push(v.getInt32(i*4,true))});
+ const chain=(start,table)=>{const out=[];let s=start,guard=0;while(s>=0&&guard++<100000){out.push(s);s=table[s]}return out};
+ const readChain=start=>{const parts=chain(start,fat).map(sector);const len=parts.reduce((a,p)=>a+p.length,0);const out=new Uint8Array(len);let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length});return out};
+ const dirBytes=readChain(dirStart),entries=[];
+ for(let i=0;i+128<=dirBytes.length;i+=128){
+  const v=new DataView(dirBytes.buffer,dirBytes.byteOffset+i,128);
+  const nameLen=v.getUint16(64,true);if(nameLen<2)continue;
+  const name=new TextDecoder("utf-16le").decode(dirBytes.slice(i,i+nameLen-2));
+  entries.push({name,type:dirBytes[i+66],start:v.getInt32(116,true),size:Number(v.getBigUint64(120,true))});
+ }
+ const root=entries.find(e=>e.type===5);
+ const miniStream=root?readChain(root.start):new Uint8Array(0);
+ const miniFat=[];
+ if(miniFatStart>=0&&miniFatCount>0){const b=readChain(miniFatStart),v=new DataView(b.buffer,b.byteOffset,b.byteLength);for(let i=0;i<b.length/4;i++)miniFat.push(v.getInt32(i*4,true))}
+ const streams={};
+ entries.filter(e=>e.type===2).forEach(e=>{
+  let data;
+  if(e.size<miniCutoff&&miniFat.length){
+   const parts=chain(e.start,miniFat).map(s=>miniStream.slice(s*miniSize,(s+1)*miniSize));
+   data=new Uint8Array(parts.reduce((a,p)=>a+p.length,0));let o=0;parts.forEach(p=>{data.set(p,o);o+=p.length});
+  }else data=readChain(e.start);
+  streams[e.name]=data.slice(0,e.size);
+ });
+ return streams;
+}
+async function parseHwpText(buf){
+ const streams=oleStreams(buf),lines=[];
+ const names=Object.keys(streams).filter(k=>/^Section\d+$/.test(k)).sort();
+ for(const name of names){
+  let data=streams[name];
+  try{data=await inflateRaw(data)}catch(e){}
+  const view=new DataView(data.buffer,data.byteOffset,data.byteLength);let pos=0;
+  while(pos+4<=data.length){
+   const head=view.getUint32(pos,true),tag=head&0x3FF;let size=(head>>>20)&0xFFF;pos+=4;
+   if(size===0xFFF){if(pos+4>data.length)break;size=view.getUint32(pos,true);pos+=4}
+   if(tag===67&&size>0&&pos+size<=data.length){
+    let text=new TextDecoder("utf-16le").decode(data.slice(pos,pos+size));
+    text=text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").trim();
+    if(text)lines.push(text);
+   }
+   pos+=size;
+  }
+ }
+ return lines;
+}
+function parseDocText(buf){
+ const streams=oleStreams(buf),data=streams["WordDocument"]||new Uint8Array(buf);
+ const lines=[];
+ const text16=new TextDecoder("utf-16le").decode(data);
+ text16.split(/[\r\n\u0007]+/).forEach(line=>{
+  const t=line.replace(/[^\u0020-\uD7A3]/g,"").trim();
+  if(t.length>=2&&/[가-힣]/.test(t))lines.push(t);
+ });
+ if(lines.length<2){
+  try{
+   const textKr=new TextDecoder("euc-kr").decode(data);
+   textKr.split(/[\r\n]+/).forEach(line=>{const t=line.replace(/[^\u0020-\uD7A3]/g,"").trim();if(t.length>=2&&/[가-힣]/.test(t))lines.push(t)});
+  }catch(e){}
+ }
+ return lines;
+}
+function normalizeDate(v){
+ const s=String(v||"").trim();
+ let m=s.match(/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+ if(m)return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");
+ m=s.match(/^(\d{4})(\d{2})(\d{2})$/);
+ if(m)return m[1]+"-"+m[2]+"-"+m[3];
+ const num=Number(s);
+ if(num>20000&&num<80000){const d=new Date(Date.UTC(1899,11,30)+num*86400000);return d.toISOString().slice(0,10)}
+ return "";
+}
+function rowsToMembers(rows){
+ const aliases={이름:["이름","성명","성함","name"],직분:["직분","직책"],상태:["상태","구분"],전화번호:["전화번호","전화","연락처","휴대폰","핸드폰"],생년월일:["생년월일","생일"],양력음력:["양력/음력","양력음력","양음력"],주소:["주소"],소그룹:["소그룹","구역","그룹"],등록일:["등록일","등록날짜"],메모:["메모","비고","특이사항"]};
+ let start=0,colMap=null;
+ if(rows.length){
+  const head=rows[0].map(c=>String(c).trim());
+  const map={};let hits=0;
+  Object.keys(aliases).forEach(key=>{const idx=head.findIndex(h=>aliases[key].includes(h));if(idx>=0){map[key]=idx;hits++}});
+  if(hits>=2&&map.이름!==undefined){colMap=map;start=1}
+ }
+ const out=[];
+ rows.slice(start).forEach(cells=>{
+  const get=(key,idx)=>colMap?(colMap[key]!==undefined?String(cells[colMap[key]]||"").trim():""):String(cells[idx]||"").trim();
+  const name=get("이름",0).replace(/\s+/g,"");
+  const data={name,role:get("직분",1)||"성도",status:get("상태",2)||"재적",phone:get("전화번호",3),
+   birth:normalizeDate(get("생년월일",4)),birthType:get("양력음력",5)==="음력"?"음력":"양력",
+   address:get("주소",6),group:get("소그룹",7),regDate:normalizeDate(get("등록일",8))||todayStr(),memo:get("메모",9)};
+  if(!ROLES.includes(data.role))data.role="성도";
+  if(!STATUSES.includes(data.status))data.status="재적";
+  const dup=!!name&&S.members.some(m=>m.name===name&&(!data.phone||!m.phone||m.phone.replace(/[^0-9]/g,"")===data.phone.replace(/[^0-9]/g,"")));
+  out.push({data,error:name?"":"이름 없음",dup});
+ });
+ return out;
+}
+function textLinesToRows(lines){
+ return lines.map(line=>{
+  const cells=line.split(/\t|\||,/).map(c=>c.trim()).filter(c=>c!=="");
+  if(cells.length>=2)return cells;
+  const parts=line.trim().split(/\s{2,}/).map(c=>c.trim()).filter(Boolean);
+  if(parts.length>=2)return parts;
+  const phone=(line.match(/01[0-9][-\s]?\d{3,4}[-\s]?\d{4}/)||[])[0]||"";
+  const role=ROLES.find(r=>line.includes(r))||"성도";
+  const birth=normalizeDate(line);
+  const name=(line.trim().split(/\s+/)[0]||"").replace(/[^가-힣]/g,"");
+  return [name,role,"재적",phone,birth,"양력","","",todayStr(),""];
+ }).filter(r=>r.some(c=>String(c).trim()));
+}
+async function importMembersFile(input){
+ const f=input.files[0];input.value="";if(!f)return;
+ if(f.size>10*1024*1024){alert("파일이 10MB보다 큽니다.");return}
+ try{
+  const ext=(f.name.split(".").pop()||"").toLowerCase();let rows;
+  if(ext==="xlsx")rows=await parseXlsxRows(await f.arrayBuffer());
+  else if(ext==="docx")rows=textLinesToRows(await parseZipDocText(await f.arrayBuffer(),"docx"));
+  else if(ext==="hwpx")rows=textLinesToRows(await parseZipDocText(await f.arrayBuffer(),"hwpx"));
+  else if(ext==="hwp")rows=textLinesToRows(await parseHwpText(await f.arrayBuffer()));
+  else if(ext==="doc")rows=textLinesToRows(parseDocText(await f.arrayBuffer()));
+  else{
+   const text=(await f.text()).replace(/^\ufeff/,"");
+   rows=text.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.includes("\t")?l.split("\t").map(c=>c.trim()):parseCSVLine(l).map(c=>c.trim()));
+  }
+  const parsed=rowsToMembers(rows);
+  if(!parsed.length){alert("파일에서 성도 명단을 찾지 못했습니다. 양식을 내려받아 한 줄에 한 분씩 적어 주세요.");return}
+  memberImportPreview={rows:parsed};render();
+ }catch(e){
+  alert("파일을 읽지 못했습니다. 엑셀(.xlsx)·CSV·한글(.hwp, .hwpx)·DOC·DOCX 파일인지 확인해 주세요. ("+e.message+")");
+ }
+}
+function saveMemberImport(){
+ if(!memberImportPreview)return;
+ const add=memberImportPreview.rows.filter(r=>!r.error&&!r.dup).map(r=>Object.assign({id:uid()},r.data));
+ S.members=S.members.concat(add);memberImportPreview=null;save();
+ alert(add.length+"명을 교적에 등록했습니다.");render();
 }
 function saveMember(){
  const name=document.getElementById("mName").value.trim();
